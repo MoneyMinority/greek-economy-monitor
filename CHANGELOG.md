@@ -2,11 +2,16 @@
 
 ## Unreleased, branch `new-indicators`: wages, house prices, tourist nights
 
+- The four figures on the overview are wages, tourist nights, house prices and debt. Tourism opens as a 12-month total, because its growth rates in 2020 and 2021 flatten everything else.
 - Three new indicators, for the owner to review in a preview. Merge into `main` only after approval: whatever is in the registry and in `data/` on `main` is published.
 - ECB queries with one series per area, another source for the other countries, 12-month sum, one validation message per gap.
 - The country comparison goes back one period when most countries have not published yet.
 
-## Unreleased, simpler website
+## Unreleased, plainer words
+
+- "σε σχέση με πέρυσι" instead of "ετήσια μεταβολή", and quarters written as their months, on every page, chart and export. The methodology explains both.
+
+## 2026-12-29, simpler website
 
 - Shorter header, simpler table, charts with their extra controls behind "Περισσότερα", links from the four figures.
 - The comparison with the euro area can use another EU country, chosen in its title. A section per indicator on what it means, a methodology view, one range for all charts of the collection.

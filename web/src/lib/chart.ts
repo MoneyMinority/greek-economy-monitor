@@ -5,7 +5,7 @@ import * as echarts from "echarts/core";
 import { CanvasRenderer } from "echarts/renderers";
 import { chartSeries, spikeLimit, type ChartInput } from "./chart-data";
 import { END, type Geo } from "./data";
-import { num, period, value } from "./format";
+import { num, period, value, when } from "./format";
 import { chosen, colourKey, geoName } from "./countries";
 
 echarts.use([LineChart, GridComponent, MarkLineComponent, GraphicComponent, TooltipComponent, CanvasRenderer]);
@@ -62,7 +62,7 @@ export function buildOption(input: ChartInput, th: Theme, width: number, scale =
       type: "value", scale: base === null, max: spike?.limit, splitNumber: narrow ? 4 : 5,
       axisLine: { show: false }, axisTick: { show: false },
       splitLine: { lineStyle: { color: th.grid, width: scale } },
-      axisLabel: { color: th.muted, fontSize: fs, ...(th.inside ? { inside: true, margin: 0, verticalAlign: "bottom" as const, padding: [0, 0, 4 * scale, 0] } : {}), formatter: (v: number) => (spec.unit === "percent" ? `${num(v, Number.isInteger(v) ? 0 : 1)}%` : num(v, Number.isInteger(v) ? 0 : 1)) },
+      axisLabel: { color: th.muted, fontSize: fs, ...(th.inside ? { inside: true, margin: 0, verticalAlign: "bottom" as const, padding: [0, 0, 4 * scale, 0] } : {}), formatter: (v: number) => (spec.unit === "percent" ? `${num(v, Number.isInteger(v) ? 0 : 1)}%` : spec.unit === "nights" ? num(v / 1e6, 0) : num(v, Number.isInteger(v) ? 0 : 1)) },
     },
     tooltip: {
       trigger: "axis", confine: true, backgroundColor: th.surface, borderColor: th.axis, borderWidth: 1, padding: [8, 12],
@@ -74,7 +74,7 @@ export function buildOption(input: ChartInput, th: Theme, width: number, scale =
         const head = document.createElement("div");
         head.style.cssText = `font-size:12px;color:${th.muted};margin-bottom:4px`;
         const p = names.get(rows[0]?.value[0]);
-        head.textContent = p ? (ind.step ? `Από ${period(p, true)}` : period(p, true)) : "";
+        head.textContent = p ? (ind.step ? `Από ${period(p, true)}` : when(p, spec.view, true)) : "";
         box.append(head);
         for (const r of rows) {
           const row = document.createElement("div");

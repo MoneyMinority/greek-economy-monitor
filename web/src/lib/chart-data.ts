@@ -9,8 +9,10 @@ export function chartSeries({ ind, spec, geos, years, window: w }: ChartInput) {
 
 /** Largest value drawn when a single spike would flatten everything else. */
 export function spikeLimit(input: ChartInput): { limit: number; clipped: Point[] } | null {
-  if (!input.ind.clipSpikes) return null;
+  const cap = input.spec.growth ? input.ind.clipGrowth : undefined;
+  if (!input.ind.clipSpikes && !cap) return null;
   const all = chartSeries(input).flatMap((s) => s.pts).filter((p) => p.v != null);
+  if (cap) { const over = all.filter((p) => p.v! > cap).sort((a, b) => b.v! - a.v!); return over.length ? { limit: cap, clipped: over } : null; }
   const v = all.map((p) => p.v!).sort((a, b) => a - b);
   const p98 = v[Math.floor(v.length * 0.98)];
   if (!v.length || v[v.length - 1] < p98 * 1.8) return null;

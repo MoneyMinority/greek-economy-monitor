@@ -23,7 +23,7 @@ The picture of the economy in 10 seconds, the main developments in 30, depth in 
 1. **Masthead** (120 px with the tabs, phone 102): logo, centred "Data Lab", two links. Only the tabs stay on screen while scrolling. A planned tab has no address in `Page.tsx` and is not shown.
 2. **Lead band** on pale blue, the only large coloured ground. Title, one sentence, then three statements written from the data. They are tabs: the chosen one is white, carries the brand line and opens into the chart below.
 3. **Main chart** with its whole history and event notes. No controls, only a link to the indicator.
-4. **Four figures** the statements do not show: industry, employment, debt, 10-year yield. "Δες περισσότερα" and the whole figure open the indicator.
+4. **Four figures** the statements do not show: wages, tourist nights, house prices, debt. "Δες περισσότερα" and the whole figure open the indicator.
 5. **Greece and the euro area** (`Versus.tsx`): six rows on one scale, filled and hollow dot, one period for both. The country in the title is a select, so another country can replace the euro area when it has values in at least five rows; a row without a value says so. A name opens its indicator, a dot shows the exact difference.
 6. **Table** of all indicators: name with unit and period, value, sparkline. The chart opens under its row.
 7. Slim footer: MarketShots, date of the last update, methodology.
@@ -82,7 +82,7 @@ All six pass the red-green colour-blindness check in every pair, because lines i
 
 Fonts are self-hosted, SIL OFL 1.1, Greek and Latin subsets only. Both cover modern Greek with accents. IBM Plex Mono from the brief has no Greek letters and is not used.
 
-Numbers go through `web/src/lib/format.ts`: `1.234,5`, `7,7%`, `−1,5%` with a real minus, a plus sign for rates of change in headline figures, `π.μ.` for percentage points, `μον.` for points, `Γ΄ τρίμηνο 2026`, `Νοέμβριος 2026`.
+Numbers go through `web/src/lib/format.ts`: `1.234,5`, `7,7%`, `−1,5%` with a real minus, "σε σχέση με πέρυσι" instead of "ετήσια μεταβολή", a plus sign for rates of change in headline figures, `π.μ.` for percentage points, `μον.` for points, `Ιούλιος έως Σεπτέμβριος 2026` (short `Ιουλ έως Σεπ 2026`, never "Γ΄ τρίμηνο"), `Νοέμβριος 2026`.
 
 ## 5. Spacing and layout
 

@@ -4,7 +4,7 @@ import { chartSeries } from "../src/lib/chart-data";
 import { info, isOverdue, lastPoint, load, loadCountries, series, toPoints, type Geo } from "../src/lib/data";
 import { readFileSync } from "node:fs";
 import { addCountry, chosen, colourKey, COUNTRY_NAME, geoName, removeCountry, setCountries } from "../src/lib/countries";
-import { num, period, signed, value } from "../src/lib/format";
+import { num, period, signed, value, when } from "../src/lib/format";
 import { bySlug, INDICATORS, slug } from "../src/lib/indicators";
 import type { Transformation } from "../src/lib/types";
 import { headline } from "../src/components/Figures";
@@ -16,7 +16,7 @@ import { ABOUT } from "../src/lib/about";
 const GEOS: Geo[] = ["EL", "EA"];
 
 describe("summary, before the full file loads", () => {
-  it("has all 15 indicators", () => expect(INDICATORS.filter((i) => info(i.id))).toHaveLength(15));
+  it("has every indicator", () => expect(INDICATORS.filter((i) => !info(i.id))).toEqual([]));
   it.each(INDICATORS.map((i) => [i.id, i] as const))("%s: headline agrees with the pipeline", (id, ind) => {
     const f = info(id)!;
     expect(ind.views[0].view).toBe(f.headline);
@@ -41,7 +41,13 @@ describe("summary, before the full file loads", () => {
 describe("full files", () => {
   beforeAll(async () => { await Promise.all(INDICATORS.map((i) => load(i.id))); });
   it.each(INDICATORS.map((i) => [i.id, i] as const))("%s: every view has a series", (id, ind) => {
-    for (const v of ind.views) expect(chartSeries({ ind, spec: v, geos: GEOS, years: 0 }).length, `${id} ${v.view}`).toBe(id === "ecb_deposit_rate" ? 1 : 2);
+    for (const v of ind.views) expect(chartSeries({ ind, spec: v, geos: GEOS, years: 0 }).length, `${id} ${v.view}`).toBe(["ecb_deposit_rate", "tourism_nights"].includes(id) ? 1 : 2);
+  });
+  it("opens tourism on the yearly total and keeps its gap", () => {
+    const total = series("tourism_nights", "EL", "rolling_sum_12"), line = info("tourism_nights")!.line!;
+    expect(line.view).toBe("rolling_sum_12");
+    expect(line.recent.EL.at(-1)).toEqual([total.at(-1)!.p, total.at(-1)!.v]);
+    expect(total.find((x) => x.p === "2020-06")).toMatchObject({ v: null });
   });
   it("keeps the documented gap in the 10-year yield", () => {
     const s = series("greek_10y_yield", "EL", "original");
@@ -84,7 +90,9 @@ describe("rules", () => {
     expect(value(-1.5, "percent")).toBe("−1,5%");
     expect(value(null, "percent")).toBe("–");
     expect(signed(0.04)).toBe("0,0");
-    expect(period("2026-Q3", true)).toBe("Γ΄ τρίμηνο 2026");
+    expect(period("2026-Q3", true)).toBe("Ιούλιος έως Σεπτέμβριος 2026");
+    expect(when("2026-01", "yoy_pct_avg3", true)).toBe("Νοέμβριος 2025 έως Ιανουάριος 2026");
+    expect(when("2026-09", "yoy_pct_avg3", true)).toBe("Ιούλιος έως Σεπτέμβριος 2026");
     expect(period("2026-12-23", true)).toBe("23 Δεκεμβρίου 2026");
   });
 });

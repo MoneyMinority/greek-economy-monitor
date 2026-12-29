@@ -1,5 +1,5 @@
 /** Greek number and date formatting. The only place that turns values into text. */
-export type Unit = "percent" | "points" | "index" | "thousand" | "meur";
+export type Unit = "percent" | "points" | "index" | "thousand" | "meur" | "nights";
 
 const nf = (d: number) => new Intl.NumberFormat("el-GR", { minimumFractionDigits: d, maximumFractionDigits: d });
 const cache = new Map<number, Intl.NumberFormat>();
@@ -14,6 +14,7 @@ export function value(v: number | null | undefined, unit: Unit, d = 1): string {
   if (v == null) return "–";
   if (unit === "percent") return `${num(v, d)}%`;
   if (unit === "meur") return `${num(v / 1000, 1)} δισ. €`;
+  if (unit === "nights") return `${num(v / 1e6, d)} εκατ.`;
   if (unit === "thousand") return `${num(v, 0)} χιλ.`;
   return num(v, d);
 }
@@ -25,14 +26,22 @@ const SHORT = ["Ιαν", "Φεβ", "Μαρ", "Απρ", "Μαΐ", "Ιουν", "Ι
 const FULL = ["Ιανουάριος", "Φεβρουάριος", "Μάρτιος", "Απρίλιος", "Μάιος", "Ιούνιος", "Ιούλιος", "Αύγουστος", "Σεπτέμβριος", "Οκτώβριος", "Νοέμβριος", "Δεκέμβριος"];
 const GEN = ["Ιανουαρίου", "Φεβρουαρίου", "Μαρτίου", "Απριλίου", "Μαΐου", "Ιουνίου", "Ιουλίου", "Αυγούστου", "Σεπτεμβρίου", "Οκτωβρίου", "Νοεμβρίου", "Δεκεμβρίου"];
 
-/** "2026-Q3" | "2026-11" | "2026-12-23" to Greek. */
+/** Quarters are written as their months, because few readers know which months "Q3" covers. "2026-Q3" | "2026-11" | "2026-12-23" to Greek. */
 export function period(p: string, long = false): string {
   const q = p.match(/^(\d{4})-Q(\d)$/);
-  if (q) return `${"ΑΒΓΔ"[+q[2] - 1]}΄ ${long ? "τρίμηνο" : "τρίμ."} ${q[1]}`;
+  if (q) { const names = long ? FULL : SHORT, first = (+q[2] - 1) * 3; return [names[first], "έως", names[first + 2], q[1]].join(long ? " " : "\u00a0"); }
   const [y, m, d] = p.split("-");
   const i = Number(m) - 1;
   if (d) return `${Number(d)} ${long ? GEN[i] : SHORT[i]} ${y}`;
   return `${long ? FULL[i] : SHORT[i]} ${y}`;
+}
+
+/** The months a value covers: three for a 3-month average, twelve for a yearly total. */
+export function when(p: string, view: string, long = false): string {
+  if (view === "rolling_sum_12") return `12 μήνες έως ${period(p)}`;
+  if (view !== "yoy_pct_avg3") return period(p, long);
+  const [y, m] = p.split("-").map(Number), names = long ? FULL : SHORT, first = (m + 9) % 12;
+  return [names[first], ...(m < 3 ? [y - 1] : []), "έως", names[m - 1], y].join(long ? " " : "\u00a0");
 }
 
 /** Start of the period, UTC. */

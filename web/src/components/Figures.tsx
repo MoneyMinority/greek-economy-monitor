@@ -1,7 +1,7 @@
 /** Small figures: change with its explanation, sparkline, position in 20 years. */
 import { clip, historicRange, info, series, type Geo } from "../lib/data";
-import { figure, num, period, signed, value } from "../lib/format";
-import type { Indicator } from "../lib/indicators";
+import { figure, signed, value, when } from "../lib/format";
+import { chartView, type Indicator } from "../lib/indicators";
 import { Tip } from "./Tip";
 
 /** Headline figure. Values and change come rounded from the pipeline, so they always add up. */
@@ -28,11 +28,11 @@ export function Delta({ ind }: { ind: Indicator }) {
   if (diff == null || !last || !prev) return <span className="muted">–</span>;
   const good = ind.polarity === "neutral" || diff === 0 ? "neutral" : (diff > 0) === (ind.polarity === "up") ? "good" : "bad";
   const words = { good: "συνήθως θετική αλλαγή", bad: "συνήθως αρνητική αλλαγή", neutral: "" }[good];
-  const what = spec.growth ? "ετήσια μεταβολή" : "μέτρηση", note = pace(ind, last.v, prev.v);
+  const what = spec.growth ? "μεταβολή από πέρυσι" : "μέτρηση", note = pace(ind, last.v, prev.v);
   return (
     <Tip className={`delta delta-${good}`} tip={<>
-      <span className="tip-row"><span>Τρέχουσα {what}<small>{period(last.p, true)}</small></span><b>{figure(last.v, spec)}</b></span>
-      <span className="tip-row"><span>Προηγούμενη {what}<small>{period(prev.p, true)}</small></span><b>{figure(prev.v, spec)}</b></span>
+      <span className="tip-row"><span>Τρέχουσα {what}<small>{when(last.p, spec.view, true)}</small></span><b>{figure(last.v, spec)}</b></span>
+      <span className="tip-row"><span>Προηγούμενη {what}<small>{when(prev.p, spec.view, true)}</small></span><b>{figure(prev.v, spec)}</b></span>
       <span className="tip-row"><span>Διαφορά</span><b>{signed(diff, spec.decimals)} {longUnit(ind, diff)}</b></span>
       {note && <span className="tip-note">{note}</span>}
     </>}>
@@ -44,7 +44,7 @@ export function Delta({ ind }: { ind: Indicator }) {
 }
 
 export function Sparkline({ ind, years = 10, w = 156, h = 40 }: { ind: Indicator; years?: number; w?: number; h?: number }) {
-  const { pts } = headline(ind);
+  const { geo } = headline(ind), spec = chartView(ind), pts = series(ind.id, geo, spec.view);
   const s = clip(pts, years, ind.step);
   const ok = s.filter((x) => x.v != null);
   if (ok.length < 2) return <span className="muted">–</span>;
@@ -64,8 +64,8 @@ export function Sparkline({ ind, years = 10, w = 156, h = 40 }: { ind: Indicator
   const last = ok[ok.length - 1];
   const zero = min < 0 && max > 0 ? Y(0) : null;
   return (
-    <svg className={`spark spark-${headline(ind).geo}`} viewBox={`0 0 ${w} ${h}`} width={w} height={h} role="img"
-      aria-label={`Τελευταία ${years} έτη: από ${num(min)} έως ${num(max)}`} preserveAspectRatio="none">
+    <svg className={`spark spark-${geo}`} viewBox={`0 0 ${w} ${h}`} width={w} height={h} role="img"
+      aria-label={`Τελευταία ${years} έτη: από ${value(min, spec.unit, spec.decimals)} έως ${value(max, spec.unit, spec.decimals)}`} preserveAspectRatio="none">
       {zero != null && <line className="spark-zero" x1={pad} x2={w - pad} y1={zero} y2={zero} />}
       <path className="spark-line" d={d} />
       <circle className="spark-dot" cx={X(last.t)} cy={Y(last.v!)} r={3} />

@@ -55,7 +55,7 @@ export function Versus() {
           const gap = Number((r.el - r.ea).toFixed(r.spec.decimals));
           return (
             <div className={`db-row${hover === r.ind.id ? " is-hover" : ""}`} role="row" key={r.ind.id} onPointerEnter={() => setHover(r.ind.id)} onPointerLeave={() => setHover("")}>
-              <span className="db-name" role="rowheader"><a href={`#${slug(r.ind.id)}`}>{r.ind.name}</a><small>{r.spec.growth ? "ετήσια μεταβολή, " : ""}{period(r.p)}</small></span>
+              <span className="db-name" role="rowheader"><a href={`#${slug(r.ind.id)}`}>{r.ind.name}</a><small>{r.spec.growth ? "σε σχέση με πέρυσι, " : ""}{period(r.p)}</small></span>
               <span className="db-plot" role="cell">
                 {ticks.map((t) => <i key={t} className={t === 0 ? "db-grid db-zero" : "db-grid"} style={{ left: `${X(t)}%` }} />)}
                 <i className="db-line" style={{ left: `${X(Math.min(r.el, r.ea))}%`, width: `${Math.abs(X(r.el) - X(r.ea))}%` }} />

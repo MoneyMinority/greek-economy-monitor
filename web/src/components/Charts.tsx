@@ -2,8 +2,8 @@
 import { useEffect, useMemo, useState } from "react";
 import type { ChartInput } from "../lib/chart-data";
 import { info, isLoaded, load, series, type Geo } from "../lib/data";
-import { figure, lowerFirst, period } from "../lib/format";
-import { GROUPS, INDICATORS, slug, type Indicator } from "../lib/indicators";
+import { figure, lowerFirst, when } from "../lib/format";
+import { chartView, GROUPS, INDICATORS, slug, titleOf, type Indicator } from "../lib/indicators";
 import { useStored } from "../lib/navigation";
 import { ChartCanvas, LoadFailed } from "./ChartCanvas";
 import { headline } from "./Figures";
@@ -32,7 +32,7 @@ export function Charts() {
 }
 
 function Tile({ ind, years }: { ind: Indicator; years: number }) {
-  const { last, spec } = headline(ind);
+  const { last, spec: now } = headline(ind), spec = chartView(ind);
   // The page itself brings 20 years; only "all" needs the full file.
   const [ready, setReady] = useState(isLoaded(ind.id)), [failed, setFailed] = useState(false);
   const wait = years === 0 && !ready;
@@ -46,12 +46,12 @@ function Tile({ ind, years }: { ind: Indicator; years: number }) {
   const open = (e: React.MouseEvent) => { if (!(e.target as Element).closest("a, button")) (e.currentTarget.querySelector("a") as HTMLElement).click(); };
   return (
     <article className="tile" onClick={open}>
-      <h3><a href={`#${slug(ind.id)}`}>{ind.title}</a></h3>
+      <h3><a href={`#${slug(ind.id)}`}>{titleOf(ind, spec)}</a></h3>
       <p>{ind.name}, {spec.note}{ind.refLine && `. Διακεκομμένη: ${lowerFirst(ind.refLine.label)}`}</p>
       {!info(ind.id) || !last ? <div className="state">Μη διαθέσιμο</div>
         : wait && failed ? <LoadFailed retry={() => setFailed(false)} height={HEIGHT} />
-          : <ChartCanvas input={input} className="tile-canvas" height={HEIGHT} label={`${ind.name}, ${period(last.p, true)}: ${figure(last.v, spec)}.`} />}
-      {last && <p className="tile-last"><strong>{figure(last.v, spec)}</strong> {period(last.p, true)}<span className="tile-go" aria-hidden="true">Πλήρες διάγραμμα →</span></p>}
+          : <ChartCanvas input={input} className="tile-canvas" height={HEIGHT} label={`${ind.name}, ${when(last.p, now.view, true)}: ${figure(last.v, now)}.`} />}
+      {last && <p className="tile-last"><strong>{figure(last.v, now)}</strong> {spec !== now && "σε σχέση με πέρυσι, "}{when(last.p, now.view, true)}<span className="tile-go" aria-hidden="true">Πλήρες διάγραμμα →</span></p>}
     </article>
   );
 }

@@ -8,6 +8,7 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import type { Plugin } from "vite";
+import { CHART_VIEW } from "./src/lib/chart-view";
 import type { CountryFile, DataFile, Status, Summary } from "./src/lib/types";
 
 /** Charts at the top of the page start with their whole history. */
@@ -18,11 +19,11 @@ export function summarize(f: DataFile, other?: CountryFile): Summary {
   const { series, derived, ...meta } = f;
   const whole = f.frequency === "IRREGULAR" || FULL_HISTORY.includes(f.id);
   const from = String(Number(f.retrieved_at.slice(0, 4)) - YEARS);
-  const source = f.headline === "original" ? series : derived[f.headline] ?? {};
-  const recent = Object.fromEntries(Object.entries(source).map(([geo, obs]) =>
+  const cut = (view: string) => Object.fromEntries(Object.entries(view === "original" ? series : derived[view] ?? {}).map(([geo, obs]) =>
     [geo, obs.filter(([p]) => whole || p >= from).map(([p, v]) => [p, v] as [string, number | null])]));
-  const { id, name_el, explanation_el, why_it_matters_el, source_url, retrieval, frequency, seasonal_adjustment, headline, headline_values, transformations, next_release_by, retrieved_at } = meta;
-  return { id, name_el, explanation_el, why_it_matters_el, source_url, retrieval, frequency, seasonal_adjustment, headline, headline_values, transformations, next_release_by, retrieved_at, recent, countries: Object.keys(other?.values[f.headline] ?? {}).sort(), comparison: other?.comparison };
+  const { id, name_el, explanation_el, why_it_matters_el, source_url, source_label_el, retrieval, frequency, seasonal_adjustment, headline, headline_values, transformations, next_release_by, retrieved_at } = meta;
+  const view = CHART_VIEW[id];
+  return { id, name_el, explanation_el, why_it_matters_el, source_url, source_label_el, retrieval, frequency, seasonal_adjustment, headline, headline_values, transformations, next_release_by, retrieved_at, recent: cut(headline), line: view && { view, recent: cut(view) }, countries: Object.keys(other?.values[f.headline] ?? {}).sort(), comparison: other?.comparison };
 }
 
 export function readSummary(dataDir: string): { updated: string; indicators: Record<string, Summary> } {

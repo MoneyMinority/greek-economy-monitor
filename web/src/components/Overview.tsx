@@ -2,7 +2,7 @@
 import { useEffect, useMemo, useRef } from "react";
 import type { ChartInput } from "../lib/chart-data";
 import { info } from "../lib/data";
-import { lowerFirst, num, period } from "../lib/format";
+import { lowerFirst, num, period, when } from "../lib/format";
 import { byId, slug } from "../lib/indicators";
 import { useStored } from "../lib/navigation";
 import { ChartCanvas } from "./ChartCanvas";
@@ -12,8 +12,8 @@ import { pair, Versus } from "./Versus";
 
 export const LEADS = ["real_gdp", "unemployment_rate", "hicp_inflation"];
 
-/** The statements already show growth, unemployment and inflation, so the strip shows four others. */
-const STRIP = ["industrial_production", "employment", "government_debt", "greek_10y_yield"];
+/** The statements already show growth, unemployment and inflation, so the strip shows what matters most to Greece and to households. */
+const STRIP = ["wages", "tourism_nights", "house_prices", "government_debt"];
 
 /** One statement per indicator, written by rule from the data. */
 export function statement(id: string) {
@@ -68,10 +68,10 @@ function Figure({ id }: { id: string }) {
   return (
     <div className="fig">
       <h2>{ind.short}</h2>
-      <p className="fig-note">{lowerFirst(spec.label)}</p>
+      <p className="fig-note">{ind.counts && `${ind.counts}, `}{lowerFirst(spec.label)}</p>
       <p className="fig-value">{last ? <>{num(last.v, spec.decimals)}{spec.unit === "percent" && <small>%</small>}</> : "–"}</p>
       <p className="fig-delta"><Delta ind={ind} /></p>
-      <p className="fig-note">{last ? period(last.p) : "Μη διαθέσιμο"}</p>
+      <p className="fig-note">{last ? when(last.p, spec.view) : "Μη διαθέσιμο"}</p>
       <a className="say-go" href={`#${slug(id)}`} aria-label={`Δες περισσότερα: ${ind.name}`}>Δες περισσότερα</a>
     </div>
   );

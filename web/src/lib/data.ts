@@ -11,6 +11,8 @@ import type { CountryFile, DataFile, Geo, Observation, Summary, Transformation }
 export type { Geo } from "./types";
 export interface Point { p: string; t: number; v: number | null }
 
+/** Name of the source for visitors. */
+export const sourceName = (f: Summary) => f.source_label_el ?? (f.retrieval.provider === "ecb" ? "ΕΚΤ" : "Eurostat");
 /** Undefined when the pipeline has no validated file for the indicator. */
 export const info = (id: string): Summary | undefined => summary.indicators[id];
 export const updatedAt = summary.updated.slice(0, 10);
@@ -79,7 +81,7 @@ export function series(id: string, geo: Geo, view: Transformation): Point[] {
   }
   const key = `${id}|${geo}|${view}|${f ? "full" : "recent"}`;
   if (!memo.has(key)) {
-    const obs = f ? (view === "original" ? f.series : f.derived[view])?.[geo] : view === s?.headline ? s.recent[geo] : undefined;
+    const obs = f ? (view === "original" ? f.series : f.derived[view])?.[geo] : view === s?.headline ? s.recent[geo] : view === s?.line?.view ? s.line.recent[geo] : undefined;
     memo.set(key, obs ? toPoints(obs, s?.frequency === "IRREGULAR") : []);
   }
   return memo.get(key)!;

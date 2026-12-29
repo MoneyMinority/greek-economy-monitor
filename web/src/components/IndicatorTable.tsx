@@ -1,7 +1,7 @@
 /** All indicators by topic. Rows open in place, more than one at a time. */
 import { Fragment, useId } from "react";
 import { isOverdue, load } from "../lib/data";
-import { figure, lowerFirst, normalize, period } from "../lib/format";
+import { figure, lowerFirst, normalize, when } from "../lib/format";
 import { GROUPS, INDICATORS, type Indicator } from "../lib/indicators";
 import { useStored } from "../lib/navigation";
 import { ChartPanel } from "./ChartPanel";
@@ -53,7 +53,7 @@ function Row({ ind, open, toggle }: { ind: Indicator; open: boolean; toggle: () 
   return (
     <Fragment>
       <tr className={`i-row${open ? " is-open" : ""}`} role="row" onClick={toggle} onPointerEnter={() => void load(ind.id).catch(() => {})}>
-        <th role="rowheader" scope="row" className="c-name"><span className="i-name">{ind.name}</span><span className="i-note">{lowerFirst(spec.label)}, {last ? period(last.p) : "μη διαθέσιμο"}{isOverdue(ind.id, geo) && ", καθυστερεί"}</span></th>
+        <th role="rowheader" scope="row" className="c-name"><span className="i-name">{ind.name}</span><span className="i-note">{lowerFirst(spec.label)}, {last ? when(last.p, spec.view) : "μη διαθέσιμο"}{isOverdue(ind.id, geo) && ", καθυστερεί"}</span></th>
         <td role="cell" className="c-num c-last"><span className="num">{figure(last?.v, spec)}</span></td>
         <td role="cell" className="c-spark"><Sparkline ind={ind} /></td>
         <td role="cell" className="c-open">
