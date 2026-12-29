@@ -42,6 +42,7 @@ EA21 (fixed membership, with Bulgaria) is used where Eurostat back-calculates it
 
 `data/households/costs.json` holds six quarterly indices for Greece, average of 2021 = 100: wages and house prices (the indicators above), all prices, food, actual rents (CP041) and household energy (CP045: electricity, gas, heating oil and other fuels, not car fuel) from the HICP.
 
+- The series start in 2006, the first year that all six have. In 2021 pay was still below 2009 (per hour by about 12%, per full-time employee by 24%), so a chart that starts there hides the fall during the debt crisis. The jump of hourly pay in 2008-Q4 (9%) is in the published data. The changes are still measured from 2021.
 - A quarter is the average of its three months. The change is measured from the average of 2021, not from one quarter.
 - Wages are seasonally adjusted, prices are not, because Eurostat publishes no adjusted Greek HICP. In 2015-2019 and 2023-2025 the seasonal part of a quarter was at most about 1.1% for all prices, 1.4% for energy and 0.3% for food and rents. Differences of one or two points between bars mean nothing.
 - Energy prices already rose sharply in the last quarter of 2021, so the base year contains part of the crisis.

@@ -1,4 +1,4 @@
-"""Wages, prices and house prices in Greece since 2021, for the households page.
+"""Wages, prices and house prices in Greece since 2006, for the households page.
 
 Writes data/households/costs.json: quarterly indices, average of 2021 = 100. Wages and
 house prices come from the stored indicators; the price indices are fetched here.
@@ -14,6 +14,7 @@ from .transform import BASE_YEAR, index_100
 from .validate import check, compare
 
 DATASET = "prc_hicp_minr"
+START = "2006"  # first year that all six series have
 UNIT = "I25"
 COICOP = {"prices": "TOTAL", "food": "CP01", "rents": "CP041", "energy": "CP045"}
 STORED = {"wages": "wages", "house_prices": "house_prices"}
@@ -56,7 +57,7 @@ def full_time_pay(prices):
     parsed = eurostat.parse(eurostat.fetch("nama_10_fte", {"geo": "EL", "unit": "EUR"}))
     if len(parsed) != 1:
         raise ValueError(f"full-time pay: expected one series, got {len(parsed)}")
-    obs = [o for o in next(iter(parsed.values()))["obs"] if o[0] >= BASE_YEAR]
+    obs = [o for o in next(iter(parsed.values()))["obs"] if o[0] >= START]
     if issues := check(obs, "A", 5000, 100000):
         raise ValueError(f"full-time pay: {'; '.join(issues)}")
     pay, price = {o[0]: o[1] for o in obs}, dict(prices)
@@ -71,11 +72,11 @@ def full_time_pay(prices):
 def build(series, sources, now):
     """The whole document. All six series must reach `period`, the newest quarter they share."""
     for name in ORDER:
-        if issues := check([(p, v, "") for p, v in series[name] if p >= BASE_YEAR], "Q", *PLAUSIBLE):
+        if issues := check([(p, v, "") for p, v in series[name] if p >= START], "Q", *PLAUSIBLE):
             raise ValueError(f"{name}: {'; '.join(issues)}")
     lookup = {n: dict(series[n]) for n in ORDER}
     period = min(max(v) for v in lookup.values())
-    periods = sorted({p for v in lookup.values() for p in v if BASE_YEAR <= p <= period})
+    periods = sorted({p for v in lookup.values() for p in v if START <= p <= period})
     values = {n: [None if p not in v else round(v[p], 2) for p in periods] for n, v in lookup.items()}
     return {"base": BASE_YEAR, "period": period, "periods": periods, "values": values,
             "change": {n: round(v[period] - 100, 1) for n, v in lookup.items()}, "sources": sources, "retrieved_at": now}
