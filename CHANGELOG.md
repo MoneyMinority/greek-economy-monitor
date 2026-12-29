@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-29, recession page
+
+- New tab "Κίνδυνος ύφεσης": 14 Greek indicators in one list, each with a chart next to past recessions and a note that they do not predict one. No threshold, score or probability.
+- `data/recession/monitor.json`, refreshed daily: recession dates from GDP, financial stress, lending standards, bank loans, rise of unemployment and company profits.
+- `research/recession/`: the backtest behind the note.
+
 ## 2026-12-29, households page
 
 - New tab "Νοικοκυριά": what rose since 2021 next to hourly pay, one chart for the chosen price, real income and saving. Hourly and yearly pay are always given together, because they point in different directions.
