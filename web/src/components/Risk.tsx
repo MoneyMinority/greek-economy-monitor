@@ -56,7 +56,7 @@ export function Risk() {
   return (
     <div className="wrap charts risk">
       <h1>{RISK_NAME}</h1>
-      <p className="lede">{ROWS.length} δείκτες που δείχνουν πώς πάει η ελληνική οικονομία, δίπλα στις παλιές υφέσεις. Πάτησε έναν για να δεις το διάγραμμα.</p>
+      <p className="lede">{ROWS.length} δείκτες που δείχνουν πώς πάει η ελληνική οικονομία, δίπλα στις παλιές υφέσεις. Δεν προβλέπουν αν θα έρθει νέα. Πάτησε έναν για να δεις το διάγραμμα.</p>
       <p className="keys risk-keys"><span><i className="key key-shade" />Παλιές υφέσεις στην Ελλάδα</span><span className="risk-span">Τελευταία {YEARS} χρόνια</span></p>
       <div className="risk-list">
         {ROWS.map((r) => {
