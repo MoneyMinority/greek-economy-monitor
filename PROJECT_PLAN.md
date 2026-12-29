@@ -8,7 +8,7 @@
 | 4 | All 15 indicators | Done, all checked against a second source |
 | 5 | Country comparison, chart export | Built, waiting for the owner's review |
 | 6 | Automated updates | Done. First run on GitHub on 2026-12-29: all steps passed and the data were committed |
-| 7 | Deployment documentation | Done, first upload on 2026-12-29. Open: how new data reach the live page |
+| 7 | Deployment documentation | Done, first upload on 2026-12-29. New data are published automatically |
 | 8 | Households, tourism, housing | |
 | 9 | Recession monitor, after historical backtesting | |
 

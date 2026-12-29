@@ -67,7 +67,7 @@ A and B cannot both use `/greek-economy/`: a real folder hides the WordPress pag
 
 ## New data on the live page
 
-The owner approved automatic publishing of new data on 2026-12-29.
+The owner approved automatic publishing of new data on 2026-12-29. The whole path was tested the same day: a data update reached the live page without any manual step.
 
 1. **Update data** runs every day and commits the data to `main`.
 2. If it succeeded, **Publish website** (`.github/workflows/publish.yml`) tests and builds the site with that data and puts the result in the branch `site`.
