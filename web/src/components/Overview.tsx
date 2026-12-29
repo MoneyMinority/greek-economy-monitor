@@ -1,4 +1,4 @@
-/** Overview: three statements that drive one chart, four figures, all indicators. Everything else is one click away. */
+/** Overview: three statements that drive one chart, four figures, the euro area, all indicators. Everything else is one click away. */
 import { useEffect, useMemo, useRef } from "react";
 import type { ChartInput } from "../lib/chart-data";
 import { info } from "../lib/data";
@@ -8,7 +8,7 @@ import { useStored } from "../lib/navigation";
 import { ChartCanvas } from "./ChartCanvas";
 import { Delta, headline } from "./Figures";
 import { IndicatorTable } from "./IndicatorTable";
-import { pair } from "./Versus";
+import { pair, Versus } from "./Versus";
 
 export const LEADS = ["real_gdp", "unemployment_rate", "hicp_inflation"];
 
@@ -55,6 +55,7 @@ export function Overview() {
       <div className="wrap">
         <div ref={chart} className="lead-chart"><LeadChart id={LEADS[lead]} /></div>
         <section className="strip" aria-label="Άλλοι βασικοί δείκτες">{STRIP.map((id) => <Figure key={id} id={id} />)}</section>
+        <Versus />
         <IndicatorTable />
       </div>
     </>

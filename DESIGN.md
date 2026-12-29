@@ -24,8 +24,9 @@ The picture of the economy in 10 seconds, the main developments in 30, depth in 
 2. **Lead band** on pale blue, the only large coloured ground. Title, one sentence, then three statements written from the data. They are tabs: the chosen one is white, carries the brand line and opens into the chart below.
 3. **Main chart** with its whole history and event notes. No controls, only a link to the indicator.
 4. **Four figures** the statements do not show: industry, employment, debt, 10-year yield. "Δες περισσότερα" and the whole figure open the indicator.
-5. **Table** of all indicators: name with unit and period, value, sparkline. The chart opens under its row.
-6. Slim footer: MarketShots, date of the last update, methodology.
+5. **Greece and the euro area** (`Versus.tsx`): six rows on one scale, filled and hollow dot, one period for both. The country in the title is a select, so another country can replace the euro area when it has values in at least five rows; a row without a value says so. A name opens its indicator, a dot shows the exact difference.
+6. **Table** of all indicators: name with unit and period, value, sparkline. The chart opens under its row.
+7. Slim footer: MarketShots, date of the last update, methodology.
 
 The owner chose this top half over a denser white version with figures, ranges and explanations in the first screen. **Before adding an element, remove one**, or put it behind "Περισσότερα", in an explanation (`Tip.tsx`) or a closed section. Section gap 80 px (phone 56), content width 1200 px.
 
@@ -33,7 +34,7 @@ The owner chose this top half over a denser white version with figures, ranges a
 
 ### Other views
 
-- **Διαγράμματα** (`Charts.tsx`): every indicator as a small chart, two per row, by topic, with one range for all of them. A click anywhere on a chart opens the indicator. At the end, the comparison with the euro area: six rows, one scale, circle and diamond, one period for both, the exact difference on demand. Another country can replace the euro area when it has values in at least five rows; a row without a value says so.
+- **Διαγράμματα** (`Charts.tsx`): every indicator as a small chart, two per row, by topic, with one range for all of them. A click anywhere on a chart opens the indicator.
 - **Indicator** (`Detail.tsx`), in this order: name, value, period, difference, euro area, chart, "Τι σημαίνει αυτός ο δείκτης;" (closed; also holds the estimated next release, adjustment and last check). Related indicators at the end.
 - **Μεθοδολογία** (`Method.tsx`): nine short questions, closed except the first. The other views only link to it.
 

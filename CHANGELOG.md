@@ -3,7 +3,7 @@
 ## Unreleased, simpler website
 
 - Shorter header, simpler table, charts with their extra controls behind "Περισσότερα", links from the four figures.
-- The comparison moved to "Διαγράμματα" and can use another EU country. A section per indicator on what it means, a methodology view, one range for all charts of the collection.
+- The comparison with the euro area can use another EU country, chosen in its title. A section per indicator on what it means, a methodology view, one range for all charts of the collection.
 - Fixed: charts failed to load in a page that was open while an update was published. Data now has stable addresses.
 - Fixed: going back lost the scroll position and the filters.
 - Fixed: late releases of industrial production and retail sales were never flagged on the site.

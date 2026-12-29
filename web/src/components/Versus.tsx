@@ -3,7 +3,7 @@ import { useMemo, useState } from "react";
 import { FIRST, geoName } from "../lib/countries";
 import { info, series, type Geo } from "../lib/data";
 import { num, period, signed, value } from "../lib/format";
-import { byId } from "../lib/indicators";
+import { byId, slug } from "../lib/indicators";
 import { useStored } from "../lib/navigation";
 import { longUnit } from "./Figures";
 import { Tip } from "./Tip";
@@ -44,22 +44,18 @@ export function Versus() {
   const rest = list.filter((g) => !FIRST.includes(g));
   return (
     <section className={`versus${ea ? "" : " versus-country"}`}>
-      <div className="versus-head">
-        <div>
-          <h2>{ea ? "Πώς συγκρίνεται η Ελλάδα με την Ευρωζώνη;" : "Πώς συγκρίνεται η Ελλάδα;"}</h2>
-          <p>{ea ? "Κάθε γραμμή συγκρίνει την Ελλάδα με την Ευρωζώνη για την ίδια χρονική περίοδο." : "Κάθε γραμμή αφορά την ίδια χρονική περίοδο. Διαφορές στους ορισμούς αναφέρονται στη σελίδα κάθε δείκτη."}</p>
-        </div>
-        {list.length > 0 && <label className="versus-with"><span>Ελλάδα σε σύγκριση με</span>
-          <select value={other} onChange={(e) => setOther(e.target.value)}><option value="EA">Ευρωζώνη</option>{list.filter((g) => FIRST.includes(g)).map(option)}<optgroup label="Όλες οι άλλες">{rest.map(option)}</optgroup></select></label>}
-      </div>
+      <h2>Ελλάδα και {list.length > 0
+        ? <span className="versus-with">{name}<select aria-label="Σύγκριση της Ελλάδας με" value={other} onChange={(e) => setOther(e.target.value)}><option value="EA">Ευρωζώνη</option>{list.filter((g) => FIRST.includes(g)).map(option)}<optgroup label="Όλες οι άλλες">{rest.map(option)}</optgroup></select></span>
+        : name}</h2>
+      <p className="versus-sub">{ea ? "Όσο πιο μακριά βρίσκονται οι δύο τελείες, τόσο περισσότερο διαφέρουμε από τον μέσο όρο της Ευρωζώνης." : "Όσο πιο μακριά βρίσκονται οι δύο τελείες, τόσο μεγαλύτερη είναι η διαφορά. Διαφορές στους ορισμούς αναφέρονται στη σελίδα κάθε δείκτη."}</p>
+      <p className="versus-keys" aria-hidden="true"><span><i className="dot dot-EL" />Ελλάδα</span><span><i className="dot dot-EA" />{name}</span></p>
       <div className="db" role="table" aria-label={`Σύγκριση: Ελλάδα και ${name}`}>
-        <div className="db-row db-top" role="row"><span role="columnheader">Δείκτης</span><span role="columnheader"><span className="sr-only">Διαφορά</span></span>
-          <span className="db-val" role="columnheader"><i className="dot dot-EL" aria-hidden="true" />Ελλάδα</span><span className="db-val" role="columnheader"><i className="dot dot-EA" aria-hidden="true" />{name}</span></div>
+        <div className="db-row db-top" role="row"><span role="columnheader">Δείκτης</span><span role="columnheader">Διαφορά</span><span className="db-val" role="columnheader">Ελλάδα</span><span className="db-val" role="columnheader">{name}</span></div>
         {rows.map((r) => {
           const gap = Number((r.el - r.ea).toFixed(r.spec.decimals));
           return (
             <div className={`db-row${hover === r.ind.id ? " is-hover" : ""}`} role="row" key={r.ind.id} onPointerEnter={() => setHover(r.ind.id)} onPointerLeave={() => setHover("")}>
-              <span className="db-name" role="rowheader">{r.ind.name}<small>{r.spec.growth ? "ετήσια μεταβολή, " : ""}{period(r.p)}</small></span>
+              <span className="db-name" role="rowheader"><a href={`#${slug(r.ind.id)}`}>{r.ind.name}</a><small>{r.spec.growth ? "ετήσια μεταβολή, " : ""}{period(r.p)}</small></span>
               <span className="db-plot" role="cell">
                 {ticks.map((t) => <i key={t} className={t === 0 ? "db-grid db-zero" : "db-grid"} style={{ left: `${X(t)}%` }} />)}
                 <i className="db-line" style={{ left: `${X(Math.min(r.el, r.ea))}%`, width: `${Math.abs(X(r.el) - X(r.ea))}%` }} />
@@ -75,8 +71,8 @@ export function Versus() {
             </div>
           );
         })}
-        {empty.map((id) => <div className="db-row" role="row" key={id}><span className="db-name" role="rowheader">{byId(id).name}</span><span className="muted db-none" role="cell">Δεν υπάρχει τιμή για την ίδια περίοδο.</span><span className="db-val" role="cell">–</span><span className="db-val db-ea" role="cell">–</span></div>)}
-        <div className="db-row db-axis" aria-hidden="true"><span /><span className="db-plot">{ticks.map((t) => <i key={t} style={{ left: `${X(t)}%` }}>{num(t, 0)}%</i>)}</span></div>
+        {empty.map((id) => <div className="db-row" role="row" key={id}><span className="db-name" role="rowheader"><a href={`#${slug(id)}`}>{byId(id).name}</a></span><span className="muted db-none" role="cell">Δεν υπάρχει τιμή για την ίδια περίοδο.</span><span className="db-val" role="cell">–</span><span className="db-val db-ea" role="cell">–</span></div>)}
+        <div className="db-row db-axis" aria-hidden="true"><span /><span className="db-plot">{ticks.map((t) => <i key={t} style={{ left: `${X(t)}%` }}>{num(t, 0)}%</i>)}</span><span className="db-val">Ελλάδα</span><span className="db-val db-ea">{name}</span></div>
       </div>
     </section>
   );

@@ -56,18 +56,21 @@
 .page .fig .say-go { display: block; align-self: flex-start; margin-top: 12px; color: var(--geo-el); } .fig .say-go::after { content: ""; position: absolute; inset: -8px -12px; } .fig:hover .fig-value { color: var(--geo-el); } .fig:hover .say-go { text-decoration-thickness: 2px; }
 
 /* Greece next to the euro area */
-.versus { padding-top: var(--gap); } .versus-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 12px 40px; } .versus h2, .related h2 { font: 600 var(--fs-section)/1.15 var(--font-serif); letter-spacing: -.018em; } .versus-head p { margin-top: 6px; color: var(--ink-2); font-size: 15px; }
-.versus-with { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; font-size: 14px; } .versus-with select { height: 40px; border: 1px solid var(--axis); border-radius: var(--radius); background: var(--surface); padding-inline: 10px; font-weight: 600; }
-.db { margin-top: 20px; } .db-row { display: grid; grid-template-columns: 240px minmax(0, 1fr) 96px 116px; column-gap: 20px; align-items: center; min-height: 54px; border-bottom: 1px solid var(--line); font-size: 16px; } .db-row.is-hover { background: var(--tint); }
-.db-top { min-height: 34px; font-size: 13px; color: var(--ink-2); border-color: var(--ink); position: static; } .db-top .db-val { font-weight: 600; color: var(--ink); display: inline-flex; justify-content: flex-end; align-items: center; gap: 7px; } .db-top .dot { width: 11px; height: 11px; flex: none; }
-.db-name { font-weight: 600; line-height: 1.25; } .db-name small { display: block; margin-top: 2px; font-size: 13px; font-weight: 400; color: var(--ink-2); }
+.versus { padding-top: var(--gap); } .versus h2, .related h2 { font: 600 var(--fs-section)/1.15 var(--font-serif); letter-spacing: -.018em; } .versus-sub { margin-top: 12px; max-width: 60ch; }
+.versus-keys { display: flex; flex-wrap: wrap; gap: 4px 18px; margin-top: 12px; font-size: 14px; font-weight: 600; } .versus-keys span { display: inline-flex; align-items: center; gap: 7px; }
+/* The country in the title is a select: the text shows, the native control lies over it. */
+.versus-with { position: relative; display: inline-block; padding-right: 24px; border-bottom: 2px solid var(--geo-el); } .versus-with::after { content: ""; position: absolute; right: 4px; top: 50%; width: 8px; height: 8px; margin-top: -6px; border: solid var(--geo-el); border-width: 0 2px 2px 0; transform: rotate(45deg); }
+.versus-with select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; font-size: 16px; cursor: pointer; } .versus-with:hover { color: var(--geo-el); } .versus-with:focus-within { outline: 2px solid var(--geo-el); outline-offset: 3px; }
+.db { margin-top: 20px; } .db-row { display: grid; grid-template-columns: 240px minmax(0, 1fr) 96px 116px; column-gap: 20px; align-items: center; min-height: 64px; border-bottom: 1px solid var(--line); font-size: 16px; } .db-row.is-hover { background: var(--tint); }
+.db-name { font-weight: 600; line-height: 1.25; } .db-name small { display: block; margin-top: 2px; font-size: 13px; font-weight: 400; color: var(--ink-2); } .db-name a:hover { color: var(--geo-el); text-decoration: underline; }
 .db-plot { position: relative; align-self: stretch; } .db-plot > i, .db-tip { position: absolute; } .db-grid { display: none; } .db-zero { display: block; top: 0; bottom: -1px; width: 1px; background: var(--axis); }
 .db-line { top: 50%; height: 3px; margin-top: -1.5px; background: #8fc3dc; }
-.dot { display: inline-block; width: 13px; height: 13px; } .dot-EL { border-radius: 50%; background: var(--geo-el); } .dot-EA { background: var(--page); border: 3px solid var(--geo-ea); transform: rotate(45deg); } .versus-country .dot-EA { border-color: var(--geo-c1); }
+.dot { display: inline-block; width: 13px; height: 13px; border-radius: 50%; } .dot-EL { background: var(--geo-el); } .dot-EA { background: var(--page); border: 3px solid var(--geo-ea); } .versus-country .dot-EA { border-color: var(--geo-c1); }
 .db-plot .dot { top: 50%; translate: -50% -50%; } .db-plot .dot-EL { box-shadow: 0 0 0 2px var(--page); }
 .db-tip { top: 0; bottom: 0; transform: translateX(-50%); } .db-tip .tip, .page .db-tip button, .db-hit { display: block; width: 100%; height: 100%; } .page .db-tip button { cursor: help; }
 .db-val { text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; } .db-ea { font-weight: 400; }
-.db-axis { border: 0; min-height: 28px; font-size: 13px; color: var(--ink-2); } .db-axis .db-plot > i { top: 6px; font-style: normal; transform: translateX(-50%); }
+@container page (min-width: 701px) { .db-top { position: absolute; clip-path: inset(50%); } }
+.db-axis { border: 0; min-height: 28px; font-size: 13px; color: var(--ink-2); } .db-axis .db-plot > i { top: 6px; font-style: normal; transform: translateX(-50%); } .db-axis .db-val { font-weight: 400; }
 
 /* Table */
 .page .indicators { padding-top: var(--gap); scroll-margin-top: 0; } .page .indicators-head { margin-bottom: 8px; } .page .itable thead th { top: 45px; }
@@ -118,11 +121,11 @@
   .lead-chart { padding-top: 24px; } .main-chart h2 { font-size: 23px; } .main-canvas { height: 330px; } .main-chart figcaption { display: block; } .main-chart .keys { margin-top: 8px; } .charts-bar .seg { margin-left: -8px; } .keys { font-size: 13px; } .ref-key { display: inline-flex !important; font-weight: 400; } .page .ref-key .key { width: 22px; height: 0; border-top: 2px dashed var(--ink-2); }
   .strip { grid-template-columns: 1fr 1fr; gap: 36px 20px; padding-top: 40px; } .fig-value { font-size: 38px; }
   .page .explore { padding-block: 12px; }
-  .versus-with, .versus-with select { width: 100%; } .versus-with select { height: 44px; font-size: 16px; }
-  .db { margin-top: 12px; } .db-row { grid-template-columns: minmax(0, 1fr) 72px 92px; column-gap: 8px; padding-block: 11px 4px; min-height: 0; } .db-top { padding-block: 6px; } .db-top > :nth-child(2) { display: none; } .db-top .db-val { white-space: nowrap; } .db-row:not(.db-top) .db-plot { grid-column: 1 / -1; grid-row: 2; height: 34px; margin: 0 8px; } .db-row.db-axis { padding-block: 0; } .db-axis .db-plot { grid-row: 1 !important; }
+  .db { margin-top: 12px; } .db-row { grid-template-columns: minmax(0, 1fr) 58px 76px; column-gap: 8px; padding-block: 11px 4px; min-height: 0; } .db-top { padding-block: 0 4px; font-size: 13px; } .db-top > :nth-child(2), .db-axis .db-val { display: none; } .db-top .db-val { font-weight: 400; overflow-wrap: anywhere; } .db-row:not(.db-top) .db-plot { grid-column: 1 / -1; grid-row: 2; height: 34px; margin: 0 8px; } .db-row.db-axis { padding-block: 0; } .db-axis .db-plot { grid-row: 1 !important; }
   .page .itable .i-row { padding-block: 13px; } .page .itable thead { display: none; } .page .g-row th { padding-top: 28px; } .itable .i-row .c-num { width: auto; } .page .itable .i-row { grid-template-columns: minmax(0, 1fr) auto 32px; grid-template-areas: "name last open"; align-items: center; } .page .more { height: 44px; } .more-row .actions { width: 100%; } .more-facts .facts { display: grid; gap: 4px; } .page .c-open button, .page .is-open .c-open button { background: none; }
   .detail-value { font-size: 52px; } .detail-now { padding-block: 12px 28px; gap: 16px; } .detail-now dl { width: 100%; } .detail-now dl > div { grid-template-columns: 1fr auto; border-bottom: 1px solid var(--line); padding-bottom: 6px; } .detail-now dd { text-align: right; } .position { width: 100%; }
   .page .unit { width: 100%; justify-content: space-between; } .about > div { display: block; } .about h3 { margin-top: 10px; } .sheet { grid-template-columns: 1fr; gap: 14px; }
   .page .eco-grid { grid-template-columns: 1fr; } .tile { display: block; padding-bottom: 32px; } .page .eco-group { padding-top: 32px; } .charts-bar .keys { width: 100%; } .end { margin-top: 48px; } .end .wrap { display: block; } .end-note { margin-top: 10px; }
 }
 .db-none { font-size: 14px; }
+@container page (max-width: 700px) { .db-none { grid-column: 1 / -1; grid-row: 2; padding-bottom: 8px; } .db-row:not(.db-top) .db-plot { margin-top: 5px; } .db-zero { top: 3px; } }
