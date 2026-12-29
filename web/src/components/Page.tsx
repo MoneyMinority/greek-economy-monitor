@@ -7,6 +7,7 @@ import { bySlug } from "../lib/indicators";
 import { savedScroll, useAddress } from "../lib/navigation";
 import { Charts, CHARTS_NAME } from "./Charts";
 import { Detail } from "./Detail";
+import { Households } from "./Households";
 import { MethodView } from "./Method";
 import { Overview } from "./Overview";
 
@@ -14,7 +15,7 @@ const SITE = "MoneyMinority Data Lab", HOME = "Η ελληνική οικονο�
 /** A tab without an address is planned and not shown yet. */
 const TABS: { name: string; hash: string | null }[] = [
   { name: "Επισκόπηση", hash: "" }, { name: CHARTS_NAME, hash: "charts" },
-  { name: "Νοικοκυριά", hash: null }, { name: "Κίνδυνος ύφεσης", hash: null },
+  { name: "Νοικοκυριά", hash: "households" }, { name: "Κίνδυνος ύφεσης", hash: null },
 ];
 
 /** Puts the reader back where this history entry was left, also while charts are still taking their space. */
@@ -41,9 +42,9 @@ function useScroll(address: string) {
 
 export function Page() {
   const address = useAddress();
-  const ind = bySlug(address), tab = ind || address === "methodology" ? null : address === "charts" ? "charts" : "";
+  const ind = bySlug(address), tab = ind || address === "methodology" ? null : address === "charts" || address === "households" ? address : "";
   useScroll(address);
-  useEffect(() => { document.title = `${ind ? ind.name : tab === "charts" ? CHARTS_NAME : tab == null ? "Μεθοδολογία" : HOME} | ${SITE}`; }, [address]);
+  useEffect(() => { document.title = `${ind ? ind.name : tab === "charts" ? CHARTS_NAME : tab === "households" ? "Νοικοκυριά" : tab == null ? "Μεθοδολογία" : HOME} | ${SITE}`; }, [address]);
   return (
     <div className="page">
       <header className="mast wrap">
@@ -55,7 +56,7 @@ export function Page() {
         {TABS.map((t) => t.hash != null && <a key={t.name} href={`#${t.hash}`} aria-current={tab === t.hash ? "page" : undefined}>{t.name}</a>)}
       </div></nav>
       <main tabIndex={-1}>
-        {ind ? <Detail key={ind.id} ind={ind} /> : tab === "charts" ? <Charts /> : tab == null ? <MethodView /> : <Overview />}
+        {ind ? <Detail key={ind.id} ind={ind} /> : tab === "charts" ? <Charts /> : tab === "households" ? <Households /> : tab == null ? <MethodView /> : <Overview />}
       </main>
       <footer className="end"><div className="wrap">
         <p>Η οικονομία κάθε εβδομάδα στο email σου. <a href={NEWSLETTER}>Εγγραφή στο MarketShots →</a></p>

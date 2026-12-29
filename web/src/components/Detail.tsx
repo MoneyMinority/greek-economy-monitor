@@ -19,10 +19,10 @@ export function Detail({ ind }: { ind: Indicator }) {
   const related = INDICATORS.filter((i) => i.group === ind.group && i !== ind);
   // Tourism has no euro area total, only one for the whole EU.
   const eu = !ea && f?.comparison?.values.EU27;
-  const charts = cameFrom() === "charts";
+  const from = cameFrom(), [back, name] = from === "charts" ? ["#charts", CHARTS_NAME] : from === "households" ? ["#households", "Νοικοκυριά"] : ["#indicators", "Όλοι οι δείκτες"];
   return (
     <div className="wrap detail">
-      <a className="back" href={charts ? "#charts" : "#indicators"} onClick={(e) => { if (!e.metaKey && !e.ctrlKey && !e.shiftKey && goBack()) e.preventDefault(); }}>← {charts ? CHARTS_NAME : "Όλοι οι δείκτες"}</a>
+      <a className="back" href={back} onClick={(e) => { if (!e.metaKey && !e.ctrlKey && !e.shiftKey && goBack()) e.preventDefault(); }}>← {name}</a>
       <h1>{ind.name}</h1>
       {last && (
         <div className="detail-now">

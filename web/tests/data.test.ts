@@ -11,6 +11,8 @@ import { headline } from "../src/components/Figures";
 import { LEADS, statement } from "../src/components/Overview";
 import { comparable, pair } from "../src/components/Versus";
 import { pace } from "../src/components/Figures";
+import { verdict } from "../src/components/Households";
+import { COSTS, costs, line } from "../src/lib/households";
 import { ABOUT } from "../src/lib/about";
 
 const GEOS: Geo[] = ["EL", "EA"];
@@ -120,4 +122,20 @@ describe("other countries", () => {
     expect(colourKey("ES")).toBe("C1");
     setCountries([]);
   });
+});
+
+describe("households", () => {
+  it.each(["wages" as const, ...COSTS.map((c) => c.id)])("%s: the line ends at the change the pipeline wrote", (id) => {
+    const end = line(id).at(-1)!;
+    expect(end.p).toBe(costs!.period);
+    expect(end.v! - 100).toBeCloseTo(costs!.change[id], 0);
+    expect(costs!.sources[id].url).toMatch(/^https:/);
+  });
+  it("gives hourly and yearly pay, whichever way they point", () => {
+    const c = (wages: number, pay: number) => ({ ...costs!, base: "2021", change: { ...costs!.change, prices: 20, wages }, full_time_pay: { year: 2025, change: pay, prices_change: 18 } });
+    expect(verdict(c(30, 15))).toBe("Από το 2021 οι τιμές ανέβηκαν 20,0% και οι μισθοί ανά ώρα ανέβηκαν 30,0%. Οι ετήσιοι μισθοί πλήρους απασχόλησης, όμως, ανέβηκαν 15,0% έως το 2025, όταν οι τιμές ανέβηκαν 18,0%.");
+    expect(verdict(c(30, 25))).not.toContain("όμως");
+    expect(verdict(c(-1, 25))).toContain("έπεσαν 1,0%");
+  });
+  it("hides nothing when yearly pay is missing", () => { expect(verdict({ ...costs!, full_time_pay: undefined })).toMatch(/ώρα (ανέβηκαν|έπεσαν) [\d,]+%\.$/); });
 });

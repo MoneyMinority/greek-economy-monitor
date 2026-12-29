@@ -9,7 +9,7 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import type { Plugin } from "vite";
 import { CHART_VIEW } from "./src/lib/chart-view";
-import type { CountryFile, DataFile, Status, Summary } from "./src/lib/types";
+import type { Costs, CountryFile, DataFile, Status, Summary } from "./src/lib/types";
 
 /** Charts at the top of the page start with their whole history. */
 const FULL_HISTORY = ["real_gdp", "unemployment_rate", "hicp_inflation"];
@@ -26,11 +26,12 @@ export function summarize(f: DataFile, other?: CountryFile): Summary {
   return { id, name_el, explanation_el, why_it_matters_el, source_url, source_label_el, computed, retrieval, frequency, seasonal_adjustment, headline, headline_values, transformations, next_release_by, retrieved_at, recent: cut(headline), line: view && { view, recent: cut(view) }, countries: Object.keys(other?.values[f.headline] ?? {}).sort(), comparison: other?.comparison };
 }
 
-export function readSummary(dataDir: string): { updated: string; indicators: Record<string, Summary> } {
+export function readSummary(dataDir: string): { updated: string; indicators: Record<string, Summary>; costs?: Costs } {
   const dir = join(dataDir, "processed");
   const status = JSON.parse(readFileSync(join(dataDir, "status.json"), "utf8")) as Status;
   const files = readdirSync(dir).filter((n) => n.endsWith(".json")).map((n) => JSON.parse(readFileSync(join(dir, n), "utf8")) as DataFile);
-  return { updated: status.last_successful_update, indicators: Object.fromEntries(files.map((f) => {
+  const costs = join(dataDir, "households", "costs.json");
+  return { updated: status.last_successful_update, costs: existsSync(costs) ? JSON.parse(readFileSync(costs, "utf8")) as Costs : undefined, indicators: Object.fromEntries(files.map((f) => {
     const path = join(dir, "countries", `${f.id}.json`);
     return [f.id, summarize(f, existsSync(path) ? JSON.parse(readFileSync(path, "utf8")) as CountryFile : undefined)];
   })) };

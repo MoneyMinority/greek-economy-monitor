@@ -33,7 +33,7 @@ export function Charts() {
   );
 }
 
-function Tile({ ind, years }: { ind: Indicator; years: number }) {
+export function Tile({ ind, years }: { ind: Indicator; years: number }) {
   const { last, spec: now } = headline(ind), spec = chartView(ind);
   // The page itself brings 20 years; only "all" needs the full file.
   const [ready, setReady] = useState(isLoaded(ind.id)), [failed, setFailed] = useState(false);

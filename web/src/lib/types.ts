@@ -21,4 +21,6 @@ export interface Summary extends Meta { recent: Record<string, Observation[]>; /
 /** Every country at the latest Greek period. */
 export interface Comparison { view: Transformation; period: string; values: Record<string, number>; missing: string[] }
 export interface CountryFile { comparison: Comparison; id: string; periods: string[]; /** Greek sentences about breaks and definitions. */ common_notes: string[]; notes: Record<string, string[]>; values: Partial<Record<Transformation, Record<string, (number | null)[]>>> }
+/** Quarterly indices for Greece on one base year. "change" is the rise since then, in percent, at "period". */
+export interface Costs { base: string; period: string; periods: string[]; values: Record<string, (number | null)[]>; change: Record<string, number>; sources: Record<string, { label_el: string; url: string }>; /** Average annual pay of a full-time employee, yearly. "change" and "prices_change" cover the same years, from the base to "year". */ full_time_pay?: { year: string | number; change: number; prices_change: number } }
 export interface Status { last_successful_update: string }
