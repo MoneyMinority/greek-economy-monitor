@@ -1,9 +1,9 @@
 {
-  "last_successful_update": "2026-12-29T07:01:17+00:00",
+  "last_successful_update": "2026-12-29T07:16:21+00:00",
   "indicators": {
     "real_gdp": {
       "available": true,
-      "retrieved_at": "2026-12-29T07:01:15+00:00",
+      "retrieved_at": "2026-12-29T07:16:19+00:00",
       "latest_observation": {
         "EA": "2026-Q3",
         "EL": "2026-Q3"
@@ -16,7 +16,7 @@
     },
     "unemployment_rate": {
       "available": true,
-      "retrieved_at": "2026-12-29T07:01:15+00:00",
+      "retrieved_at": "2026-12-29T07:16:19+00:00",
       "latest_observation": {
         "EA": "2026-10",
         "EL": "2026-10"
@@ -29,7 +29,7 @@
     },
     "youth_unemployment_rate": {
       "available": true,
-      "retrieved_at": "2026-12-29T07:01:15+00:00",
+      "retrieved_at": "2026-12-29T07:16:19+00:00",
       "latest_observation": {
         "EA": "2026-10",
         "EL": "2026-10"
@@ -42,7 +42,7 @@
     },
     "employment": {
       "available": true,
-      "retrieved_at": "2026-12-29T07:01:15+00:00",
+      "retrieved_at": "2026-12-29T07:16:19+00:00",
       "latest_observation": {
         "EA": "2026-Q3",
         "EL": "2026-Q3"
@@ -55,7 +55,7 @@
     },
     "hicp_inflation": {
       "available": true,
-      "retrieved_at": "2026-12-29T07:01:15+00:00",
+      "retrieved_at": "2026-12-29T07:16:19+00:00",
       "latest_observation": {
         "EA": "2026-11",
         "EL": "2026-11"
@@ -68,7 +68,7 @@
     },
     "core_hicp_inflation": {
       "available": true,
-      "retrieved_at": "2026-12-29T07:01:15+00:00",
+      "retrieved_at": "2026-12-29T07:16:19+00:00",
       "latest_observation": {
         "EA": "2026-11",
         "EL": "2026-11"
@@ -81,7 +81,7 @@
     },
     "food_inflation": {
       "available": true,
-      "retrieved_at": "2026-12-29T07:01:16+00:00",
+      "retrieved_at": "2026-12-29T07:16:20+00:00",
       "latest_observation": {
         "EA": "2026-11",
         "EL": "2026-11"
@@ -94,7 +94,7 @@
     },
     "industrial_production": {
       "available": true,
-      "retrieved_at": "2026-12-29T07:01:16+00:00",
+      "retrieved_at": "2026-12-29T07:16:20+00:00",
       "latest_observation": {
         "EA.CA": "2026-10",
         "EA.SCA": "2026-10",
@@ -111,7 +111,7 @@
     },
     "retail_sales_volume": {
       "available": true,
-      "retrieved_at": "2026-12-29T07:01:16+00:00",
+      "retrieved_at": "2026-12-29T07:16:20+00:00",
       "latest_observation": {
         "EA.CA": "2026-10",
         "EA.SCA": "2026-10",
@@ -128,7 +128,7 @@
     },
     "building_permits": {
       "available": true,
-      "retrieved_at": "2026-12-29T07:01:16+00:00",
+      "retrieved_at": "2026-12-29T07:16:20+00:00",
       "latest_observation": {
         "EA": "2026-08",
         "EL": "2026-08"
@@ -141,7 +141,7 @@
     },
     "consumer_confidence": {
       "available": true,
-      "retrieved_at": "2026-12-29T07:01:16+00:00",
+      "retrieved_at": "2026-12-29T07:16:20+00:00",
       "latest_observation": {
         "EA": "2026-11",
         "EL": "2026-11"
@@ -154,7 +154,7 @@
     },
     "economic_sentiment": {
       "available": true,
-      "retrieved_at": "2026-12-29T07:01:16+00:00",
+      "retrieved_at": "2026-12-29T07:16:20+00:00",
       "latest_observation": {
         "EA": "2026-11",
         "EL": "2026-11"
@@ -167,7 +167,7 @@
     },
     "government_debt": {
       "available": true,
-      "retrieved_at": "2026-12-29T07:01:17+00:00",
+      "retrieved_at": "2026-12-29T07:16:21+00:00",
       "latest_observation": {
         "EA": "2026-Q2",
         "EL": "2026-Q2"
@@ -180,7 +180,7 @@
     },
     "greek_10y_yield": {
       "available": true,
-      "retrieved_at": "2026-12-29T07:01:17+00:00",
+      "retrieved_at": "2026-12-29T07:16:21+00:00",
       "latest_observation": {
         "EA": "2026-11",
         "EL": "2026-11"
@@ -193,7 +193,7 @@
     },
     "ecb_deposit_rate": {
       "available": true,
-      "retrieved_at": "2026-12-29T07:01:17+00:00",
+      "retrieved_at": "2026-12-29T07:16:21+00:00",
       "latest_observation": {
         "EA": "2026-12-23"
       },
