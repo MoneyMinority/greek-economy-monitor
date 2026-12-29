@@ -2,6 +2,7 @@
 
 ## 2026-12-29, Phase 7
 
+- First upload to https://moneyminority.com/greek-economy/.
 - Upload package for `/greek-economy/`: pre-rendered overview, share image, caching rules.
 - `DEPLOYMENT.md`: static folder or plugin, conflicts with WordPress, checks, undo.
 

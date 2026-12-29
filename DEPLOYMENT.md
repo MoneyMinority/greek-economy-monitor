@@ -1,8 +1,8 @@
 # Deployment
 
-Nothing is deployed. The live site changes only when the owner does it or explicitly approves it.
+Live at https://moneyminority.com/greek-economy/ since 2026-12-29, as option A, uploaded by hand. The live site changes only when the owner does it or explicitly approves it.
 
-Checked from outside on 2026-12-29: moneyminority.com runs WordPress on Hostinger (LiteSpeed) behind Cloudflare, with Elementor, WPML, Yoast SEO and LiteSpeed Cache. `/greek-economy/` is free: it answers 404, and no page in the sitemap uses it.
+Checked from outside on 2026-12-29: moneyminority.com runs WordPress on Hostinger (LiteSpeed) behind Cloudflare, with Elementor, WPML, Yoast SEO and LiteSpeed Cache. Before the upload `/greek-economy/` was free: it answered 404, and no page in the sitemap used it.
 
 ## The package
 
@@ -20,12 +20,12 @@ For another folder: `BASE_PATH=/other/ npm run build`. Change the canonical, `og
 ## A. Static folder next to WordPress (recommended)
 
 1. Take a backup in hPanel.
-2. hPanel, **Websites**, **Manage site**, **File Manager**, folder `public_html` (the one with `wp-config.php`). Check that there is no `greek-economy` folder yet.
-3. Upload the zip there, right-click it, **Extract here**. The result must be `public_html/greek-economy/index.html`.
+2. hPanel, **Websites**, **Manage site**, **File Manager**, folder `public_html` (the one with `wp-config.php`). For the first upload, check that there is no `greek-economy` folder yet.
+3. Upload the zip there, right-click it, **Extract to**, **Here**. The result must be `public_html/greek-economy/index.html`.
 4. Delete the zip.
 5. Do the checks below. Then link the page from the WordPress menu, which is also how search engines find it.
 
-**Update:** upload the new zip and extract it over the old folder. Older files in `assets/` can stay for a few days, for visitors who still have the page open.
+**Update:** upload the new zip and choose **Extract to**, **Here, replacing existing files**. Older files in `assets/` can stay for a few days, for visitors who still have the page open.
 
 **Undo:** delete or rename `public_html/greek-economy`. WordPress is not touched by any of these steps.
 
@@ -78,6 +78,6 @@ Option 2 is recommended after the first manual upload has been checked. The bran
 
 ## What was tested
 
-On 2026-12-29, on a local Apache server with the standard WordPress rewrite rules: the folder is served without reaching WordPress, the missing slash redirects, caching headers are as intended, and overview, indicator with four countries, all charts and phone width open without errors or requests to other sites. Not tested: Hostinger, LiteSpeed and Cloudflare themselves.
+On 2026-12-29, on a local Apache server with the standard WordPress rewrite rules: the folder is served without reaching WordPress, the missing slash redirects, caching headers are as intended, and overview, indicator with four countries, all charts and phone width open without errors or requests to other sites. After the upload the same day: the page, a shared link with two countries, caching headers and the missing slash work on the live site, and the home page, `/en/`, an article and the newsletter page open as before.
 
 Sources: [Hostinger Git](https://www.hostinger.com/support/1583302-how-to-deploy-a-git-repository-in-hostinger/), [Hostinger archives](https://www.hostinger.com/support/1583613-how-to-extract-archives-using-the-file-manager-in-hostinger/).

@@ -1,6 +1,6 @@
 # Greek Economy Monitor
 
-Public dashboard on the Greek economy, by MoneyMinority. Status: pipeline, country data and website are built. The website is in `web/`, see [web/README.md](web/README.md). Nothing is deployed.
+Public dashboard on the Greek economy, by MoneyMinority. Status: pipeline, country data and website are built. The website is in `web/`, see [web/README.md](web/README.md). Live at https://moneyminority.com/greek-economy/.
 
 ## Set-up on macOS
 

@@ -4,11 +4,11 @@
 |---|---|---|
 | 1 | Verify official sources for the 15 indicators | Done |
 | 2 | Pipeline for the first five indicators: transformations, revision log | Done. The code runs for all 15; the growth rates of the first five were checked in detail |
-| 3 | Interactive dashboard, in `web/` | Built, waiting for the owner's review. Not deployed |
+| 3 | Interactive dashboard, in `web/` | Built, waiting for the owner's review. Live since 2026-12-29 |
 | 4 | All 15 indicators | Done, all checked against a second source |
 | 5 | Country comparison, chart export | Built, waiting for the owner's review |
 | 6 | Automated updates | Done. First run on GitHub on 2026-12-29: all steps passed and the data were committed |
-| 7 | Deployment documentation | Package and instructions ready. Nothing deployed. Open: how new data reach the live page |
+| 7 | Deployment documentation | Done, first upload on 2026-12-29. Open: how new data reach the live page |
 | 8 | Households, tourism, housing | |
 | 9 | Recession monitor, after historical backtesting | |
 
