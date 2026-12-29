@@ -1,6 +1,6 @@
 # Last update
 
-Finished 2026-12-29T12:12:10+00:00. 22 of 22 indicators updated.
+Finished 2026-12-29T18:10:19+00:00. 22 of 22 indicators updated.
 
 | Indicator | Status | New periods | Revised values | Overdue | Countries | Notes |
 |---|---|---|---|---|---|---|
@@ -26,3 +26,7 @@ Finished 2026-12-29T12:12:10+00:00. 22 of 22 indicators updated.
 | household_saving_rate | ok | 0 | 0 | - | ok 17 |  |
 | current_account | ok | 0 | 0 | - | ok 26 |  |
 | bond_spread | ok | 0 | 0 | - | ok 26 | EL: gap before 2015-08 |
+
+Households page (`data/households/`): ok
+
+Recession page (`data/recession/`): ok
