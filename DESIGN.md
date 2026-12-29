@@ -133,6 +133,7 @@ Numbers go through `web/src/lib/format.ts`: `1.234,5`, `7,7%`, `−1,5%` with a 
 
 ## 10. Known gaps
 
+- `web/public/og-image.png` (1200×630) is the picture for shared links: title, logo and the real GDP lines without numbers, so it does not go out of date.
 - The logo is the 200×100 px file from the site. A vector (SVG) file is needed for sharp 1920×1080 exports.
 - "Νοικοκυριά" and "Κίνδυνος ύφεσης" come in Phases 8 and 9.
 - The three statements in the lead band come from fixed rules in `Overview.tsx` (`statement`). Review the wording for falling prices and shrinking GDP before launch.

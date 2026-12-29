@@ -41,6 +41,8 @@ They are hashes so that WordPress does not have to route anything below the fold
 | `src/lib/chart-data.ts`, `chart.ts` | What a chart shows, and how it is drawn |
 | `src/components/` | `Page` frame, `Overview`, `Economy`, `Detail`, `ChartPanel`, `ExportDialog` |
 | `src/styles/` | Loaded in this order: `tokens`, `components`, `data-lab`, `layout`, `views` |
+| `prerender.mjs` | Last step of the build. Writes the overview as text into `dist/index.html` |
+| `public/` | Copied as is: share image, `.htaccess` |
 | `tests/` | Run on the real data files |
 
 A new indicator from the pipeline needs one entry in `src/lib/indicators.ts`. The design rules are in `../DESIGN.md`.

@@ -1,9 +1,83 @@
 # Deployment
 
-Nothing is deployed. The live site must not be changed without the owner's approval. This is a first outline; Phase 7 completes it.
+Nothing is deployed. The live site changes only when the owner does it or explicitly approves it.
 
-Seen on moneyminority.com on 2026-12-29: WordPress, Elementor, WPML, LiteSpeed Cache.
+Checked from outside on 2026-12-29: moneyminority.com runs WordPress on Hostinger (LiteSpeed) behind Cloudflare, with Elementor, WPML, Yoast SEO and LiteSpeed Cache. `/greek-economy/` is free: it answers 404, and no page in the sitemap uses it.
 
-**A. Static folder (recommended).** Upload the build to a real `/greek-economy/` directory next to WordPress. Standard WordPress rewrite rules skip files and directories that exist, and theme CSS and JavaScript do not load there. To check on staging: no page uses the same slug, LiteSpeed caching rules, WPML language redirects.
+## The package
 
-**B. Plugin with shortcode.** Shows the app inside a WordPress page. It keeps the theme's header and footer, but needs isolated CSS and exclusion from LiteSpeed's CSS/JS optimisation.
+`npm run build` in `web/` writes `web/dist/`: static files for `/greek-economy/`, about 3 MB. There is no PHP and no database. It contains:
+
+- `index.html` with the overview already rendered as text (`web/prerender.mjs`), so search engines and readers without JavaScript see the latest values
+- `assets/`: scripts, styles, fonts and data. Names change with the content
+- `og-image.png`: picture for shared links
+- `.htaccess`: caching rules for this folder only
+
+Every successful run of **Update data** on GitHub also keeps the package: open the run, section **Artifacts**, `website`. It is a zip with one folder, `greek-economy`.
+
+For another folder: `BASE_PATH=/other/ npm run build`. Change the canonical, `og:url` and `og:image` addresses in `web/index.html` too.
+
+## A. Static folder next to WordPress (recommended)
+
+1. Take a backup in hPanel.
+2. hPanel, **Websites**, **Manage site**, **File Manager**, folder `public_html` (the one with `wp-config.php`). Check that there is no `greek-economy` folder yet.
+3. Upload the zip there, right-click it, **Extract here**. The result must be `public_html/greek-economy/index.html`.
+4. Delete the zip.
+5. Do the checks below. Then link the page from the WordPress menu, which is also how search engines find it.
+
+**Update:** upload the new zip and extract it over the old folder. Older files in `assets/` can stay for a few days, for visitors who still have the page open.
+
+**Undo:** delete or rename `public_html/greek-economy`. WordPress is not touched by any of these steps.
+
+### Checks after the upload
+
+- `https://moneyminority.com/greek-economy/` opens; without the last slash it redirects to the same `https` address
+- `/greek-economy/#unemployment-rate/DE-IT` opens unemployment with Germany and Italy
+- The page opens on a phone, and an image and a CSV download work
+- The home page, an article and `/en/` work as before
+- The response of `/greek-economy/` has `Cache-Control: no-cache`
+
+## B. Plugin with a shortcode
+
+For when the page must have the WordPress header, menu and footer. Not built yet.
+
+The files go to a folder as in A, under another name, for example `/data-lab-app/`, built with that `BASE_PATH`. A small plugin adds the shortcode `[greek_economy_monitor]`, which prints an `<iframe>` of that folder and adjusts its height. A normal WordPress page with the slug `greek-economy` holds the shortcode. The frame keeps the two sets of CSS and JavaScript apart.
+
+| | A | B |
+|---|---|---|
+| WordPress menu and footer | No, own header with links to the site | Yes |
+| Speed | Only its own files | Also loads theme, Elementor, ads and analytics |
+| Search engines | The text belongs to the page | The text belongs to the frame, so the page needs its own introduction |
+| Shared links to one indicator | Work | Need extra code to pass the address into the frame |
+| Can break with a theme or plugin update | No | Yes |
+
+A and B cannot both use `/greek-economy/`: a real folder hides the WordPress page with the same slug.
+
+## Conflicts with WordPress
+
+| Area | A | B |
+|---|---|---|
+| Routing | The standard WordPress rules skip files and folders that exist. Never create a WordPress page with the slug `greek-economy`. All views are `#` addresses, so nothing below the folder needs routing | A normal page |
+| Languages (WPML) | Does not run for the folder. The page exists in Greek only | Exclude the page from translation, or WPML may offer an empty English one |
+| CSS and JavaScript | The theme and plugins do not load | Separated by the frame. Exclude the plugin's script from LiteSpeed's "JS Combine" and "JS Defer" |
+| LiteSpeed Cache | Caches WordPress pages only | Purge the page after changing the shortcode |
+| Cloudflare | Does not cache HTML on this site today. Keeps `assets/` for long, which is safe because names change. If a rule "Cache everything" is ever added, exclude `/greek-economy/` | Same |
+| Security plugins | May block JSON or unknown folders. Our data are inside `.js` files, so this is not expected | May block frames |
+| Analytics and ads | The site's Google Analytics and AdSense do not run here. Adding them needs the same cookie consent as the site | They run on the page around the frame |
+
+## New data on the live page
+
+The daily workflow updates the data in the repository and builds the package. It does not publish, so the live page keeps its data until a new package goes up. Ways to do that, to be decided by the owner before launch:
+
+1. **By hand** (steps in A). Nothing to set up, but someone has to do it for every update.
+2. **Hostinger Git deployment.** The workflow puts the finished package in a separate branch, and hPanel (**Advanced**, **Git**) copies that branch to the folder. No password is stored on GitHub.
+   **Warning:** Hostinger deletes files that are not in the repository, and its default folder is `public_html`. The root directory must be `public_html/greek-economy`. With the default, WordPress itself could be deleted.
+3. **Upload from GitHub over SFTP**, as a separate workflow. Needs an account limited to this folder, with its password in the repository's secrets.
+
+Option 2 is recommended after the first manual upload has been checked. The branch and the hPanel connection are not set up.
+
+## What was tested
+
+On 2026-12-29, on a local Apache server with the standard WordPress rewrite rules: the folder is served without reaching WordPress, the missing slash redirects, caching headers are as intended, and overview, indicator with four countries, all charts and phone width open without errors or requests to other sites. Not tested: Hostinger, LiteSpeed and Cloudflare themselves.
+
+Sources: [Hostinger Git](https://www.hostinger.com/support/1583302-how-to-deploy-a-git-repository-in-hostinger/), [Hostinger archives](https://www.hostinger.com/support/1583613-how-to-extract-archives-using-the-file-manager-in-hostinger/).

@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-29, Phase 7
+
+- Upload package for `/greek-economy/`: pre-rendered overview, share image, caching rules.
+- `DEPLOYMENT.md`: static folder or plugin, conflicts with WordPress, checks, undo.
+
 ## 2026-12-29, Phases 4 to 6
 
 - Data for the other 26 EU countries and the EU, for 14 indicators.
