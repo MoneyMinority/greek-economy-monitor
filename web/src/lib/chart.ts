@@ -4,19 +4,28 @@ import { GraphicComponent, GridComponent, MarkAreaComponent, MarkLineComponent, 
 import * as echarts from "echarts/core";
 import { CanvasRenderer } from "echarts/renderers";
 import { chartSeries, spikeLimit, type ChartInput } from "./chart-data";
-import { END, type Geo } from "./data";
+import { END, type Geo, type Point } from "./data";
 import { num, period, value, when } from "./format";
+import { stretchesBelow } from "./standing";
 import { chosen, colourKey, geoName } from "./countries";
 
 echarts.use([LineChart, GridComponent, MarkAreaComponent, MarkLineComponent, GraphicComponent, TooltipComponent, CanvasRenderer]);
 export { echarts };
 
-export interface Theme { ink: string; muted: string; grid: string; axis: string; shade: string; surface: string; font: string; geo: Record<Geo, string>; inside: boolean }
+export interface Theme { ink: string; muted: string; grid: string; axis: string; shade: string; lag: string; surface: string; font: string; geo: Record<Geo, string>; inside: boolean }
 export function readTheme(el: Element): Theme {
   const c = getComputedStyle(el);
   const v = (n: string) => c.getPropertyValue(n).trim();
-  return { ink: v("--ink"), muted: v("--ink-2"), grid: v("--grid"), axis: v("--axis"), shade: v("--shade"), surface: v("--surface"), font: v("--font-chart").replace(/"/g, "'"), inside: v("--chart-labels") === "inside",
-    geo: Object.fromEntries([["EL", v("--el")], ["EA", v("--geo-ea")], ["other", v("--other")], ...chosen().map((c) => [c, v(`--geo-${colourKey(c).toLowerCase()}`)])]) };
+  return { ink: v("--ink"), muted: v("--ink-2"), grid: v("--grid"), axis: v("--axis"), shade: v("--shade"), lag: v("--lag"), surface: v("--surface"), font: v("--font-chart").replace(/"/g, "'"), inside: v("--chart-labels") === "inside",
+    geo: Object.fromEntries([["EL", v("--geo-el")], ["EA", v("--geo-ea")], ["other", v("--other")], ...chosen().map((c) => [c, v(`--geo-${colourKey(c).toLowerCase()}`)])]) };
+}
+
+/** One line in two colours. The stops are shares of the line's own width, from its first to its last value. */
+function twoColours(pts: Point[], red: [number, number][], base: string, lag: string) {
+  const ok = pts.filter((p) => p.v != null), t0 = ok[0].t, span = ok.at(-1)!.t - t0;
+  if (!red.length || !span) return base;
+  const at = (t: number) => (t - t0) / span;
+  return new echarts.graphic.LinearGradient(0, 0, 1, 0, [{ offset: 0, color: base }, ...red.flatMap(([a, b]) => [{ offset: at(a), color: base }, { offset: at(a), color: lag }, { offset: at(b), color: lag }, { offset: at(b), color: base }]), { offset: 1, color: base }]);
 }
 
 /** Space for the names at the ends of the lines. */
@@ -24,6 +33,7 @@ const endRoom = (input: ChartInput) => Math.max(138, ...(input.lines?.map((l) =>
 
 export function buildOption(input: ChartInput, th: Theme, width: number, scale = 1, refAtEnd = false): echarts.EChartsCoreOption {
   const { ind, spec } = input;
+  const ea = input.redBelow ? chartSeries(input).find((s) => s.geo === "EA")?.pts : undefined;
   const stepEnd = Math.min(END, input.window?.to ?? END);
   const data = chartSeries(input);
   const narrow = width / scale < 560;
@@ -96,7 +106,7 @@ export function buildOption(input: ChartInput, th: Theme, width: number, scale =
       if (ind.step) names.set(stepEnd, last.p);
       return {
         name: s.name ?? geoName(s.geo), type: "line", data: pts, step: ind.step ? "end" : false, connectNulls: false, z: s.geo === "EL" ? 5 : 3,
-        color: th.geo[s.geo], lineStyle: { width: (s.geo === "EL" ? (th.inside ? 3.5 : 2.5) : th.inside ? 2.75 : 2) * scale, cap: "round", join: "round" },
+        color: th.geo[s.geo], lineStyle: { ...(ea && s.geo === "EL" ? { color: twoColours(s.pts, stretchesBelow(s.pts, ea), th.geo.EL, th.lag) } : {}), width: (s.geo === "EL" ? (th.inside ? 3.5 : 2.5) : th.inside ? 2.75 : 2) * scale, cap: "round", join: "round" },
         symbol: "circle", showSymbol: true, itemStyle: { color: th.geo[s.geo], borderColor: th.surface, borderWidth: 1.5 * scale },
         symbolSize: (v: number[]) => (v[0] === end ? 9 * scale : 0), emphasis: { scale: false },
         endLabel: narrow ? undefined : { show: true, distance: 10 * scale, fontSize: fs, color: th.ink, lineHeight: 17 * scale,

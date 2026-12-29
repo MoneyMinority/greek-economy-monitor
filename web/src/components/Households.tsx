@@ -3,16 +3,13 @@ import { useEffect, useMemo, useRef } from "react";
 import type { ChartInput } from "../lib/chart-data";
 import { num, period, signed } from "../lib/format";
 import { COSTS, costs, HARDSHIPS, hardship, line, type Cost } from "../lib/households";
-import { byId, chartView, slug } from "../lib/indicators";
+import { byId, slug } from "../lib/indicators";
 import type { Costs } from "../lib/types";
 import { href, useStored } from "../lib/navigation";
 import { ChartCanvas } from "./ChartCanvas";
 import { Tile } from "./Charts";
-import { isWorse, lags } from "../lib/standing";
-import { GreeceKey } from "./GreeceKey";
-import { Dumbbell, VersusKeys } from "./Versus";
+import { Dumbbell } from "./Versus";
 
-const STAYS = ["real_income", "household_saving_rate"].map(byId);
 const MORE = ["wages", "hicp_inflation", "food_inflation", "house_prices", "unemployment_rate", "consumer_confidence"];
 
 /**
@@ -37,8 +34,8 @@ export function Households() {
       <WagesAndPrices />
       <section className="eco-group" aria-labelledby="hh-income">
         <h2 id="hh-income">Τι μένει στο νοικοκυριό</h2>
-        <p className="keys hh-keys">{[false, true].filter((w) => STAYS.some((i) => lags(i, chartView(i)) === w)).map((w) => <GreeceKey key={String(w)} worse={w} />)}<span><i className="key key-EA" />Ευρωζώνη</span></p>
-        <div className="eco-grid">{STAYS.map((i) => <Tile key={i.id} ind={i} years={20} />)}</div>
+        <p className="keys hh-keys"><span><i className="key key-EL" />Ελλάδα</span><span><i className="key key-EA" />Ευρωζώνη</span><span><i className="key key-lag" />Σε χειρότερη θέση από την Ευρωζώνη</span></p>
+        <div className="eco-grid"><Tile ind={byId("real_income")} years={20} /><Tile ind={byId("household_saving_rate")} years={20} redBelow /></div>
       </section>
       <Hardships />
       <details className="about">
@@ -109,14 +106,14 @@ function Hardships() {
   const { year, indicators } = hardship, show = (v: number) => `${num(v, 1)}%`;
   const rows = HARDSHIPS.flatMap((h) => {
     const v = indicators[h.id]?.values, el = v?.EL?.[year], other = v?.EA?.[year];
-    return el == null || other == null ? [] : [{ ...h, el, other, decimals: 1, show, worse: isWorse(el, other, "down", 1), unit: (n: number) => (Math.abs(n) === 1 ? "ποσοστιαία μονάδα" : "ποσοστιαίες μονάδες") }];
+    return el == null || other == null ? [] : [{ ...h, el, other, decimals: 1, show, worse: Number(el.toFixed(1)) > Number(other.toFixed(1)), unit: (n: number) => (Math.abs(n) === 1 ? "ποσοστιαία μονάδα" : "ποσοστιαίες μονάδες") }];
   });
   const source = rows.length ? indicators[rows[0].id].source : null;
   return source && (
     <section className="versus" aria-labelledby="hh-hard">
       <h2 id="hh-hard">Πόσοι τα βγάζουν δύσκολα πέρα;</h2>
       <p className="versus-sub">Ποσοστό του πληθυσμού, {year}. Τα στοιχεία βγαίνουν μία φορά τον χρόνο.</p>
-      <VersusKeys rows={rows} name="Ευρωζώνη" />
+      <p className="versus-keys" aria-hidden="true"><span><i className="dot dot-EL" />Ελλάδα</span><span><i className="dot dot-EA" />Ευρωζώνη</span>{rows.some((r) => r.worse) && <span><i className="key key-lag" />Σε χειρότερη θέση από την Ευρωζώνη</span>}</p>
       <Dumbbell rows={rows} name="Ευρωζώνη" />
       <p className="db-none">Πηγή: <a href={source.url} target="_blank" rel="noreferrer">{source.label_el}</a></p>
     </section>

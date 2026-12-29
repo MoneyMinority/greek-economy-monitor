@@ -1,16 +1,17 @@
-/** Whether Greece is worse off than the euro area right now. Then Greece is drawn in red instead of blue. */
-import { series, type Geo } from "./data";
-import type { Indicator, ViewSpec } from "./indicators";
+/** Where Greece is worse off than the euro area: those stretches of its line are drawn in red. Used on "Νοικοκυριά" only. */
+import type { Point } from "./data";
 
-/** Rounded as shown, so two equal numbers on the page never count as a difference. */
-export function isWorse(el: number, other: number, better: Indicator["better"], decimals: number): boolean {
-  const gap = Number(el.toFixed(decimals)) - Number(other.toFixed(decimals));
-  return better === "up" ? gap < 0 : better === "down" ? gap > 0 : false;
-}
-
-/** Compares the latest period that both have, in the view that is drawn. False when there is nothing to compare. */
-export function lags(ind: Indicator, spec: ViewSpec, other: Geo = "EA"): boolean {
-  const theirs = new Map(series(ind.id, other, spec.view).filter((p) => p.v != null).map((p) => [p.p, p.v!]));
-  const last = series(ind.id, "EL", spec.view).filter((p) => p.v != null && theirs.has(p.p)).at(-1);
-  return last ? isWorse(last.v!, theirs.get(last.p)!, ind.better, spec.decimals) : false;
+/** Stretches of time where the first line is below the second, for measures where higher is better. A change of side counts from the point where the drawn lines cross. A missing value is never worse. */
+export function stretchesBelow(line: Point[], other: Point[]): [number, number][] {
+  const theirs = new Map(other.map((p) => [p.p, p.v]));
+  const gaps = line.map((p) => { const o = theirs.get(p.p); return { t: p.t, gap: p.v == null || o == null ? null : p.v - o }; });
+  const out: [number, number][] = [];
+  for (let i = 1; i < gaps.length; i++) {
+    const a = gaps[i - 1], b = gaps[i];
+    if (a.gap == null || b.gap == null || (a.gap >= 0 && b.gap >= 0)) continue;
+    const cross = a.t + (a.gap / (a.gap - b.gap)) * (b.t - a.t);
+    const from = a.gap < 0 ? a.t : cross, to = b.gap < 0 ? b.t : cross, last = out.at(-1);
+    if (last && last[1] === from) last[1] = to; else out.push([from, to]);
+  }
+  return out;
 }

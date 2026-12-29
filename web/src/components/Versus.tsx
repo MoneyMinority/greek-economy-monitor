@@ -6,8 +6,6 @@ import { num, signed, value, when } from "../lib/format";
 import { byId, slug } from "../lib/indicators";
 import { href, useStored } from "../lib/navigation";
 import { longUnit } from "./Figures";
-import { isWorse } from "../lib/standing";
-import { GreeceKey, WORSE } from "./GreeceKey";
 import { Tip } from "./Tip";
 
 /** Latest period that both have, so the comparison is like for like. */
@@ -33,15 +31,7 @@ export const comparable = () => [...new Set(VERSUS.flatMap((id) => Object.keys(i
   .sort((a, b) => (FIRST.indexOf(a) + 1 || 99) - (FIRST.indexOf(b) + 1 || 99) || geoName(a).localeCompare(geoName(b), "el"));
 
 /** One row of the plot. Both values are in percent or percentage points, so all rows can share one axis. */
-export interface Gap { id: string; name: string; href?: string; note: string; el: number; other: number; decimals: number; show: (v: number) => string; /** Unit of the difference. */ unit: (n: number) => string; /** Greece is the worse one: drawn in red. */ worse: boolean }
-
-/** Blue, red or both, whichever the rows use. */
-export const VersusKeys = ({ rows, name }: { rows: Gap[]; name: string }) => (
-  <p className="versus-keys" aria-hidden="true">
-    {[false, true].filter((w) => rows.some((r) => r.worse === w)).map((w) => <GreeceKey key={String(w)} worse={w} mark="dot dot-EL" />)}
-    <span><i className="dot dot-EA" />{name}</span>
-  </p>
-);
+export interface Gap { id: string; name: string; href?: string; note: string; el: number; other: number; decimals: number; show: (v: number) => string; /** Unit of the difference. */ unit: (n: number) => string; /** Greece is worse off: the line between the dots is red. */ worse?: boolean }
 
 /** Dumbbell plot: Greece is the filled dot, the other area the hollow one. */
 export function Dumbbell({ rows, name }: { rows: Gap[]; name: string }) {
@@ -56,7 +46,7 @@ export function Dumbbell({ rows, name }: { rows: Gap[]; name: string }) {
       {rows.map((r) => {
         const gap = Number((r.el - r.other).toFixed(r.decimals));
         return (
-          <div className={`db-row${hover === r.id ? " is-hover" : ""}${r.worse ? " lags" : ""}`} role="row" key={r.id} onPointerEnter={() => setHover(r.id)} onPointerLeave={() => setHover("")}>
+          <div className={`db-row${hover === r.id ? " is-hover" : ""}${r.worse ? " db-worse" : ""}`} role="row" key={r.id} onPointerEnter={() => setHover(r.id)} onPointerLeave={() => setHover("")}>
             <span className="db-name" role="rowheader">{r.href ? <a href={r.href}>{r.name}</a> : r.name}<small>{r.note}</small></span>
             <span className="db-plot" role="cell">
               {ticks.map((t) => <i key={t} className={t === 0 ? "db-grid db-zero" : "db-grid"} style={{ left: `${X(t)}%` }} />)}
@@ -66,10 +56,10 @@ export function Dumbbell({ rows, name }: { rows: Gap[]; name: string }) {
                 <Tip label={`Διαφορά: ${r.name}`} tip={<>
                   <span className="tip-row"><span>Ελλάδα</span><b>{r.show(r.el)}</b></span><span className="tip-row"><span>{name}</span><b>{r.show(r.other)}</b></span>
                   <span className="tip-row"><span>Διαφορά</span><b>{signed(gap, r.decimals)} {r.unit(gap)}</b></span>
-                  {r.worse && <span className="tip-note">Η Ελλάδα είναι {WORSE}.</span>}</>}><span className="db-hit" /></Tip>
+                  {r.worse && <span className="tip-note">Η Ελλάδα είναι σε χειρότερη θέση.</span>}</>}><span className="db-hit" /></Tip>
               </span>
             </span>
-            <span className="db-val" role="cell">{r.show(r.el)}{r.worse && <span className="sr-only">, {WORSE}</span>}</span>
+            <span className="db-val" role="cell">{r.show(r.el)}</span>
             <span className="db-val db-ea" role="cell">{r.show(r.other)}</span>
           </div>
         );
@@ -83,8 +73,6 @@ export function Versus() {
   const [chosen, setOther] = useStored<Geo>("versus", "EA");
   const list = useMemo(comparable, []), other = list.includes(chosen) ? chosen : "EA", name = geoName(other), ea = other === "EA";
   const rows = VERSUS.map((id) => pair(id, other)).filter((r) => r != null);
-  const gaps: Gap[] = rows.map((r) => ({ id: r.ind.id, name: r.ind.name, href: href(slug(r.ind.id)), el: r.el, other: r.ea, decimals: r.spec.decimals, show: r.f, unit: (n) => longUnit(r.ind, n),
-    worse: isWorse(r.el, r.ea, r.ind.better, r.spec.decimals), note: `${r.ind.counts ? `${r.ind.counts}, ` : ""}${r.spec.growth ? "σε σχέση με πέρυσι, " : ""}${when(r.p, r.spec)}` }));
   const empty = VERSUS.filter((id) => !rows.some((r) => r.ind.id === id) && !(id === "bond_spread" && other === "DE")).map((id) => byId(id).name);
   const option = (g: string) => <option key={g} value={g}>{geoName(g)}</option>;
   const rest = list.filter((g) => !FIRST.includes(g));
@@ -94,8 +82,9 @@ export function Versus() {
         ? <span className="versus-with">{name}<select aria-label="Σύγκριση της Ελλάδας με" value={other} onChange={(e) => setOther(e.target.value)}><option value="EA">Ευρωζώνη</option>{list.filter((g) => FIRST.includes(g)).map(option)}<optgroup label="Όλες οι άλλες">{rest.map(option)}</optgroup></select></span>
         : name}</h2>
       <p className="versus-sub">{ea ? "Όσο πιο μακριά βρίσκονται οι δύο τελείες, τόσο περισσότερο διαφέρουμε από τον μέσο όρο της Ευρωζώνης." : "Όσο πιο μακριά βρίσκονται οι δύο τελείες, τόσο μεγαλύτερη είναι η διαφορά. Διαφορές στους ορισμούς αναφέρονται στη σελίδα κάθε δείκτη."}</p>
-      <VersusKeys rows={gaps} name={name} />
-      <Dumbbell name={name} rows={gaps} />
+      <p className="versus-keys" aria-hidden="true"><span><i className="dot dot-EL" />Ελλάδα</span><span><i className="dot dot-EA" />{name}</span></p>
+      <Dumbbell name={name} rows={rows.map((r) => ({ id: r.ind.id, name: r.ind.name, href: href(slug(r.ind.id)), el: r.el, other: r.ea, decimals: r.spec.decimals, show: r.f, unit: (n) => longUnit(r.ind, n),
+        note: `${r.ind.counts ? `${r.ind.counts}, ` : ""}${r.spec.growth ? "σε σχέση με πέρυσι, " : ""}${when(r.p, r.spec)}` }))} />
       {empty.length > 0 && <p className="db-none">{name}, χωρίς στοιχεία: {empty.join(", ")}.</p>}
       {other === "DE" && <p className="db-none">Το spread μετριέται από τη Γερμανία, γι' αυτό δεν εμφανίζεται.</p>}
     </section>

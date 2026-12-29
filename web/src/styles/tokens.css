@@ -6,7 +6,7 @@
   --good: #17694f; --bad: #b0382f;
   --dot: #0095d0; --range-band: #8fc3dc;        /* blue of the logo: marks only, never text */
   --geo-el: #00648f; --geo-ea: #c06a1e; --geo-c1: #2e9a78; --geo-c2: #a3292f; --geo-c3: #5c8fe0; --geo-c4: #3b2a6b;         /* same colours in every chart */
-  --lag: #b3123f; --el: var(--geo-el);          /* Greece in a comparison: blue, or red where it is worse off */
+  --lag: #b3123f; /* the stretch of a line where Greece is worse off, "Νοικοκυριά" only */
   --other: #7b8a93; /* a line that is not a country, next to Greece */
   --font-ui: "Inter", system-ui, sans-serif; --font-chart: var(--font-ui); --font-serif: "Source Serif 4", Georgia, serif;
   --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px; --s7: 48px;
@@ -14,4 +14,3 @@
   --row: 9px; --radius: 2px; --focus: #08528b;
   --chart-labels: inside;
 }
-.page .lags { --el: var(--lag); }
