@@ -2,7 +2,7 @@
 
 Live at https://moneyminority.com/greek-economy/ since 2026-12-29, as option A, uploaded by hand. The live site changes only when the owner does it or explicitly approves it.
 
-Checked from outside on 2026-12-29: moneyminority.com runs WordPress on Hostinger (LiteSpeed) behind Cloudflare, with Elementor, WPML, Yoast SEO and LiteSpeed Cache. Before the upload `/greek-economy/` was free: it answered 404, and no page in the sitemap used it.
+Checked from outside on 2026-12-29: moneyminority.com runs WordPress on Hostinger (LiteSpeed) behind Cloudflare, with Elementor, WPML and LiteSpeed Cache. Before the upload `/greek-economy/` was free: it answered 404, and no page in the sitemap used it.
 
 ## The package
 
@@ -67,14 +67,24 @@ A and B cannot both use `/greek-economy/`: a real folder hides the WordPress pag
 
 ## New data on the live page
 
-The daily workflow updates the data in the repository and builds the package. It does not publish, so the live page keeps its data until a new package goes up. Ways to do that, to be decided by the owner before launch:
+The owner approved automatic publishing of new data on 2026-12-29.
 
-1. **By hand** (steps in A). Nothing to set up, but someone has to do it for every update.
-2. **Hostinger Git deployment.** The workflow puts the finished package in a separate branch, and hPanel (**Advanced**, **Git**) copies that branch to the folder. No password is stored on GitHub.
-   **Warning:** Hostinger deletes files that are not in the repository, and its default folder is `public_html`. The root directory must be `public_html/greek-economy`. With the default, WordPress itself could be deleted.
-3. **Upload from GitHub over SFTP**, as a separate workflow. Needs an account limited to this folder, with its password in the repository's secrets.
+1. **Update data** runs every day and commits the data to `main`.
+2. If it succeeded, **Publish website** (`.github/workflows/publish.yml`) tests and builds the site with that data and puts the result in the branch `site`.
+3. Hostinger copies the branch `site` to `public_html/greek-economy`.
 
-Option 2 is recommended after the first manual upload has been checked. The branch and the hPanel connection are not set up.
+If the update, a test or the build fails, the live page keeps its last version.
+
+**Changes to the website code do not go live by themselves.** The build uses the code of `web/` at the tag `website-live`. After the owner approves a new version, move the tag and run **Publish website** by hand:
+
+```bash
+git tag -f website-live && git push -f origin website-live
+```
+
+**Settings in hPanel** (**Advanced**, **Git**): branch `site`, source directory `./`, root directory `public_html/greek-economy`.
+**Warning:** Hostinger deletes files that are not in the repository. The root directory must never be `public_html`, because WordPress itself would be deleted.
+
+**To stop it:** disconnect the repository in hPanel, or disable **Publish website** on GitHub. Uploading by hand still works.
 
 ## What was tested
 

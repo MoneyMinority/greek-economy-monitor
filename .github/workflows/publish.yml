@@ -1,0 +1,80 @@
+# Puts the finished website in the branch "site". Hostinger copies that branch to
+# public_html/greek-economy. Runs after every successful data update, or by hand.
+#
+# The data come from main. The website code comes from the tag "website-live", so a
+# change in web/ goes live only when the owner approves it and the tag is moved.
+name: Publish website
+
+on:
+  workflow_run:
+    workflows: ["Update data"]
+    types: [completed]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: publish-website
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  publish:
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_branch == 'main')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+      - name: Use the approved website code
+        run: |
+          git fetch --depth 1 origin refs/tags/website-live
+          rm -rf web
+          git checkout FETCH_HEAD -- web
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - name: Install web packages
+        working-directory: web
+        run: npm ci
+      - name: Test the website with the current data
+        working-directory: web
+        run: npm test
+      - name: Build the website
+        working-directory: web
+        run: npm run build
+      - name: Check the package
+        run: |
+          test -s web/dist/index.html
+          test -s web/dist/.htaccess
+          grep -q '<div id="root"><' web/dist/index.html
+      - name: Update the branch "site"
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          package="$RUNNER_TEMP/package"
+          if git ls-remote --exit-code --heads origin site > /dev/null; then
+            git fetch --depth 1 origin site
+            git worktree add -B site "$package" FETCH_HEAD
+          else
+            git worktree add --orphan -b site "$package"
+          fi
+          find "$package" -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
+          cp -r web/dist/. "$package/"
+          cd "$package"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "Nothing new to publish"
+            exit 0
+          fi
+          git commit -q -m "Publish website $(date -u +%F)"
+          git push origin site

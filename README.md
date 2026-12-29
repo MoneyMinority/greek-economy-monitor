@@ -44,7 +44,7 @@ To run or build the website, see `web/README.md`.
 
 ## Automatic updates
 
-`.github/workflows/update-data.yml` runs every day at 10:23 UTC. It tests the pipeline, fetches and checks the data, compares it with a second source, tests and builds the website, and commits the data to `main`. It does not deploy. The built website is kept for 7 days as a download on the run's page.
+`.github/workflows/update-data.yml` runs every day at 10:23 UTC. It tests the pipeline, fetches and checks the data, compares it with a second source, tests and builds the website, and commits the data to `main`. After a successful run, `publish.yml` rebuilds the site with the new data and publishes it, see [DEPLOYMENT.md](DEPLOYMENT.md). The built website is kept for 7 days as a download on the run's page.
 
 To run it by hand: GitHub, tab **Actions**, **Update data**, **Run workflow**. The field takes indicator IDs, for example `real_gdp hicp_inflation`, or stays empty for all.
 

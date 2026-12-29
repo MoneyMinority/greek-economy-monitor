@@ -10,6 +10,6 @@
 - `compare` in `validate.py` blocks lost history. If a provider really shortened a series, check it at the source before deleting the stored file.
 - The daily workflow commits `data/` and `reports/` to `main`. Pull before you change them, and do not edit them by hand.
 - Do not widen a `plausible_range` until you have checked the value at the source, and note why.
-- Do not touch the live WordPress site or deploy without the owner's explicit approval.
+- Do not touch the live WordPress site without the owner's explicit approval. New data go live automatically (approved 2026-12-29). New website code goes live only when the owner approves it: never move the tag `website-live` before that.
 - No recession classifications before Phase 9.
 - Before finishing: `cd pipeline && python -m pytest`. After changing `transform.py` also run `python -m gem.crosscheck`.
