@@ -5,6 +5,7 @@ import { info, nextRelease, updatedAt } from "../lib/data";
 import { figure, period, when } from "../lib/format";
 import { INDICATORS, slug, type Indicator } from "../lib/indicators";
 import { cameFrom, goBack } from "../lib/navigation";
+import { CHARTS_NAME } from "./Charts";
 import { ChartPanel } from "./ChartPanel";
 import { Delta, headline } from "./Figures";
 import { Tip } from "./Tip";
@@ -21,7 +22,7 @@ export function Detail({ ind }: { ind: Indicator }) {
   const charts = cameFrom() === "charts";
   return (
     <div className="wrap detail">
-      <a className="back" href={charts ? "#charts" : "#indicators"} onClick={(e) => { if (!e.metaKey && !e.ctrlKey && !e.shiftKey && goBack()) e.preventDefault(); }}>← {charts ? "Διαγράμματα" : "Όλοι οι δείκτες"}</a>
+      <a className="back" href={charts ? "#charts" : "#indicators"} onClick={(e) => { if (!e.metaKey && !e.ctrlKey && !e.shiftKey && goBack()) e.preventDefault(); }}>← {charts ? CHARTS_NAME : "Όλοι οι δείκτες"}</a>
       <h1>{ind.name}</h1>
       {last && (
         <div className="detail-now">

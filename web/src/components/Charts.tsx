@@ -10,13 +10,15 @@ import { headline } from "./Figures";
 import { Ranges } from "./Ranges";
 
 const HEIGHT = 250;
+const available = INDICATORS.filter((i) => info(i.id)).length;
+/** Name of the tab. The number follows the data. */
+export const CHARTS_NAME = `${available} Δείκτες`;
 export function Charts() {
   const [years, setYears] = useStored("charts-years", 10);
-  const available = INDICATORS.filter((i) => info(i.id)).length;
   return (
     <div className="wrap charts">
-      <h1>Διαγράμματα</h1>
-      <p className="lede">Εξερεύνησε την πορεία των {available} οικονομικών δεικτών και σύγκρινε την Ελλάδα με την Ευρωζώνη.</p>
+      <h1>{CHARTS_NAME}</h1>
+      <p className="lede">Εξερεύνησε την πορεία κάθε δείκτη και σύγκρινε την Ελλάδα με την Ευρωζώνη.</p>
       <div className="charts-bar">
         <Ranges years={[5, 10, 20, 0]} value={years} onChange={setYears} />
         <p className="keys"><span><i className="key key-EL" />Ελλάδα</span><span><i className="key key-EA" />Ευρωζώνη</span></p>

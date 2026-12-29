@@ -5,7 +5,7 @@ import { updatedAt } from "../lib/data";
 import { period } from "../lib/format";
 import { bySlug } from "../lib/indicators";
 import { savedScroll, useAddress } from "../lib/navigation";
-import { Charts } from "./Charts";
+import { Charts, CHARTS_NAME } from "./Charts";
 import { Detail } from "./Detail";
 import { MethodView } from "./Method";
 import { Overview } from "./Overview";
@@ -13,7 +13,7 @@ import { Overview } from "./Overview";
 const SITE = "MoneyMinority Data Lab", HOME = "Η ελληνική οικονομία με μια ματιά", NEWSLETTER = "https://moneyminority.com/newsletter/";
 /** A tab without an address is planned and not shown yet. */
 const TABS: { name: string; hash: string | null }[] = [
-  { name: "Επισκόπηση", hash: "" }, { name: "Διαγράμματα", hash: "charts" },
+  { name: "Επισκόπηση", hash: "" }, { name: CHARTS_NAME, hash: "charts" },
   { name: "Νοικοκυριά", hash: null }, { name: "Κίνδυνος ύφεσης", hash: null },
 ];
 
@@ -43,7 +43,7 @@ export function Page() {
   const address = useAddress();
   const ind = bySlug(address), tab = ind || address === "methodology" ? null : address === "charts" ? "charts" : "";
   useScroll(address);
-  useEffect(() => { document.title = `${ind ? ind.name : tab === "charts" ? "Διαγράμματα" : tab == null ? "Μεθοδολογία" : HOME} | ${SITE}`; }, [address]);
+  useEffect(() => { document.title = `${ind ? ind.name : tab === "charts" ? CHARTS_NAME : tab == null ? "Μεθοδολογία" : HOME} | ${SITE}`; }, [address]);
   return (
     <div className="page">
       <header className="mast wrap">

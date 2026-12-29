@@ -1,4 +1,4 @@
-/** Overview: three statements that drive one chart, four figures, the euro area, all indicators. Everything else is one click away. */
+/** Overview: three statements that drive one chart, eight figures, the euro area, all indicators. Everything else is one click away. */
 import { useEffect, useMemo, useRef } from "react";
 import type { ChartInput } from "../lib/chart-data";
 import { info } from "../lib/data";
@@ -12,8 +12,8 @@ import { pair, Versus } from "./Versus";
 
 export const LEADS = ["real_gdp", "unemployment_rate", "hicp_inflation"];
 
-/** The statements already show growth, unemployment and inflation, so the strip shows what matters most to Greece and to households. */
-const STRIP = ["wages", "tourism_nights", "house_prices", "government_debt"];
+/** The statements already show growth, unemployment and inflation, so the figures show eight others: economy and state first, then households. */
+const STRIP = ["industrial_production", "employment", "government_debt", "greek_10y_yield", "wages", "house_prices", "tourism_nights", "retail_sales_volume"];
 
 /** One statement per indicator, written by rule from the data. */
 export function statement(id: string) {
