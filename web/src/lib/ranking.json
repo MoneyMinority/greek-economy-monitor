@@ -1,0 +1,37 @@
+{
+ "from": 2004,
+ "gdp_until": "2026-Q3",
+ "order": [
+  "real_gdp",
+  "financial_stress",
+  "employment",
+  "profits",
+  "economic_sentiment",
+  "lending_standards",
+  "building_permits",
+  "retail_sales_volume",
+  "industrial_production",
+  "bond_spread",
+  "unemployment_rise",
+  "real_income",
+  "tourism_nights",
+  "credit_growth",
+  "consumer_confidence"
+ ],
+ "score": {
+  "financial_stress": 90,
+  "employment": 83,
+  "profits": 80,
+  "economic_sentiment": 80,
+  "lending_standards": 80,
+  "building_permits": 79,
+  "retail_sales_volume": 78,
+  "industrial_production": 78,
+  "bond_spread": 75,
+  "unemployment_rise": 70,
+  "real_income": 69,
+  "tourism_nights": 65,
+  "credit_growth": 64,
+  "consumer_confidence": 62
+ }
+}

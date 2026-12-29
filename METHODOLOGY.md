@@ -67,22 +67,22 @@ EA21 (fixed membership, with Bulgaria) is used where Eurostat back-calculates it
 
 ## Recession page
 
-`data/recession/monitor.json`. The page describes the present and predicts nothing: a backtest (`research/recession/`) found no reliable early warning for Greece. It follows a published list of 21 US indicators; 14 have a counterpart (two of them, the yield curve and the ECB rate, for the whole euro area), and the spread, bank loans and economic sentiment were added.
+`data/recession/monitor.json`. The page describes the present and predicts nothing: a backtest (`research/recession/`) found no reliable early warning for Greece. It starts from a published list of 21 US indicators, keeps the 11 that have Greek data and meaning for Greece, and adds the spread, tourist nights, bank loans and economic sentiment.
+
+- **Order**: `research/recession/ranking.py`. Score = how often a recession month was worse than a calm month, over all pairs of months from 2004 (AUC in %). GDP is first by definition, because the recessions are dated from it. The scores describe the past, mostly 2007 to 2013; differences of a few points mean nothing. The order is fixed until the script is run again.
+- **Left out after testing** (50 = coin toss): the euro area yield curve (32), the two-year change of the ECB rate (38) and weekly hours in manufacturing (19, from 2008). A Greek yield curve only repeats `bond_spread` (correlation 0.99).
 
 - **Recession dates** are our own calculation, because Greece has no official ones: the Harding-Pagan (2002) rules on quarterly real GDP. They can move when GDP is revised. The fall of 2014 to 2016 (1.3%) is the least certain.
 
 | Series | Definition |
 |---|---|
-| `euro_yield_curve` | ECB, 10-year minus 3-month spot rate of AAA government bonds of the euro area, average of the days of each finished month, from 2004-10. A Greek curve (Greek 10-year yield minus Euribor) was dropped: since 2006 it moves with `bond_spread` (correlation 0.99), because both show default risk. The backtest covered the Greek curve, not this one |
 | `financial_stress` | ECB, Country-Level Index of Financial Stress, 0 to 1 |
 | `lending_standards` | ECB bank lending survey, overall credit standards for firms, past three months: banks that tightened minus banks that eased, in %. Few Greek banks answer, so it moves in steps |
 | `credit_growth` | ECB, annual growth of loans to the euro area private sector by banks in Greece |
-| `policy_rate_2y` | ECB deposit rate at the end of the month minus the rate 24 months earlier. Finished months only |
 | `unemployment_rise` | 3-month average of the unemployment rate minus the lowest such average of the 12 months before (the gap of the Sahm rule). The US threshold of 0.5 gave false alarms in Greece, so it is not shown |
-| `factory_hours` | Labour force survey, average weekly hours in manufacturing, not seasonally adjusted, from 2008. The survey changed in 2021 |
 | `profits` | Gross operating surplus of non-financial corporations, change over a year, in current prices |
 
-- Differences from the US list: Greek real income includes transfers and is per person, employment comes from national accounts.
+- Differences from the US list: real income includes transfers and is per person, employment comes from national accounts.
 - Not covered, because no suitable Greek series was found at Eurostat or the ECB: 10-year minus 2-year curve, initial jobless claims, sales of new and existing homes, temporary employment, regional diffusion, money supply. This was not an exhaustive search of national sources.
 
 ## Validation
@@ -102,7 +102,7 @@ Order, duplicates, gaps, frequency, plausible range and presence of every expect
 | Real income, saving rate | Published quarterly change; the Greek saving rate recomputed from saving and income in euro |
 | Current account | Fourth quarters against the annual ratio of Eurostat, all countries; euro area against the ECB ratio |
 | Spread | Recomputed from ECB yields |
-| Recession page: curve, two-year change of the ECB rate, rise of unemployment | Recomputed from ECB series |
+| Recession page: rise of unemployment | Recomputed from the ECB series |
 | HICP, core, food | Rate recomputed from the price index |
 | Building permits | Monthly change published by Eurostat. Eurostat publishes no yoy for the adjusted series |
 | Unemployment, youth unemployment, 10-year yield, Greek debt | The same series at the ECB |

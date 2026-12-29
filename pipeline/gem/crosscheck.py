@@ -195,22 +195,11 @@ def household_costs():
 
 
 def recession_page():
-    def ours(name):
+    def rise():
         d = json.loads((ROOT / "data/recession/monitor.json").read_text(encoding="utf-8"))
-        return {o[0]: o[1] for o in d["indicators"][name]["series"]}
-
-    def curve():
-        ten, three = (from_ecb("YC", f"B.U2.EUR.4F.G_N_A.SV_C_YM.{x}") for x in ("SR_10Y", "SR_3M"))
-        return ours("euro_yield_curve"), dict(recession.monthly([(d, ten[d] - three[d]) for d in sorted(ten) if d in three], "9999-12"))
-
-    def policy():
-        daily = sorted(from_ecb("FM", "D.U2.EUR.4F.KR.DFR.LEV").items())
-        ends = {d[:7]: v for d, v in daily}  # the last day of each month wins
-        return ours("policy_rate_2y"), {p: v - ends[shift(p, -24)] for p, v in ends.items() if shift(p, -24) in ends}
-    yield "recession page: euro area curve from its 10-year and 3-month rates", curve
-    yield "recession page: two-year change of the deposit rate against the daily series", policy
-    yield "recession page: rise of unemployment from the ECB series", lambda: (
-        ours("unemployment_rise"), dict(recession.rise_from_low(sorted(from_ecb("LFSI", "M.GR.S.UNEHRT.TOTAL0.15_74.T").items()))))
+        ours = {o[0]: o[1] for o in d["indicators"]["unemployment_rise"]["series"]}
+        return ours, dict(recession.rise_from_low(sorted(from_ecb("LFSI", "M.GR.S.UNEHRT.TOTAL0.15_74.T").items())))
+    yield "recession page: rise of unemployment from the ECB series", rise
 
 
 CHECKS = [

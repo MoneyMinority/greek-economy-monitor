@@ -14,7 +14,7 @@ import { pace } from "../src/components/Figures";
 import { verdict } from "../src/components/Households";
 import { COSTS, costs, HARDSHIPS, hardship, line } from "../src/lib/households";
 import { ABOUT } from "../src/lib/about";
-import { count, episodes, RECESSIONS, RISK, shown } from "../src/lib/recession";
+import { episodes, PARTS, RECESSIONS, ROWS as rows, shown } from "../src/lib/recession";
 
 const GEOS: Geo[] = ["EL", "EA"];
 
@@ -146,15 +146,17 @@ describe("households", () => {
 });
 
 describe("recession risk", () => {
-  const rows = RISK.flatMap((g) => g.rows);
-  it("has every row that the page describes", () => { expect(count).toBe(17); expect(new Set(rows.map((r) => r.id)).size).toBe(count); });
+  it("has every ranked indicator once, GDP first and then by score", () => {
+    expect(rows.length).toBe(15); expect(rows[0].id).toBe("real_gdp"); expect(PARTS.flatMap((p) => p.rows)).toEqual(rows);
+    rows.slice(2).forEach((r, i) => expect(r.score!).toBeLessThanOrEqual(rows[i + 1].score!));
+  });
   it("dates are in order and do not overlap", () => RECESSIONS.forEach((r, i) => { expect(r.to).toBeGreaterThan(r.from); if (i) expect(r.from).toBeGreaterThan(RECESSIONS[i - 1].to); }));
   it.each(rows.map((r) => [r.id, r] as const))("%s: the line ends at the figure next to it", (_, r) => {
     const end = lastPoint(r.pts)!;
     expect(end.p).toBe(r.last.p);
     expect(Math.abs(end.v! - r.last.v)).toBeLessThanOrEqual(0.5 * 10 ** -r.ind.views[0].decimals + 1e-9);
   });
-  it.each(rows.filter((r) => r.worst).map((r) => [r.id, r] as const))("%s: the worst value is not better than the first", (_, r) => {
+  it.each(rows.map((r) => [r.id, r] as const))("%s: the worst value is not better than the first", (_, r) => {
     const names = shown.map((x) => x.name);
     for (const e of episodes(r)) { expect(names).toContain(e.name); expect(r.worst === "min" ? e.worst.v! <= e.start.v! : e.worst.v! >= e.start.v!).toBe(true); }
   });
