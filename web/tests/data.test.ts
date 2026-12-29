@@ -133,8 +133,9 @@ describe("households", () => {
   });
   it("gives hourly and yearly pay, whichever way they point", () => {
     const c = (wages: number, pay: number) => ({ ...costs!, base: "2021", change: { ...costs!.change, prices: 20, wages }, full_time_pay: { year: 2025, change: pay, prices_change: 18 } });
-    expect(verdict(c(30, 15))).toBe("Από το 2021 οι τιμές ανέβηκαν 20,0% και οι μισθοί ανά ώρα ανέβηκαν 30,0%. Οι ετήσιοι μισθοί πλήρους απασχόλησης, όμως, ανέβηκαν 15,0% έως το 2025, όταν οι τιμές ανέβηκαν 18,0%.");
-    expect(verdict(c(30, 25))).not.toContain("όμως");
+    expect(verdict(c(30, 15))).toBe("Από το 2021 οι τιμές ανέβηκαν 20,0% και οι μισθοί ανά ώρα ανέβηκαν 30,0%. Οι ετήσιοι μισθοί πλήρους απασχόλησης, όμως, ανέβηκαν λιγότερο από τις τιμές: 15,0% έναντι 18,0% έως το 2025.");
+    expect(verdict(c(30, 25))).toContain("απασχόλησης ανέβηκαν περισσότερο");
+    expect(verdict(c(30, -2))).toContain("έπεσαν 2,0% έως το 2025");
     expect(verdict(c(-1, 25))).toContain("έπεσαν 1,0%");
   });
   it("hides nothing when yearly pay is missing", () => { expect(verdict({ ...costs!, full_time_pay: undefined })).toMatch(/ώρα (ανέβηκαν|έπεσαν) [\d,]+%\.$/); });

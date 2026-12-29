@@ -19,8 +19,10 @@ export function verdict({ base, change, full_time_pay: pay }: Costs): string {
   const move = (x: number) => (x >= 0 ? `ανέβηκαν ${num(x, 1)}%` : `έπεσαν ${num(-x, 1)}%`);
   const first = `Από το ${base} οι τιμές ${move(change.prices)} και οι μισθοί ανά ώρα ${move(change.wages)}.`;
   if (!pay) return first;
-  const less = pay.change < pay.prices_change, but = less !== change.wages < change.prices ? ", όμως, " : " ";
-  return `${first} Οι ετήσιοι μισθοί πλήρους απασχόλησης${but}${move(pay.change)} έως το ${pay.year}, όταν οι τιμές ${move(pay.prices_change)}.`;
+  const side = (a: number, b: number) => Math.sign(a - b), now = side(pay.change, pay.prices_change), but = now !== side(change.wages, change.prices) ? ", όμως, " : " ";
+  const than = now < 0 ? "λιγότερο από τις τιμές" : now > 0 ? "περισσότερο από τις τιμές" : "όσο και οι τιμές";
+  if (pay.change < 0) return `${first} Οι ετήσιοι μισθοί πλήρους απασχόλησης ${move(pay.change)} έως το ${pay.year}.`;
+  return `${first} Οι ετήσιοι μισθοί πλήρους απασχόλησης${but}ανέβηκαν ${than}: ${num(pay.change, 1)}% έναντι ${num(pay.prices_change, 1)}% έως το ${pay.year}.`;
 }
 
 export function Households() {
@@ -88,7 +90,7 @@ function WagesAndPrices() {
         </figcaption>
         <ChartCanvas input={input} className="main-canvas" label={`Από το ${base} έως ${period(costs.period, true)}: μισθοί ανά ώρα ${signed(wages, 1)}%, ${chosen.name} ${signed(change[chosen.id], 1)}%.`} />
         <div className="main-foot">
-          <p>Πηγή: {used.map((s, i) => <span key={s.url}>{i > 0 && ", "}<a href={s.url} target="_blank" rel="noreferrer">{s.label_el}</a></span>)}, υπολογισμοί MoneyMinority.</p>
+          <p>Πηγή: {used.map((s, i) => <span key={s.url}>{i > 0 && " · "}<a href={s.url} target="_blank" rel="noreferrer">{s.label_el}</a></span>)} · Υπολογισμοί MoneyMinority.</p>
           <a className="explore" href={`#${slug(chosen.indicator ?? "wages")}`}>{byId(chosen.indicator ?? "wages").name}, περισσότερα →</a>
         </div>
       </figure>

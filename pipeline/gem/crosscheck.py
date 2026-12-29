@@ -11,7 +11,7 @@ import json
 import sys
 from concurrent.futures import ThreadPoolExecutor
 
-from . import countries
+from . import countries, households
 from .providers import ecb, eurostat
 from .transform import pct_change
 from .update import ROOT, load_registry
@@ -185,6 +185,15 @@ def spread():
         yield f"bond_spread {area} against ECB", run
 
 
+def household_costs():
+    """The stored quarterly price indices against the same calculation on Eurostat's older index (2015 = 100)."""
+    def run():
+        d = json.loads((ROOT / "data/households/costs.json").read_text(encoding="utf-8"))
+        ours = {(n, p): v for n in households.COICOP for p, v in zip(d["periods"], d["values"][n])}
+        return ours, {(n, p): v for n, s in households.price_indices("I15").items() for p, v in s}
+    yield "households price indices from the 2015 base", run
+
+
 CHECKS = [
     *published("real_gdp", "yoy_pct", "CLV_PCH_SM", "SCA"), *published("real_gdp", "qoq_pct", "CLV_PCH_PRE", "SCA"),
     *published("industrial_production", "yoy_pct", "PCH_SM", "CA"), *published("industrial_production", "mom_pct", "PCH_PRE", "SCA"),
@@ -194,7 +203,7 @@ CHECKS = [
     *inflation("hicp_inflation", "TOTAL"), *inflation("core_hicp_inflation", "TOT_X_NRG_FOOD"), *inflation("food_inflation", "CP01"),
     *published("wages", "yoy_pct", "PCH_SM", "CA"), *published("wages", "qoq_pct", "PCH_PRE", "SCA"), *house_prices(), *tourism(),
     *wages_other_countries(), *other_countries("house_prices", "RCH_A", None),
-    *household_accounts(), *current_account(), *spread(),
+    *household_costs(), *household_accounts(), *current_account(), *spread(),
     *permits(), *confidence(), *deposit_rate(),
     *second_source("unemployment_rate", "EL", "LFSI", "M.GR.S.UNEHRT.TOTAL0.15_74.T"),
     *second_source("youth_unemployment_rate", "EL", "LFSI", "M.GR.S.UNEHRT.TOTAL0.15_24.T"),

@@ -35,6 +35,7 @@ The owner chose this top half over a denser white version with figures, ranges a
 ### Other views
 
 - **"22 Δείκτες"** (`Charts.tsx`, the number follows the data): every indicator as a small chart, two per row, by topic, with one range for all of them. A click anywhere on a chart opens the indicator.
+- **"Νοικοκυριά"** (`Households.tsx`): one row per price with its rise since 2021, longest first, and a vertical line at the rise of hourly pay. A row is a button: the chosen price is drawn next to pay in the chart below. Then real income and saving, and one closed explanation. The opening text is written by rule and always gives hourly and yearly pay together. Prices use the neutral `--other` (`#7B8A93`), because the blue is Greece's pay and amber is the euro area.
 - **Indicator** (`Detail.tsx`), in this order: name, value, period, difference, euro area, chart, "Τι σημαίνει αυτός ο δείκτης;" (closed; also holds the estimated next release, adjustment and last check). Related indicators at the end.
 - **Μεθοδολογία** (`Method.tsx`): nine short questions, closed except the first. The other views only link to it.
 
@@ -144,5 +145,5 @@ Numbers go through `web/src/lib/format.ts`: `1.234,5`, `7,7%`, `−1,5%` with a 
 
 - `web/public/og-image.png` (1200×630) is the picture for shared links: title, logo and the real GDP lines without numbers, so it does not go out of date.
 - The logo is the 200×100 px file from the site. A vector (SVG) file is needed for sharp 1920×1080 exports.
-- "Νοικοκυριά" and "Κίνδυνος ύφεσης" come in Phases 8 and 9.
+- "Κίνδυνος ύφεσης" comes in Phase 9.
 - First visit: about 590 KB in all, compressed, mostly fonts and the drawing library. A full series adds 2 to 55 KB.
