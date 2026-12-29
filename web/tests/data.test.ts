@@ -12,7 +12,7 @@ import { LEADS, statement } from "../src/components/Overview";
 import { comparable, pair } from "../src/components/Versus";
 import { pace } from "../src/components/Figures";
 import { verdict } from "../src/components/Households";
-import { COSTS, costs, line } from "../src/lib/households";
+import { COSTS, costs, HARDSHIPS, hardship, line } from "../src/lib/households";
 import { ABOUT } from "../src/lib/about";
 
 const GEOS: Geo[] = ["EL", "EA"];
@@ -139,4 +139,7 @@ describe("households", () => {
     expect(verdict(c(-1, 25))).toContain("έπεσαν 1,0%");
   });
   it("hides nothing when yearly pay is missing", () => { expect(verdict({ ...costs!, full_time_pay: undefined })).toMatch(/ώρα (ανέβηκαν|έπεσαν) [\d,]+%\.$/); });
+  it.each(HARDSHIPS.map((h) => h.id))("%s: Greece and the euro area have a share for the year shown", (id) => {
+    for (const g of ["EL", "EA"]) { const v = hardship!.indicators[id].values[g][hardship!.year]; expect(v).toBeGreaterThan(0); expect(v).toBeLessThan(100); }
+  });
 });

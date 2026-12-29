@@ -2,12 +2,13 @@
 import { useEffect, useMemo, useRef } from "react";
 import type { ChartInput } from "../lib/chart-data";
 import { num, period, signed } from "../lib/format";
-import { COSTS, costs, line, type Cost } from "../lib/households";
+import { COSTS, costs, HARDSHIPS, hardship, line, type Cost } from "../lib/households";
 import { byId, slug } from "../lib/indicators";
 import type { Costs } from "../lib/types";
 import { useStored } from "../lib/navigation";
 import { ChartCanvas } from "./ChartCanvas";
 import { Tile } from "./Charts";
+import { Dumbbell } from "./Versus";
 
 const MORE = ["wages", "hicp_inflation", "food_inflation", "house_prices", "unemployment_rate", "consumer_confidence"];
 
@@ -36,12 +37,13 @@ export function Households() {
         <p className="keys hh-keys"><span><i className="key key-EL" />Ελλάδα</span><span><i className="key key-EA" />Ευρωζώνη</span></p>
         <div className="eco-grid"><Tile ind={byId("real_income")} years={20} /><Tile ind={byId("household_saving_rate")} years={20} /></div>
       </section>
+      <Hardships />
       <details className="about">
         <summary><h2>Πώς διαβάζονται αυτά τα στοιχεία;</h2></summary>
         <div>
           <h3>Οι μισθοί</h3><p>Είναι μέσοι όροι, πριν από φόρους και εισφορές. Ο μισθός ανά ώρα και ο ετήσιος μισθός προέρχονται από διαφορετικές στατιστικές και δεν κινούνται πάντα μαζί. Κανένας από τους δύο δεν δείχνει τι παίρνει κάθε εργαζόμενος.</p>
           <h3>Οι τιμές</h3><p>Αφετηρία είναι ο μέσος όρος του {costs?.base ?? "2021"}. Τότε οι μισθοί ήταν ακόμη χαμηλότεροι από το 2009, οπότε με παλιότερη αφετηρία η εικόνα αλλάζει. Διαφορές μίας ή δύο μονάδων δεν έχουν σημασία. Τα ενοίκια είναι όσα πληρώνουν όλοι οι ενοικιαστές και όχι όσα ζητούν οι νέες αγγελίες. Οι τιμές διαμερισμάτων βασίζονται σε εκτιμήσεις τραπεζών.</p>
-          <h3>Το εισόδημα</h3><p>Είναι μέσος όρος για όλη τη χώρα, οπότε δεν δείχνει πώς μοιράζεται. Τα ελληνικά στοιχεία από το 2024 είναι προσωρινά και μπορεί να αλλάξουν.</p>
+          <h3>Το εισόδημα και οι δυσκολίες</h3><p>Το εισόδημα είναι μέσος όρος για όλη τη χώρα, οπότε δεν δείχνει πώς μοιράζεται. Τα ελληνικά στοιχεία από το 2024 είναι προσωρινά και μπορεί να αλλάξουν. Οι δυσκολίες βγαίνουν από έρευνα σε νοικοκυριά. Στην έρευνα του 2025 το έκτακτο έξοδο ήταν περίπου 500 € στην Ελλάδα. Το ποσό διαφέρει από χώρα σε χώρα.</p>
         </div>
       </details>
       <nav className="related" aria-label="Σχετικοί δείκτες"><h2>Σχετικοί δείκτες</h2><p>{MORE.map((id) => <a key={id} href={`#${slug(id)}`}>{byId(id).name}</a>)}</p></nav>
@@ -94,6 +96,26 @@ function WagesAndPrices() {
           <a className="explore" href={`#${slug(chosen.indicator ?? "wages")}`}>{byId(chosen.indicator ?? "wages").name}, περισσότερα →</a>
         </div>
       </figure>
+    </section>
+  );
+}
+
+/** Shares of the population next to the euro area, for the latest year that both have. */
+function Hardships() {
+  if (!hardship) return null;
+  const { year, indicators } = hardship, show = (v: number) => `${num(v, 1)}%`;
+  const rows = HARDSHIPS.flatMap((h) => {
+    const v = indicators[h.id]?.values, el = v?.EL?.[year], other = v?.EA?.[year];
+    return el == null || other == null ? [] : [{ ...h, el, other, decimals: 1, show, unit: (n: number) => (Math.abs(n) === 1 ? "ποσοστιαία μονάδα" : "ποσοστιαίες μονάδες") }];
+  });
+  const source = rows.length ? indicators[rows[0].id].source : null;
+  return source && (
+    <section className="versus" aria-labelledby="hh-hard">
+      <h2 id="hh-hard">Πόσοι τα βγάζουν δύσκολα πέρα;</h2>
+      <p className="versus-sub">Ποσοστό του πληθυσμού, {year}. Τα στοιχεία βγαίνουν μία φορά τον χρόνο.</p>
+      <p className="versus-keys" aria-hidden="true"><span><i className="dot dot-EL" />Ελλάδα</span><span><i className="dot dot-EA" />Ευρωζώνη</span></p>
+      <Dumbbell rows={rows} name="Ευρωζώνη" />
+      <p className="db-none">Πηγή: <a href={source.url} target="_blank" rel="noreferrer">{source.label_el}</a></p>
     </section>
   );
 }
