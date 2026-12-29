@@ -64,6 +64,14 @@ An observation is `["2026-Q3", 52212.3, "p"]`: period, value, provider flag. Per
 
 `detected_at, series, period, old_value, new_value`. An empty new value means the period disappeared.
 
+## `data/households/costs.json`
+
+`base` (year whose average is 100), `period` (newest quarter that all six series have), `periods`, `values[series][]` (`null` if missing), `change` (% from the base average to `period`), `sources[series]` (`label_el`, `url`), `retrieved_at`. Series: `wages`, `prices`, `food`, `rents`, `energy`, `house_prices`. `full_time_pay`: average annual pay of a full-time employee in euro by year, its change since the base year and the change of prices over the same years. Not an indicator: it is not in the registry.
+
+## `data/households/hardship.json`
+
+`year` (newest survey year that all four have for `EL` and `EA`), `indicators[id]`: `values[area][year]` (% of people; a missing year has no key), `flags[area][year]` (Eurostat flags, only where there is one), `source`. Areas `EL`, `EA`, `EU27`.
+
 ## Other countries: `data/processed/countries/<id>.json`
 
 | Field | Meaning |

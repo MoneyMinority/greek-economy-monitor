@@ -38,6 +38,33 @@ EA21 (fixed membership, with Bulgaria) is used where Eurostat back-calculates it
 - **Current account**: calculated here as the balance of the last four quarters in % of GDP of the same quarters. Single quarters are too seasonal.
 - **Spread**: calculated here as the monthly average 10-year yield minus the German one, in percentage points. The euro area figure is the official average yield minus the German one.
 
+## Households: wages and prices since 2021
+
+`data/households/costs.json` holds six quarterly indices for Greece, average of 2021 = 100: wages and house prices (the indicators above), all prices, food, actual rents (CP041) and household energy (CP045: electricity, gas, heating oil and other fuels, not car fuel) from the HICP.
+
+- The series start in 2006, the first year that all six have. In 2021 pay was still below 2009 (per hour by about 12%, per full-time employee by 24%), so a chart that starts there hides the fall during the debt crisis. The jump of hourly pay in 2008-Q4 (9%) is in the published data. The changes are still measured from 2021.
+- A quarter is the average of its three months. The change is measured from the average of 2021, not from one quarter.
+- Wages are seasonally adjusted, prices are not, because Eurostat publishes no adjusted Greek HICP. In 2015-2019 and 2023-2025 the seasonal part of a quarter was at most about 1.1% for all prices, 1.4% for energy and 0.3% for food and rents. Differences of one or two points between bars mean nothing.
+- Energy prices already rose sharply in the last quarter of 2021, so the base year contains part of the crisis.
+- Rents are what sitting and new tenants pay on average, not the asking price of new contracts.
+- **The answer to "did wages beat prices?" depends on the measure.** Pay per hour (labour cost index) rose 26.8% from 2021 to 2025, prices 20.6%, but the average annual pay of a full-time employee (`nama_10_fte`) only 17.2%. The two have different sources and coverage; the reason for the gap has not been established. `full_time_pay` in the file holds the second measure, so that the page does not present the first as the whole truth.
+- Wages are gross pay per hour, an average for the economy. The comparison does not describe a particular household.
+
+## Households: difficulties
+
+`data/households/hardship.json`, from the yearly survey EU-SILC (Eurostat; in Greece run by ELSTAT). Share of people, not of households. The year is the survey year; income refers to the year before.
+
+| Series | Meaning |
+|---|---|
+| `housing_overburden` | Housing costs, net of allowances, above 40% of disposable income |
+| `utility_arrears` | The household was late with a utility bill in the last 12 months because of money |
+| `unexpected_expense` | The household could not cover an unexpected necessary expense from its own resources. The amount is about one month of the national poverty threshold: in Greece about 480 euro in 2024 and 500 in 2025 |
+| `no_holiday` | The household cannot afford one week of holiday away from home a year |
+
+- Checked by hand on 2026-12-29: the Greek values for 2025 (26.4, 31.9, 50.5, 46.6) equal ELSTAT's release of 19 March 2026.
+- **`unexpected_expense` in Greece rose from 43.9 to 50.5 in 2025.** Eurostat and ELSTAT publish the same value without a break flag. The amount in the question rose only from 480 to 500 euro. Among people at risk of poverty the share went from 82.2 to 99.9, and among households with children from 41.2 to 53.8, which is unusual for one year. Neither source explains it. Show the level; do not present the rise as an established worsening.
+- The euro area is EA21 and starts in 2014, the EU in 2010. Greek values start in 2003 or 2004.
+
 ## Validation
 
 Order, duplicates, gaps, frequency, plausible range and presence of every expected series. Before replacing a file the pipeline also checks that the latest period did not go back and that at most 5% of the stored periods disappeared. A last move larger than any earlier one gives a warning, not a failure.

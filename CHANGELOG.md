@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased, households page
+
+- New tab "Νοικοκυριά": what rose since 2021 next to hourly pay, one chart for the chosen price, real income and saving. Hourly and yearly pay are always given together, because they point in different directions.
+- `data/households/costs.json`: wages, prices, food, rents, energy and house prices on one base, from 2006.
+- `data/households/hardship.json`: housing costs, unpaid bills, unexpected expenses and holidays, from EU-SILC.
+
 ## 2026-12-29, seven new indicators
 
 - Household income, saving rate, current account and bond spread: 22 indicators. The overview has eight figures, and the comparison with the euro area holds only indicators that appear nowhere above it. The tab carries the number of indicators.

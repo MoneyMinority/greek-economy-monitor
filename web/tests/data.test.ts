@@ -11,6 +11,8 @@ import { headline } from "../src/components/Figures";
 import { LEADS, statement } from "../src/components/Overview";
 import { comparable, pair } from "../src/components/Versus";
 import { pace } from "../src/components/Figures";
+import { verdict } from "../src/components/Households";
+import { COSTS, costs, HARDSHIPS, hardship, line } from "../src/lib/households";
 import { ABOUT } from "../src/lib/about";
 import { today } from "../src/components/Now";
 import { episodes, RECESSIONS, shown } from "../src/lib/recessions";
@@ -121,6 +123,26 @@ describe("other countries", () => {
     addCountry("ES");
     expect(colourKey("ES")).toBe("C1");
     setCountries([]);
+  });
+});
+
+describe("households", () => {
+  it.each(["wages" as const, ...COSTS.map((c) => c.id)])("%s: the line ends at the change the pipeline wrote", (id) => {
+    const end = line(id).at(-1)!;
+    expect(end.p).toBe(costs!.period);
+    expect(end.v! - 100).toBeCloseTo(costs!.change[id], 0);
+    expect(costs!.sources[id].url).toMatch(/^https:/);
+  });
+  it("gives hourly and yearly pay, whichever way they point", () => {
+    const c = (wages: number, pay: number) => ({ ...costs!, base: "2021", change: { ...costs!.change, prices: 20, wages }, full_time_pay: { year: 2025, change: pay, prices_change: 18 } });
+    expect(verdict(c(30, 15))).toBe("Από το 2021 οι τιμές ανέβηκαν 20,0% και οι μισθοί ανά ώρα ανέβηκαν 30,0%. Οι ετήσιοι μισθοί πλήρους απασχόλησης, όμως, ανέβηκαν λιγότερο από τις τιμές: 15,0% έναντι 18,0% έως το 2025.");
+    expect(verdict(c(30, 25))).toContain("απασχόλησης ανέβηκαν περισσότερο");
+    expect(verdict(c(30, -2))).toContain("έπεσαν 2,0% έως το 2025");
+    expect(verdict(c(-1, 25))).toContain("έπεσαν 1,0%");
+  });
+  it("hides nothing when yearly pay is missing", () => { expect(verdict({ ...costs!, full_time_pay: undefined })).toMatch(/ώρα (ανέβηκαν|έπεσαν) [\d,]+%\.$/); });
+  it.each(HARDSHIPS.map((h) => h.id))("%s: Greece and the euro area have a share for the year shown", (id) => {
+    for (const g of ["EL", "EA"]) { const v = hardship!.indicators[id].values[g][hardship!.year]; expect(v).toBeGreaterThan(0); expect(v).toBeLessThan(100); }
   });
 });
 

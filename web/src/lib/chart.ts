@@ -16,11 +16,11 @@ export function readTheme(el: Element): Theme {
   const c = getComputedStyle(el);
   const v = (n: string) => c.getPropertyValue(n).trim();
   return { ink: v("--ink"), muted: v("--ink-2"), grid: v("--grid"), axis: v("--axis"), shade: v("--shade"), surface: v("--surface"), font: v("--font-chart").replace(/"/g, "'"), inside: v("--chart-labels") === "inside",
-    geo: Object.fromEntries([["EL", v("--geo-el")], ["EA", v("--geo-ea")], ...chosen().map((c) => [c, v(`--geo-${colourKey(c).toLowerCase()}`)])]) };
+    geo: Object.fromEntries([["EL", v("--geo-el")], ["EA", v("--geo-ea")], ["other", v("--other")], ...chosen().map((c) => [c, v(`--geo-${colourKey(c).toLowerCase()}`)])]) };
 }
 
 /** Space for the names at the ends of the lines. */
-const endRoom = (input: ChartInput) => Math.max(138, ...input.geos.map((g) => geoName(g).length * 8.6 + 62));
+const endRoom = (input: ChartInput) => Math.max(138, ...(input.lines?.map((l) => l.name) ?? input.geos.map(geoName)).map((n) => n.length * 8.6 + 62));
 
 export function buildOption(input: ChartInput, th: Theme, width: number, scale = 1, refAtEnd = false): echarts.EChartsCoreOption {
   const { ind, spec } = input;
@@ -95,12 +95,12 @@ export function buildOption(input: ChartInput, th: Theme, width: number, scale =
       const end = ind.step ? stepEnd : last.t;
       if (ind.step) names.set(stepEnd, last.p);
       return {
-        name: geoName(s.geo), type: "line", data: pts, step: ind.step ? "end" : false, connectNulls: false, z: s.geo === "EL" ? 5 : 3,
+        name: s.name ?? geoName(s.geo), type: "line", data: pts, step: ind.step ? "end" : false, connectNulls: false, z: s.geo === "EL" ? 5 : 3,
         color: th.geo[s.geo], lineStyle: { width: (s.geo === "EL" ? (th.inside ? 3.5 : 2.5) : th.inside ? 2.75 : 2) * scale, cap: "round", join: "round" },
         symbol: "circle", showSymbol: true, itemStyle: { color: th.geo[s.geo], borderColor: th.surface, borderWidth: 1.5 * scale },
         symbolSize: (v: number[]) => (v[0] === end ? 9 * scale : 0), emphasis: { scale: false },
         endLabel: narrow ? undefined : { show: true, distance: 10 * scale, fontSize: fs, color: th.ink, lineHeight: 17 * scale,
-          formatter: `{n|${geoName(s.geo)}} {v|${unit(last.v!)}}`,
+          formatter: `{n|${s.name ?? geoName(s.geo)}} {v|${unit(last.v!)}}`,
           rich: { n: { color: th.ink, fontSize: fs, fontWeight: 600, lineHeight: 17 * scale }, v: { color: th.muted, fontSize: fs, lineHeight: 17 * scale } } },
         markArea: i > 0 || !input.shades?.length ? undefined : { silent: true, z: 0, animation: false, itemStyle: { color: th.shade }, label: { show: false },
           data: input.shades.filter((a) => a.to > t0 && a.from < t0 + span).map((a) => [{ name: a.name, xAxis: Math.max(a.from, t0) }, { xAxis: Math.min(a.to, t0 + span) }]) },
