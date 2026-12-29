@@ -1,8 +1,9 @@
 # Puts the finished website in the branch "site". Hostinger copies that branch to
 # public_html/greek-economy. Runs after every successful data update, or by hand.
 #
-# The data come from main. The website code comes from the tag "website-live", so a
-# change in web/ goes live only when the owner approves it and the tag is moved.
+# The data come from main. The website code comes from the commit named in
+# .github/website-version, so a change in web/ goes live only when the owner approves
+# it and that file is updated.
 name: Publish website
 
 on:
@@ -35,7 +36,7 @@ jobs:
           ref: main
       - name: Use the approved website code
         run: |
-          git fetch --depth 1 origin refs/tags/website-live
+          git fetch --depth 1 origin "$(cat .github/website-version)"
           rm -rf web
           git checkout FETCH_HEAD -- web
       - uses: actions/setup-node@v7

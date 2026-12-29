@@ -75,10 +75,11 @@ The owner approved automatic publishing of new data on 2026-12-29.
 
 If the update, a test or the build fails, the live page keeps its last version.
 
-**Changes to the website code do not go live by themselves.** The build uses the code of `web/` at the tag `website-live`. After the owner approves a new version, move the tag and run **Publish website** by hand:
+**Changes to the website code do not go live by themselves.** The build uses the code of `web/` at the commit written in `.github/website-version`. After the owner approves a new version, write its commit there and run **Publish website** by hand:
 
 ```bash
-git tag -f website-live && git push -f origin website-live
+git rev-parse HEAD > .github/website-version
+git commit -m "Approve website version" .github/website-version && git push
 ```
 
 **Settings in hPanel** (**Advanced**, **Git**): branch `site`, source directory `./`, root directory `public_html/greek-economy`.
