@@ -24,4 +24,4 @@ fetch -> validate -> store raw -> transform -> data/processed/*.json
 
 - **Frontend**: reads the calculated fields from `data/processed` and `data/status.json` at build time and does not recalculate them. New data needs a new `npm run build`. A new indicator also needs an entry in `web/src/lib/indicators.ts`; `npm test` in `web/` checks the match.
 
-Built so far: the pipeline (Phase 2) and the website (Phase 3, awaiting review). The daily workflow (Phase 6) is written and was tested outside GitHub.
+Built so far: the pipeline (Phase 2) and the website (Phase 3, awaiting review). The daily workflow (Phase 6) runs on GitHub.
