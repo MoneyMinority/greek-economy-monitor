@@ -21,6 +21,11 @@ def test_rise_needs_every_month():
     assert r.rise_from_low(rate)[0][0] == "2021-08"  # the average of July 2020 is the first complete one after the gap
 
 
+def test_monthly_average_leaves_out_unfinished_months():
+    daily = [("2020-01-20", 9.0), ("2020-02-03", 1.0), ("2020-02-04", 2.0), ("2020-03-02", 5.0)]
+    assert r.monthly(daily, "2020-03-10") == [("2020-02", 1.5)]
+
+
 def test_two_year_change_ends_with_the_last_finished_month():
     steps = [("2020-01-15", 1.0), ("2022-03-10", 2.0), ("2022-03-20", 2.5), ("2022-05-02", 4.0)]
     out = dict(r.change_2y(steps, "2022-05-20"))

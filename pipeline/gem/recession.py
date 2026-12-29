@@ -1,7 +1,7 @@
 """Data for the recession page: dates of past Greek recessions and the series that are not in the registry.
 
 Writes data/recession/monitor.json. The page describes; it holds no threshold, signal or probability
-(research/recession explains why). GDP, unemployment, the 10-year yield and the ECB rate come from
+(research/recession explains why). GDP, unemployment and the ECB rate come from
 the stored indicators, so the page cannot disagree with theirs.
 Called by gem.update after the indicators. A problem leaves the stored file alone.
 """
@@ -12,15 +12,14 @@ from datetime import datetime, timezone
 from . import update as core
 from .dating import recessions
 from .providers import ecb, eurostat
-from .transform import minus, pct_change, rolling_average
+from .transform import pct_change, rolling_average
 from .validate import check, compare, shift
 
-STORED = {"gdp": "real_gdp", "unemployment": "unemployment_rate", "yield": "greek_10y_yield", "rate": "ecb_deposit_rate"}
-EURO = "2001-01"  # Greece joined; before that Euribor was not its own short rate
+STORED = {"gdp": "real_gdp", "unemployment": "unemployment_rate", "rate": "ecb_deposit_rate"}
 EUROSTAT = "https://ec.europa.eu/eurostat/databrowser/view/{}/default/table?lang=en"
 ECB = "https://data.ecb.europa.eu/data/datasets/{}/{}"
 ECB_SERIES = {  # id: (flow, key, words that the official title must contain)
-    "euribor": ("FM", "M.U2.EUR.RT.MM.EURIBOR3MD_.HSTA", "Euribor 3-month"),
+    "euro_yield_curve": ("YC", "B.U2.EUR.4F.G_N_A.SV_C_YM.SRS_10Y_3M", "AAA yield curve - spread between 10-year and 3-month"),
     "financial_stress": ("CLIFS", "M.GR._Z.4F.EC.CLIFS_CI.IDX", "Country Level Index of Financial Stress"),
     "lending_standards": ("BLS", "Q.GR.ALL.O.E.Z.B3.ST.S.FNET", "Credit standards-Overall-Enterprise"),
     "credit_growth": ("BSI", "M.GR.N.A.A20.A.I.U2.2200.Z01.A", "Annual growth rate"),
@@ -29,7 +28,7 @@ PROFITS = ("nasq_10_nf_tr", {"sector": "S11", "na_item": "B2A3G", "unit": "CP_ME
 HOURS = ("lfsq_ewhan2", {"nace_r2": "C", "wstatus": "EMP", "worktime": "TOTAL", "age": "Y15-64", "sex": "T"})
 # id: frequency, plausible range, decimals, calculated by us, source
 SERIES = {
-    "yield_curve": ("M", (-5, 40), 2, True, "Eurostat και ΕΚΤ", EUROSTAT.format("irt_lt_mcby_m")),
+    "euro_yield_curve": ("M", (-5, 8), 2, True, "ΕΚΤ", ECB.format("YC", "YC." + ECB_SERIES["euro_yield_curve"][1])),
     "financial_stress": ("M", (0, 1), 2, False, "ΕΚΤ", ECB.format("CLIFS", "CLIFS." + ECB_SERIES["financial_stress"][1])),
     "lending_standards": ("Q", (-100, 100), 0, False, "ΕΚΤ", ECB.format("BLS", "BLS." + ECB_SERIES["lending_standards"][1])),
     "credit_growth": ("M", (-20, 45), 1, False, "ΕΚΤ", ECB.format("BSI", "BSI." + ECB_SERIES["credit_growth"][1])),
@@ -38,7 +37,6 @@ SERIES = {
     "factory_hours": ("Q", (30, 50), 1, False, "Eurostat", EUROSTAT.format(HOURS[0])),
     "profits": ("Q", (-60, 100), 1, True, "Eurostat", EUROSTAT.format(PROFITS[0])),
 }
-KNOWN_GAPS = {"yield_curve": ["gap before 2015-08"]}  # no Greek 10-year yield for 2015-07: the market was closed
 log = logging.getLogger("gem.recession")
 
 
@@ -77,6 +75,14 @@ def rise_from_low(rate):
     return out
 
 
+def monthly(daily, today):
+    """Average of the days of every finished month. The first month of the series may be incomplete, so it is left out."""
+    months = {}
+    for d, v in daily:
+        months.setdefault(d[:7], []).append(v)
+    return [(p, sum(v) / len(v)) for p, v in sorted(months.items()) if daily[0][0][:7] < p < today[:7]]
+
+
 def month_ends(steps, last):
     """Level of a step series on the last day of every month, from the first full month to `last`."""
     out, p = [], shift(steps[0][0][:7], 1)
@@ -101,7 +107,7 @@ def past(gdp):
 
 def build(now):
     series = {
-        "yield_curve": [o for o in minus(stored(STORED["yield"]), from_ecb("euribor")) if o[0] >= EURO],
+        "euro_yield_curve": monthly(from_ecb("euro_yield_curve"), now),
         **{n: from_ecb(n) for n in ("financial_stress", "lending_standards", "credit_growth")},
         "policy_rate_2y": change_2y(stored(STORED["rate"], "EA"), now),
         "unemployment_rise": rise_from_low(stored(STORED["unemployment"])),
@@ -111,7 +117,7 @@ def build(now):
     out = {}
     for name, (freq, limits, decimals, computed, label, url) in SERIES.items():
         obs = [(p, round(v, 4)) for p, v in series[name]]
-        if issues := [i for i in check(obs, freq, *limits) if i not in KNOWN_GAPS.get(name, [])]:
+        if issues := check(obs, freq, *limits):
             raise ValueError(f"{name}: {'; '.join(issues)}")
         out[name] = {"frequency": freq, "period": obs[-1][0], "value": round(obs[-1][1], decimals), "decimals": decimals,
                      "computed": computed, "source": {"label_el": label, "url": url}, "series": obs}

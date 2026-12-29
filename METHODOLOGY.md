@@ -67,13 +67,13 @@ EA21 (fixed membership, with Bulgaria) is used where Eurostat back-calculates it
 
 ## Recession page
 
-`data/recession/monitor.json`. The page describes the present and predicts nothing: a backtest (`research/recession/`) found no reliable early warning for Greece. It follows a published list of 21 US indicators; 14 have a Greek counterpart, and the spread, bank loans and economic sentiment were added.
+`data/recession/monitor.json`. The page describes the present and predicts nothing: a backtest (`research/recession/`) found no reliable early warning for Greece. It follows a published list of 21 US indicators; 14 have a counterpart (two of them, the yield curve and the ECB rate, for the whole euro area), and the spread, bank loans and economic sentiment were added.
 
 - **Recession dates** are our own calculation, because Greece has no official ones: the Harding-Pagan (2002) rules on quarterly real GDP. They can move when GDP is revised. The fall of 2014 to 2016 (1.3%) is the least certain.
 
 | Series | Definition |
 |---|---|
-| `yield_curve` | Greek 10-year yield (`greek_10y_yield`) minus 3-month Euribor, monthly averages, from 2001. Not `bond_spread`, which is Greece minus Germany. The Greek yield carries default risk, so the curve steepened in the debt crisis |
+| `euro_yield_curve` | ECB, 10-year minus 3-month spot rate of AAA government bonds of the euro area, average of the days of each finished month, from 2004-10. A Greek curve (Greek 10-year yield minus Euribor) was dropped: since 2006 it moves with `bond_spread` (correlation 0.99), because both show default risk. The backtest covered the Greek curve, not this one |
 | `financial_stress` | ECB, Country-Level Index of Financial Stress, 0 to 1 |
 | `lending_standards` | ECB bank lending survey, overall credit standards for firms, past three months: banks that tightened minus banks that eased, in %. Few Greek banks answer, so it moves in steps |
 | `credit_growth` | ECB, annual growth of loans to the euro area private sector by banks in Greece |
