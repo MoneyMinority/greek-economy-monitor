@@ -3,7 +3,7 @@
 ## Unreleased, households page
 
 - New tab "Νοικοκυριά": what rose since 2021 next to hourly pay, one chart for the chosen price, real income and saving. Hourly and yearly pay are always given together, because they point in different directions.
-- `data/households/costs.json`: wages, prices, food, rents, energy and house prices on one base.
+- `data/households/costs.json`: wages, prices, food, rents, energy and house prices on one base, from 2006.
 
 ## 2026-12-29, seven new indicators
 
