@@ -1,0 +1,61 @@
+# Methodology
+
+## Calculations
+
+- Yoy, quarterly: `value / value 4 quarters earlier - 1`. Monthly: 12 months earlier.
+- HICP indicators store the published annual rate. A change between two months is in percentage points.
+- Industrial production and retail sales: yoy from CA, levels and mom from SCA.
+- The headline growth of building permits is the yoy change of the 3-month average.
+- Index 100 is the average of 2021. It needs the complete year.
+- Lags follow the calendar, not the position in the list, so a missing month never shifts a comparison.
+- The headline change is the difference of the two rounded values, so the numbers on screen add up.
+- Rolling averages need every month in the window. A gap gives no value.
+
+## Euro area
+
+EA21 (fixed membership, with Bulgaria) is used where Eurostat back-calculates it. HICP and the 10-year yield use EA, the official aggregate with changing membership.
+
+## Known breaks and exceptions
+
+- Greek unemployment: break at 2009-01 (Eurostat flag `b`).
+- Greek 10-year yield: no value for 2015-07 (market closed).
+- HICP: from January 2026 only ECOICOP version 2 is updated. In the back series the Greek all-items and core rates differ from the archived ones by at most 0.1 pp. Food differs by up to 0.9 pp in 1997-1998.
+- Greek building permits: spike in 2005-12, present in the unadjusted data and in floor area.
+- Greek employment is SA and the euro area is SCA, because Eurostat has no Greek SCA series for this concept.
+
+## Validation
+
+Order, duplicates, gaps, frequency, plausible range and presence of every expected series. Before replacing a file the pipeline also checks that the latest period did not go back and that at most 5% of the stored periods disappeared. A last move larger than any earlier one gives a warning, not a failure.
+
+## Comparison with a second source
+
+`python -m gem.crosscheck` runs these on the whole history. On 2026-12-29 no value differed by more than 0.1, which is rounding.
+
+| Indicators | Compared with |
+|---|---|
+| Real GDP, industrial production, retail sales, employment | Growth rates published by Eurostat, also for the other EU countries |
+| HICP, core, food | Rate recomputed from the price index |
+| Building permits | Monthly change published by Eurostat. Eurostat publishes no yoy for the adjusted series |
+| Unemployment, youth unemployment, 10-year yield, Greek debt | The same series at the ECB |
+| Consumer confidence | A second Eurostat dataset |
+| ECB deposit rate | The daily ECB series |
+
+The ECB mostly republishes the same national data, so agreement with it proves correct retrieval, not that the statistic itself is right.
+
+Done once by hand on 2026-12-29:
+
+- Economic sentiment and consumer confidence match the DG ECFIN source file from 1985 on (one 0.1 difference). Sentiment before 1985 is not in that file.
+- Greek debt recomputed from debt in euro and the latest nominal GDP gives a lower ratio from 2023 Q3 on, by 0.9 points in 2026 Q2 (139.9 instead of 140.8), and by up to 2.1 points in 2000-2001. The debt dataset is older than the GDP dataset, so the likely reason is a later GDP revision. The site shows the official 140.8. Expect a revision at the next release.
+
+## Other EU countries
+
+- Values start in 2000. Growth rates use earlier data where it exists.
+- Same definition and seasonal adjustment as for Greece. For employment SCA is used where it exists, otherwise SA, as for Greece. Each country records which one.
+- For Germany and the Netherlands Eurostat publishes the trend of unemployment instead of the seasonally adjusted rate.
+- Building permits: Eurostat has this series for 12 of the 26 other countries. The rest are left out, not replaced.
+- Breaks and definition differences flagged by Eurostat are listed per country. Core inflation has breaks at 2017-01 and 2018-01 in every country, Greece included.
+- The ECB rate is common and has no country file.
+
+## Overdue data
+
+A series is overdue when the next period should have been out: end of that period + usual lag + 7 days of grace. Quarterly data are therefore not flagged between releases. The lags are estimates.

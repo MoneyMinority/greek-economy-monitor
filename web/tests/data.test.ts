@@ -1,0 +1,91 @@
+/** The site must show exactly what the pipeline calculated. Runs on the real files in ../data. */
+import { beforeAll, describe, expect, it } from "vitest";
+import { chartSeries } from "../src/lib/chart-data";
+import { info, isOverdue, lastPoint, load, loadCountries, series, toPoints, type Geo } from "../src/lib/data";
+import { readFileSync } from "node:fs";
+import { addCountry, chosen, colourKey, COUNTRY_NAME, geoName, removeCountry, setCountries } from "../src/lib/countries";
+import { num, period, signed, value } from "../src/lib/format";
+import { bySlug, INDICATORS, slug } from "../src/lib/indicators";
+import type { Transformation } from "../src/lib/types";
+import { headline } from "../src/components/Figures";
+import { statement } from "../src/components/Overview";
+
+const GEOS: Geo[] = ["EL", "EA"];
+
+describe("summary, before the full file loads", () => {
+  it("has all 15 indicators", () => expect(INDICATORS.filter((i) => info(i.id))).toHaveLength(15));
+  it.each(INDICATORS.map((i) => [i.id, i] as const))("%s: headline agrees with the pipeline", (id, ind) => {
+    const f = info(id)!;
+    expect(ind.views[0].view).toBe(f.headline);
+    for (const v of ind.views) expect(f.transformations).toContain(v.view);
+    for (const g of GEOS) {
+      const h = f.headline_values[g];
+      if (!h) continue;
+      const last = lastPoint(series(id, g, f.headline))!;
+      expect(last.p).toBe(h.period);
+      expect(Math.abs(last.v! - h.value)).toBeLessThanOrEqual(0.5 * 10 ** -ind.views[0].decimals + 1e-9);
+      if (h.previous != null) expect(h.value - h.previous).toBeCloseTo(h.change!, 6);
+    }
+  });
+  it("writes the three statements", () => { for (const id of ["real_gdp", "unemployment_rate", "hicp_inflation"]) expect(statement(id)?.body).toMatch(/\d%\.$/); });
+});
+
+describe("full files", () => {
+  beforeAll(async () => { await Promise.all(INDICATORS.map((i) => load(i.id))); });
+  it.each(INDICATORS.map((i) => [i.id, i] as const))("%s: every view has a series", (id, ind) => {
+    for (const v of ind.views) expect(chartSeries({ ind, spec: v, geos: GEOS, years: 0 }).length, `${id} ${v.view}`).toBe(id === "ecb_deposit_rate" ? 1 : 2);
+  });
+  it("keeps the documented gap in the 10-year yield", () => {
+    const s = series("greek_10y_yield", "EL", "original");
+    expect(s.find((x) => x.p === "2015-07")).toMatchObject({ v: null });
+  });
+  it("cuts to the reader's own dates", () => {
+    const ind = bySlug("real-gdp")!;
+    const [el] = chartSeries({ ind, spec: ind.views[0], geos: ["EL"], years: 10, window: { from: Date.UTC(2008, 0, 1), to: Date.UTC(2012, 11, 31) } });
+    expect([el.pts[0].p, el.pts.at(-1)!.p]).toEqual(["2008-Q1", "2012-Q4"]);
+  });
+});
+
+describe("rules", () => {
+  it("does not fill missing periods", () => expect(toPoints([["2020-11", 1], ["2021-02", 2]], false).map((x) => x.v)).toEqual([1, null, null, 2]));
+  it("flags a series only after its release is due", () => {
+    const due = info("real_gdp")!.next_release_by.EL!;
+    expect(isOverdue("real_gdp", "EL", due)).toBe(false);
+    expect(isOverdue("real_gdp", "EL", "2099-01-01")).toBe(true);
+    expect(isOverdue("ecb_deposit_rate", "EA", "2099-01-01")).toBe(false);
+  });
+  it("shows a missing indicator as missing", () => expect(headline({ ...INDICATORS[0], id: "nothing" }).last).toBeUndefined());
+  it("finds every indicator by its address", () => { for (const i of INDICATORS) expect(bySlug(slug(i.id))).toBe(i); });
+  it("formats in Greek", () => {
+    expect(num(1234.56, 2)).toBe("1.234,56");
+    expect(value(-1.5, "percent")).toBe("−1,5%");
+    expect(value(null, "percent")).toBe("–");
+    expect(signed(0.04)).toBe("0,0");
+    expect(period("2026-Q3", true)).toBe("3ο τρίμηνο 2026");
+    expect(period("2026-12-23", true)).toBe("23 Δεκεμβρίου 2026");
+  });
+});
+
+describe("other countries", () => {
+  it("uses the registry's names", () => {
+    const { countries } = JSON.parse(readFileSync("../registry/countries.json", "utf8")) as { countries: { code: string; name_el: string }[] };
+    for (const c of countries) if (c.code in COUNTRY_NAME && c.code !== "EU27") expect(geoName(c.code)).toBe(c.name_el);
+  });
+  it.each(INDICATORS.filter((i) => i.id !== "ecb_deposit_rate").map((i) => [i.id, i] as const))("%s: the lines agree with the comparison the pipeline wrote", async (id, ind) => {
+    await loadCountries(id);
+    const { comparison: c } = JSON.parse(readFileSync(`../data/processed/countries/${id}.json`, "utf8")) as { comparison: { view: Transformation; period: string; values: Record<string, number> } };
+    expect(c.view).toBe(ind.views[0].view);
+    const codes = Object.keys(c.values).filter((g) => g !== "EL" && g !== "EA");
+    expect(codes.length).toBeGreaterThan(9);
+    for (const g of codes) { expect(info(id)!.countries).toContain(g); expect(series(id, g, c.view).find((p) => p.p === c.period)?.v).toBeCloseTo(c.values[g], 1); }
+  });
+  it("keeps a country's colour when another one leaves", () => {
+    setCountries(["DE", "IT", "XX", "PT", "CY", "ES"]);
+    expect(chosen()).toEqual(["DE", "IT", "PT", "CY"]);
+    removeCountry("DE");
+    expect([colourKey("IT"), colourKey("PT")]).toEqual(["C2", "C3"]);
+    addCountry("ES");
+    expect(colourKey("ES")).toBe("C1");
+    setCountries([]);
+  });
+});

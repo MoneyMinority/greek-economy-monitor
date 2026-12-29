@@ -1,0 +1,45 @@
+/** Greek number and date formatting. The only place that turns values into text. */
+export type Unit = "percent" | "points" | "index" | "thousand" | "meur";
+
+const nf = (d: number) => new Intl.NumberFormat("el-GR", { minimumFractionDigits: d, maximumFractionDigits: d });
+const cache = new Map<number, Intl.NumberFormat>();
+export function num(v: number, decimals = 1): string {
+  if (!cache.has(decimals)) cache.set(decimals, nf(decimals));
+  const rounded = Number(v.toFixed(decimals));
+  return cache.get(decimals)!.format(Object.is(rounded, -0) ? 0 : rounded).replace("-", "−");
+}
+export const signed = (v: number, d = 1) => (Number(v.toFixed(d)) > 0 ? "+" : "") + num(v, d);
+
+export function value(v: number | null | undefined, unit: Unit, d = 1): string {
+  if (v == null) return "–";
+  if (unit === "percent") return `${num(v, d)}%`;
+  if (unit === "meur") return `${num(v / 1000, 1)} δισ. €`;
+  if (unit === "thousand") return `${num(v, 0)} χιλ.`;
+  return num(v, d);
+}
+
+const SHORT = ["Ιαν", "Φεβ", "Μαρ", "Απρ", "Μαΐ", "Ιουν", "Ιουλ", "Αυγ", "Σεπ", "Οκτ", "Νοε", "Δεκ"];
+const FULL = ["Ιανουάριος", "Φεβρουάριος", "Μάρτιος", "Απρίλιος", "Μάιος", "Ιούνιος", "Ιούλιος", "Αύγουστος", "Σεπτέμβριος", "Οκτώβριος", "Νοέμβριος", "Δεκέμβριος"];
+const GEN = ["Ιανουαρίου", "Φεβρουαρίου", "Μαρτίου", "Απριλίου", "Μαΐου", "Ιουνίου", "Ιουλίου", "Αυγούστου", "Σεπτεμβρίου", "Οκτωβρίου", "Νοεμβρίου", "Δεκεμβρίου"];
+
+/** "2026-Q3" | "2026-11" | "2026-12-23" to Greek. */
+export function period(p: string, long = false): string {
+  const q = p.match(/^(\d{4})-Q(\d)$/);
+  if (q) return long ? `${q[2]}ο τρίμηνο ${q[1]}` : `${q[2]}ο τρίμ. ${q[1]}`;
+  const [y, m, d] = p.split("-");
+  const i = Number(m) - 1;
+  if (d) return `${Number(d)} ${long ? GEN[i] : SHORT[i]} ${y}`;
+  return `${long ? FULL[i] : SHORT[i]} ${y}`;
+}
+
+/** Start of the period, UTC. */
+export function time(p: string): number {
+  const q = p.match(/^(\d{4})-Q(\d)$/);
+  if (q) return Date.UTC(+q[1], (+q[2] - 1) * 3, 1);
+  const [y, m, d] = p.split("-").map(Number);
+  return Date.UTC(y, m - 1, d || 1);
+}
+
+export const lowerFirst = (s: string) => s.charAt(0).toLowerCase() + s.slice(1);
+export const normalize = (s: string) =>
+  s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/ς/g, "σ");

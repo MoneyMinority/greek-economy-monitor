@@ -1,0 +1,178 @@
+{
+  "featured": [
+    "DE",
+    "IT",
+    "BG",
+    "CY"
+  ],
+  "countries": [
+    {
+      "code": "AT",
+      "eurostat_code": "AT",
+      "name_el": "Αυστρία",
+      "euro_area": true
+    },
+    {
+      "code": "BE",
+      "eurostat_code": "BE",
+      "name_el": "Βέλγιο",
+      "euro_area": true
+    },
+    {
+      "code": "BG",
+      "eurostat_code": "BG",
+      "name_el": "Βουλγαρία",
+      "euro_area": true
+    },
+    {
+      "code": "CY",
+      "eurostat_code": "CY",
+      "name_el": "Κύπρος",
+      "euro_area": true
+    },
+    {
+      "code": "CZ",
+      "eurostat_code": "CZ",
+      "name_el": "Τσεχία",
+      "euro_area": false
+    },
+    {
+      "code": "DE",
+      "eurostat_code": "DE",
+      "name_el": "Γερμανία",
+      "euro_area": true
+    },
+    {
+      "code": "DK",
+      "eurostat_code": "DK",
+      "name_el": "Δανία",
+      "euro_area": false
+    },
+    {
+      "code": "EE",
+      "eurostat_code": "EE",
+      "name_el": "Εσθονία",
+      "euro_area": true
+    },
+    {
+      "code": "EL",
+      "eurostat_code": "EL",
+      "name_el": "Ελλάδα",
+      "euro_area": true
+    },
+    {
+      "code": "ES",
+      "eurostat_code": "ES",
+      "name_el": "Ισπανία",
+      "euro_area": true
+    },
+    {
+      "code": "FI",
+      "eurostat_code": "FI",
+      "name_el": "Φινλανδία",
+      "euro_area": true
+    },
+    {
+      "code": "FR",
+      "eurostat_code": "FR",
+      "name_el": "Γαλλία",
+      "euro_area": true
+    },
+    {
+      "code": "HR",
+      "eurostat_code": "HR",
+      "name_el": "Κροατία",
+      "euro_area": true
+    },
+    {
+      "code": "HU",
+      "eurostat_code": "HU",
+      "name_el": "Ουγγαρία",
+      "euro_area": false
+    },
+    {
+      "code": "IE",
+      "eurostat_code": "IE",
+      "name_el": "Ιρλανδία",
+      "euro_area": true
+    },
+    {
+      "code": "IT",
+      "eurostat_code": "IT",
+      "name_el": "Ιταλία",
+      "euro_area": true
+    },
+    {
+      "code": "LT",
+      "eurostat_code": "LT",
+      "name_el": "Λιθουανία",
+      "euro_area": true
+    },
+    {
+      "code": "LU",
+      "eurostat_code": "LU",
+      "name_el": "Λουξεμβούργο",
+      "euro_area": true
+    },
+    {
+      "code": "LV",
+      "eurostat_code": "LV",
+      "name_el": "Λετονία",
+      "euro_area": true
+    },
+    {
+      "code": "MT",
+      "eurostat_code": "MT",
+      "name_el": "Μάλτα",
+      "euro_area": true
+    },
+    {
+      "code": "NL",
+      "eurostat_code": "NL",
+      "name_el": "Ολλανδία",
+      "euro_area": true
+    },
+    {
+      "code": "PL",
+      "eurostat_code": "PL",
+      "name_el": "Πολωνία",
+      "euro_area": false
+    },
+    {
+      "code": "PT",
+      "eurostat_code": "PT",
+      "name_el": "Πορτογαλία",
+      "euro_area": true
+    },
+    {
+      "code": "RO",
+      "eurostat_code": "RO",
+      "name_el": "Ρουμανία",
+      "euro_area": false
+    },
+    {
+      "code": "SE",
+      "eurostat_code": "SE",
+      "name_el": "Σουηδία",
+      "euro_area": false
+    },
+    {
+      "code": "SI",
+      "eurostat_code": "SI",
+      "name_el": "Σλοβενία",
+      "euro_area": true
+    },
+    {
+      "code": "SK",
+      "eurostat_code": "SK",
+      "name_el": "Σλοβακία",
+      "euro_area": true
+    },
+    {
+      "code": "EU27",
+      "eurostat_code": "EU27_2020",
+      "name_el": "Ευρωπαϊκή Ένωση (27)",
+      "euro_area": null
+    }
+  ]
+}

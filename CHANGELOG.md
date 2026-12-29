@@ -1,0 +1,27 @@
+# Changelog
+
+## 2026-12-29, Phases 4 to 6
+
+- Data for the other 26 EU countries and the EU, for 14 indicators.
+- `gem.crosscheck` covers 14 of the 15 indicators and growth rates in the other countries.
+- GitHub Actions: daily data update and tests.
+- ECB rate: dates on which the deposit rate did not change no longer count as a change.
+- Python packages pinned to exact versions.
+
+## 2026-12-29, Phase 3
+
+- Website built in `web/` on the pipeline data, awaiting the owner's review. Not deployed.
+
+## 2026-12-29, Phase 2
+
+- `gem.update` replaces `gem.verify`. It adds derived series, headline values, revision log, overdue dates, `data/status.json` and an update report.
+- `gem.crosscheck` compares our growth rates with Eurostat's.
+- Existing fields in `data/processed` are unchanged, except the contents of `transformations`: `change_pp` and `change_points` became `change`, and `change_1y` and `yoy_pct_avg3` were added.
+- Survey lag raised from 3 to 10 days.
+- Reports are now `reports/last_update.*`. `reports/verification.*` stays as the Phase 1 record.
+
+## 2026-12-29, Phase 1
+
+- Registry with 15 indicators and verified Eurostat and ECB queries.
+- Pipeline: fetch, validate, store, report. Tests for parsers, validation and failure handling.
+- Initial architecture, plan, data dictionary, methodology and deployment outline.

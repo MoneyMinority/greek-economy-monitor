@@ -1,0 +1,88 @@
+/** Presentation settings per indicator. Facts (source, units, texts) come from the registry files. */
+import type { Unit } from "./format";
+import type { Transformation } from "./types";
+
+/** Which direction is good for the economy. "neutral" is never coloured. */
+export type Polarity = "up" | "down" | "neutral";
+export interface ViewSpec { view: Transformation; label: string; unit: Unit; decimals: number; note: string }
+export interface Indicator {
+  id: string; name: string; short: string; title: string; group: string; polarity: Polarity;
+  /** First view is the headline figure. */
+  views: ViewSpec[];
+  /** Unit of the change between two headline values. */
+  change: "pp" | "pts";
+  /** Honest y axis: zero is included unless the scale has another natural centre. */
+  axis: "zero" | "free"; refLine?: { at: number; label: string }; step?: boolean; clipSpikes?: boolean;
+  /** Points worth explaining on a long chart. The value and date come from the data; only the name of the event is written here. */
+  notes?: Note[];
+  aliases: string;
+}
+export interface Note { from: string; to: string; pick: "max" | "min"; text: string; side: "left" | "right"; dy: number }
+
+const pct = (view: Transformation, label: string, note: string, decimals = 1): ViewSpec => ({ view, label, unit: "percent", decimals, note });
+const YOY = "Ετήσια μεταβολή";
+const INDEX: ViewSpec = { view: "index_100", label: "Δείκτης 2021 = 100", unit: "index", decimals: 1, note: "δείκτης, μέσος όρος 2021 = 100, εποχικά διορθωμένος" };
+
+export const GROUPS: { id: string; name: string }[] = [
+  { id: "activity", name: "Οικονομική δραστηριότητα" },
+  { id: "labour", name: "Αγορά εργασίας" },
+  { id: "prices", name: "Τιμές" },
+  { id: "sentiment", name: "Κλίμα και προσδοκίες" },
+  { id: "finance", name: "Χρέος και επιτόκια" },
+];
+
+export const INDICATORS: Indicator[] = [
+  { id: "real_gdp", name: "Πραγματικό ΑΕΠ", short: "Ανάπτυξη (ΑΕΠ)", group: "activity", polarity: "up", change: "pp", axis: "zero",
+    title: "Πόσο γρήγορα μεγαλώνει η οικονομία;", notes: [{ from: "2010-Q1", to: "2013-Q4", pick: "min", text: "Κρίση χρέους", side: "left", dy: 26 }, { from: "2020-Q1", to: "2020-Q4", pick: "min", text: "Πανδημία", side: "right", dy: -22 }],
+    aliases: "gdp αναπτυξη ακαθαριστο",
+    views: [pct("yoy_pct", YOY, "ετήσια μεταβολή, σε σταθερές τιμές"), pct("qoq_pct", "Τριμηνιαία μεταβολή", "μεταβολή από το προηγούμενο τρίμηνο, σε σταθερές τιμές"), INDEX] },
+  { id: "industrial_production", name: "Βιομηχανική παραγωγή", short: "Βιομηχανία", group: "activity", polarity: "up", change: "pp", axis: "zero",
+    title: "Πόσα παράγει η βιομηχανία;", aliases: "μεταποιηση",
+    views: [pct("yoy_pct", YOY, "ετήσια μεταβολή όγκου"), INDEX] },
+  { id: "retail_sales_volume", name: "Όγκος λιανικών πωλήσεων", short: "Λιανικές πωλήσεις", group: "activity", polarity: "up", change: "pp", axis: "zero",
+    title: "Πόσα αγοράζουν τα νοικοκυριά;", aliases: "λιανικη καταναλωση",
+    views: [pct("yoy_pct", YOY, "ετήσια μεταβολή όγκου"), INDEX] },
+  { id: "building_permits", name: "Οικοδομικές άδειες", short: "Οικοδομικές άδειες", group: "activity", polarity: "up", change: "pp", axis: "zero", clipSpikes: true,
+    title: "Πόσα νέα σπίτια ετοιμάζονται;", aliases: "κατοικιες ακινητα",
+    views: [pct("yoy_pct_avg3", YOY, "νέες κατοικίες, ετήσια μεταβολή μέσου όρου 3 μηνών"), { ...INDEX, note: "αριθμός νέων κατοικιών, δείκτης 2021 = 100, εποχικά διορθωμένος" }] },
+  { id: "unemployment_rate", name: "Ανεργία", short: "Ανεργία", group: "labour", polarity: "down", change: "pp", axis: "zero",
+    title: "Πόσοι ψάχνουν δουλειά και δεν βρίσκουν;", notes: [{ from: "2010-01", to: "2016-12", pick: "max", text: "Κρίση χρέους", side: "right", dy: 0 }],
+    aliases: "εργασια",
+    views: [pct("original", "Ποσοστό", "% του εργατικού δυναμικού, εποχικά διορθωμένο")] },
+  { id: "youth_unemployment_rate", name: "Ανεργία νέων", short: "Ανεργία νέων", group: "labour", polarity: "down", change: "pp", axis: "zero",
+    title: "Πόσοι νέοι δεν βρίσκουν δουλειά;", aliases: "εργασια κατω 25",
+    views: [pct("original", "Ποσοστό", "% του εργατικού δυναμικού κάτω των 25 ετών")] },
+  { id: "employment", name: "Απασχόληση", short: "Απασχόληση", group: "labour", polarity: "up", change: "pp", axis: "zero",
+    title: "Αυξάνονται οι θέσεις εργασίας;", aliases: "εργαζομενοι",
+    views: [pct("yoy_pct", YOY, "ετήσια μεταβολή απασχολουμένων"), INDEX] },
+  { id: "hicp_inflation", name: "Πληθωρισμός", short: "Πληθωρισμός", group: "prices", polarity: "neutral", change: "pp", axis: "zero",
+    refLine: { at: 2, label: "Στόχος ΕΚΤ 2%" }, title: "Πόσο ακριβαίνει η ζωή μέσα σε έναν χρόνο;", notes: [{ from: "2012-01", to: "2016-12", pick: "min", text: "Αποπληθωρισμός", side: "left", dy: -36 }, { from: "2021-06", to: "2023-06", pick: "max", text: "Ενεργειακή κρίση", side: "left", dy: 10 }],
+    aliases: "ακριβεια τιμες ενδτκ",
+    views: [pct("original", YOY, "εναρμονισμένος δείκτης, ετήσια μεταβολή")] },
+  { id: "core_hicp_inflation", name: "Δομικός πληθωρισμός", short: "Δομικός πληθ.", group: "prices", polarity: "neutral", change: "pp", axis: "zero",
+    title: "Πόσο επίμονες είναι οι ανατιμήσεις;", aliases: "τιμες πυρηνας",
+    views: [pct("original", YOY, "χωρίς ενέργεια, τρόφιμα, αλκοόλ και καπνό")] },
+  { id: "food_inflation", name: "Πληθωρισμός τροφίμων", short: "Τρόφιμα", group: "prices", polarity: "neutral", change: "pp", axis: "zero",
+    title: "Πόσο ακριβαίνει το καλάθι των τροφίμων;", aliases: "σουπερμαρκετ τιμες ακριβεια",
+    views: [pct("original", YOY, "τρόφιμα και μη αλκοολούχα ποτά, ετήσια μεταβολή")] },
+  { id: "consumer_confidence", name: "Καταναλωτική εμπιστοσύνη", short: "Εμπιστοσύνη", group: "sentiment", polarity: "up", change: "pts", axis: "zero",
+    title: "Πόσο αισιόδοξα είναι τα νοικοκυριά;", aliases: "καταναλωτες",
+    views: [{ view: "original", label: "Ισοζύγιο", unit: "points", decimals: 1, note: "ισοζύγιο θετικών και αρνητικών απαντήσεων" }] },
+  { id: "economic_sentiment", name: "Οικονομικό κλίμα", short: "Οικονομικό κλίμα", group: "sentiment", polarity: "up", change: "pts", axis: "free",
+    refLine: { at: 100, label: "Μέσος όρος 100" }, title: "Πώς βλέπουν την οικονομία επιχειρήσεις και καταναλωτές;", aliases: "esi",
+    views: [{ view: "original", label: "Δείκτης", unit: "index", decimals: 1, note: "δείκτης, μακροχρόνιος μέσος όρος = 100" }] },
+  { id: "government_debt", name: "Δημόσιο χρέος", short: "Δημόσιο χρέος", group: "finance", polarity: "down", change: "pp", axis: "zero",
+    title: "Πόσο βαρύ είναι το δημόσιο χρέος;", aliases: "κρατος αεπ",
+    views: [pct("original", "Ποσοστό του ΑΕΠ", "% του ΑΕΠ")] },
+  { id: "greek_10y_yield", name: "Απόδοση 10ετούς ομολόγου", short: "10ετές ομόλογο", group: "finance", polarity: "neutral", change: "pp", axis: "zero",
+    title: "Με τι επιτόκιο δανείζεται το Δημόσιο;", aliases: "ομολογα επιτοκιο",
+    views: [pct("original", "Απόδοση", "μέση απόδοση μήνα", 2)] },
+  { id: "ecb_deposit_rate", name: "Επιτόκιο καταθέσεων ΕΚΤ", short: "Επιτόκιο ΕΚΤ", group: "finance", polarity: "neutral", change: "pp", axis: "zero", step: true,
+    title: "Πού βρίσκεται το βασικό επιτόκιο του ευρώ;", aliases: "ect euribor",
+    views: [pct("original", "Επιτόκιο", "ενιαίο για όλη την Ευρωζώνη", 2)] },
+];
+export const byId = (id: string) => INDICATORS.find((i) => i.id === id)!;
+
+/** Address of an indicator's own view: real_gdp <-> #real-gdp */
+export const slug = (id: string) => id.replaceAll("_", "-");
+export const bySlug = (s: string) => INDICATORS.find((i) => slug(i.id) === s);

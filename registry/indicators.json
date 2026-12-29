@@ -1,0 +1,852 @@
+{
+  "schema_version": 1,
+  "indicators": [
+    {
+      "id": "real_gdp",
+      "name_el": "Πραγματικό ΑΕΠ",
+      "name_en": "Real GDP",
+      "category": "activity",
+      "explanation_el": "Η αξία όσων παράγει η οικονομία, αφού αφαιρεθεί η επίδραση των τιμών.",
+      "why_it_matters_el": "Είναι το πιο πλήρες μέτρο της οικονομικής δραστηριότητας.",
+      "official_source": "Eurostat (national data: ELSTAT)",
+      "source_url": "https://ec.europa.eu/eurostat/databrowser/view/namq_10_gdp/default/table?lang=en",
+      "retrieval": {
+        "provider": "eurostat",
+        "dataset": "namq_10_gdp",
+        "params": {
+          "na_item": "B1GQ",
+          "unit": "CLV20_MEUR",
+          "s_adj": "SCA"
+        },
+        "geo": {
+          "EL": "EL",
+          "EA": "EA21"
+        }
+      },
+      "frequency": "Q",
+      "unit": "million EUR, chain linked volumes (2020)",
+      "seasonal_adjustment": "SCA",
+      "calculation": "yoy_pct",
+      "expected_publication_lag_days": 70,
+      "plausible_range": [
+        1000,
+        10000000.0
+      ],
+      "transformations": [
+        "original",
+        "yoy_pct",
+        "qoq_pct",
+        "index_100"
+      ],
+      "known_gaps": [],
+      "methodological_notes": [
+        "Growth is derived from the level: yoy = value / value 4 quarters earlier - 1.",
+        "Latest Greek quarters are provisional and are revised.",
+        "Fixed composition EA21 (Bulgaria joined on 2026-01-01)."
+      ],
+      "headline": "yoy_pct",
+      "decimals": 1,
+      "change_unit": "pp",
+      "countries": {
+        "views": [
+          "yoy_pct",
+          "qoq_pct",
+          "index_100"
+        ],
+        "notes_el": {
+          "IE": "Το ιρλανδικό ΑΕΠ επηρεάζεται έντονα από πολυεθνικές εταιρείες."
+        }
+      }
+    },
+    {
+      "id": "unemployment_rate",
+      "name_el": "Ποσοστό ανεργίας",
+      "name_en": "Unemployment rate",
+      "category": "labour",
+      "explanation_el": "Το ποσοστό του εργατικού δυναμικού που δεν έχει δουλειά και ψάχνει.",
+      "why_it_matters_el": "Δείχνει πόσο εύκολα βρίσκουν δουλειά τα νοικοκυριά.",
+      "official_source": "Eurostat (national data: ELSTAT)",
+      "source_url": "https://ec.europa.eu/eurostat/databrowser/view/une_rt_m/default/table?lang=en",
+      "retrieval": {
+        "provider": "eurostat",
+        "dataset": "une_rt_m",
+        "params": {
+          "age": "TOTAL",
+          "unit": "PC_ACT",
+          "sex": "T",
+          "s_adj": "SA"
+        },
+        "geo": {
+          "EL": "EL",
+          "EA": "EA21"
+        }
+      },
+      "frequency": "M",
+      "unit": "% of labour force",
+      "seasonal_adjustment": "SA",
+      "calculation": "original",
+      "expected_publication_lag_days": 35,
+      "plausible_range": [
+        0,
+        40
+      ],
+      "transformations": [
+        "original",
+        "change",
+        "change_1y",
+        "rolling_avg_3"
+      ],
+      "known_gaps": [],
+      "methodological_notes": [
+        "Changes are percentage points, never percentages.",
+        "Break in the Greek series at 2009-01 (Eurostat flag b).",
+        "Monthly Greek rates are volatile and revised."
+      ],
+      "headline": "original",
+      "decimals": 1,
+      "change_unit": "pp",
+      "countries": {
+        "views": [
+          "original"
+        ],
+        "plausible_range": [
+          0,
+          40
+        ],
+        "notes_el": {
+          "DE": "Δημοσιεύεται η τάση αντί για την εποχικά διορθωμένη τιμή.",
+          "NL": "Δημοσιεύεται η τάση αντί για την εποχικά διορθωμένη τιμή."
+        }
+      }
+    },
+    {
+      "id": "youth_unemployment_rate",
+      "name_el": "Ανεργία νέων (κάτω των 25)",
+      "name_en": "Youth unemployment rate",
+      "category": "labour",
+      "explanation_el": "Το ποσοστό ανεργίας για όσους είναι κάτω των 25 και συμμετέχουν στην αγορά εργασίας.",
+      "why_it_matters_el": "Δείχνει πόσο δύσκολη είναι η είσοδος των νέων στην εργασία.",
+      "official_source": "Eurostat (national data: ELSTAT)",
+      "source_url": "https://ec.europa.eu/eurostat/databrowser/view/une_rt_m/default/table?lang=en",
+      "retrieval": {
+        "provider": "eurostat",
+        "dataset": "une_rt_m",
+        "params": {
+          "age": "Y_LT25",
+          "unit": "PC_ACT",
+          "sex": "T",
+          "s_adj": "SA"
+        },
+        "geo": {
+          "EL": "EL",
+          "EA": "EA21"
+        }
+      },
+      "frequency": "M",
+      "unit": "% of labour force aged under 25",
+      "seasonal_adjustment": "SA",
+      "calculation": "original",
+      "expected_publication_lag_days": 35,
+      "plausible_range": [
+        0,
+        75
+      ],
+      "transformations": [
+        "original",
+        "change",
+        "change_1y",
+        "rolling_avg_3"
+      ],
+      "known_gaps": [],
+      "methodological_notes": [
+        "Small sample: single-month moves for Greece are mostly noise. Show the 3-month average next to the monthly value.",
+        "Break in the Greek series at 2009-01 (Eurostat flag b).",
+        "It is a share of the active young, not of all young people."
+      ],
+      "headline": "original",
+      "decimals": 1,
+      "change_unit": "pp",
+      "countries": {
+        "views": [
+          "original"
+        ],
+        "plausible_range": [
+          0,
+          80
+        ],
+        "notes_el": {
+          "DE": "Δημοσιεύεται η τάση αντί για την εποχικά διορθωμένη τιμή.",
+          "NL": "Δημοσιεύεται η τάση αντί για την εποχικά διορθωμένη τιμή."
+        }
+      }
+    },
+    {
+      "id": "employment",
+      "name_el": "Απασχόληση",
+      "name_en": "Employment",
+      "category": "labour",
+      "explanation_el": "Πόσοι άνθρωποι εργάζονται στην ελληνική οικονομία.",
+      "why_it_matters_el": "Η αύξηση της απασχόλησης στηρίζει εισοδήματα και κατανάλωση.",
+      "official_source": "Eurostat (national data: ELSTAT)",
+      "source_url": "https://ec.europa.eu/eurostat/databrowser/view/namq_10_pe/default/table?lang=en",
+      "retrieval": {
+        "provider": "eurostat",
+        "dataset": "namq_10_pe",
+        "params": {
+          "na_item": "EMP_DC",
+          "unit": "THS_PER",
+          "s_adj": {
+            "EL": "SA",
+            "EA": "SCA"
+          }
+        },
+        "geo": {
+          "EL": "EL",
+          "EA": "EA21"
+        }
+      },
+      "frequency": "Q",
+      "unit": "thousand persons, domestic concept",
+      "seasonal_adjustment": "SA (Greece), SCA (euro area)",
+      "calculation": "yoy_pct",
+      "expected_publication_lag_days": 80,
+      "plausible_range": [
+        1000,
+        1000000.0
+      ],
+      "transformations": [
+        "original",
+        "yoy_pct",
+        "qoq_pct",
+        "index_100"
+      ],
+      "known_gaps": [],
+      "methodological_notes": [
+        "National accounts concept: persons working in resident producer units. It is higher than the Labour Force Survey count that ELSTAT headlines (lfsi_emp_q). Never mix the two.",
+        "Eurostat has no SCA series for Greece here (EMP_DC): Greece uses SA, the euro area SCA. The Greek EMP_NC SCA series stops at 2024-Q3.",
+        "lfsi_emp_q starts in 2009 for the current series."
+      ],
+      "headline": "yoy_pct",
+      "decimals": 1,
+      "change_unit": "pp",
+      "countries": {
+        "views": [
+          "yoy_pct",
+          "index_100"
+        ],
+        "s_adj_preference": [
+          "SCA",
+          "SA"
+        ]
+      }
+    },
+    {
+      "id": "hicp_inflation",
+      "name_el": "Πληθωρισμός (ΕνΔΤΚ)",
+      "name_en": "HICP inflation",
+      "category": "prices",
+      "explanation_el": "Πόσο αυξήθηκαν οι τιμές καταναλωτή μέσα σε έναν χρόνο.",
+      "why_it_matters_el": "Δείχνει πόσο γρήγορα χάνει αξία το εισόδημα.",
+      "official_source": "Eurostat (national data: ELSTAT)",
+      "source_url": "https://ec.europa.eu/eurostat/databrowser/view/prc_hicp_minr/default/table?lang=en",
+      "retrieval": {
+        "provider": "eurostat",
+        "dataset": "prc_hicp_minr",
+        "params": {
+          "coicop18": "TOTAL",
+          "unit": "RCH_A"
+        },
+        "geo": {
+          "EL": "EL",
+          "EA": "EA"
+        }
+      },
+      "frequency": "M",
+      "unit": "% change on the same month of the previous year",
+      "seasonal_adjustment": "NSA",
+      "calculation": "original",
+      "expected_publication_lag_days": 20,
+      "plausible_range": [
+        -10,
+        40
+      ],
+      "transformations": [
+        "original",
+        "change",
+        "change_1y"
+      ],
+      "known_gaps": [],
+      "methodological_notes": [
+        "prc_hicp_manr and prc_hicp_midx stopped at 2025-12. prc_hicp_minr (ECOICOP ver. 2) is the live dataset and holds the full back series.",
+        "Dimension is coicop18 and the all-items code is TOTAL, not CP00.",
+        "Not seasonally adjusted: month-on-month changes reflect sales periods and are not offered.",
+        "EA is the official changing-composition aggregate."
+      ],
+      "headline": "original",
+      "decimals": 1,
+      "change_unit": "pp",
+      "countries": {
+        "views": [
+          "original"
+        ],
+        "plausible_range": [
+          -20,
+          80
+        ]
+      }
+    },
+    {
+      "id": "core_hicp_inflation",
+      "name_el": "Δομικός πληθωρισμός",
+      "name_en": "Core HICP inflation",
+      "category": "prices",
+      "explanation_el": "Ο πληθωρισμός χωρίς ενέργεια, τρόφιμα, αλκοόλ και καπνό.",
+      "why_it_matters_el": "Δείχνει τις πιο επίμονες πιέσεις στις τιμές.",
+      "official_source": "Eurostat (national data: ELSTAT)",
+      "source_url": "https://ec.europa.eu/eurostat/databrowser/view/prc_hicp_minr/default/table?lang=en",
+      "retrieval": {
+        "provider": "eurostat",
+        "dataset": "prc_hicp_minr",
+        "params": {
+          "coicop18": "TOT_X_NRG_FOOD",
+          "unit": "RCH_A"
+        },
+        "geo": {
+          "EL": "EL",
+          "EA": "EA"
+        }
+      },
+      "frequency": "M",
+      "unit": "% change on the same month of the previous year",
+      "seasonal_adjustment": "NSA",
+      "calculation": "original",
+      "expected_publication_lag_days": 20,
+      "plausible_range": [
+        -10,
+        40
+      ],
+      "transformations": [
+        "original",
+        "change",
+        "change_1y"
+      ],
+      "known_gaps": [],
+      "methodological_notes": [
+        "prc_hicp_manr and prc_hicp_midx stopped at 2025-12. prc_hicp_minr (ECOICOP ver. 2) is the live dataset and holds the full back series.",
+        "Dimension is coicop18 and the all-items code is TOTAL, not CP00.",
+        "Not seasonally adjusted: month-on-month changes reflect sales periods and are not offered.",
+        "EA is the official changing-composition aggregate.",
+        "Euro area rates start at 2000-12; Greek rates start at 1997-01.",
+        "Definition: overall index excluding energy, food, alcohol and tobacco."
+      ],
+      "headline": "original",
+      "decimals": 1,
+      "change_unit": "pp",
+      "countries": {
+        "views": [
+          "original"
+        ],
+        "plausible_range": [
+          -20,
+          80
+        ]
+      }
+    },
+    {
+      "id": "food_inflation",
+      "name_el": "Πληθωρισμός τροφίμων",
+      "name_en": "Food inflation",
+      "category": "prices",
+      "explanation_el": "Πόσο αυξήθηκαν οι τιμές σε τρόφιμα και μη αλκοολούχα ποτά μέσα σε έναν χρόνο.",
+      "why_it_matters_el": "Τα τρόφιμα βαραίνουν περισσότερο στα χαμηλότερα εισοδήματα.",
+      "official_source": "Eurostat (national data: ELSTAT)",
+      "source_url": "https://ec.europa.eu/eurostat/databrowser/view/prc_hicp_minr/default/table?lang=en",
+      "retrieval": {
+        "provider": "eurostat",
+        "dataset": "prc_hicp_minr",
+        "params": {
+          "coicop18": "CP01",
+          "unit": "RCH_A"
+        },
+        "geo": {
+          "EL": "EL",
+          "EA": "EA"
+        }
+      },
+      "frequency": "M",
+      "unit": "% change on the same month of the previous year",
+      "seasonal_adjustment": "NSA",
+      "calculation": "original",
+      "expected_publication_lag_days": 20,
+      "plausible_range": [
+        -10,
+        40
+      ],
+      "transformations": [
+        "original",
+        "change",
+        "change_1y"
+      ],
+      "known_gaps": [],
+      "methodological_notes": [
+        "prc_hicp_manr and prc_hicp_midx stopped at 2025-12. prc_hicp_minr (ECOICOP ver. 2) is the live dataset and holds the full back series.",
+        "Dimension is coicop18 and the all-items code is TOTAL, not CP00.",
+        "Not seasonally adjusted: month-on-month changes reflect sales periods and are not offered.",
+        "EA is the official changing-composition aggregate.",
+        "CP01 covers food and non-alcoholic beverages. It is not the FOOD special aggregate, which adds alcohol and tobacco.",
+        "Greek CP01 rates differ from the archived ECOICOP series by up to 0.9 pp in 1997-1998."
+      ],
+      "headline": "original",
+      "decimals": 1,
+      "change_unit": "pp",
+      "countries": {
+        "views": [
+          "original"
+        ],
+        "plausible_range": [
+          -20,
+          80
+        ]
+      }
+    },
+    {
+      "id": "industrial_production",
+      "name_el": "Βιομηχανική παραγωγή",
+      "name_en": "Industrial production",
+      "category": "activity",
+      "explanation_el": "Ο όγκος παραγωγής σε ορυχεία, μεταποίηση και ενέργεια.",
+      "why_it_matters_el": "Αντιδρά γρήγορα στις αλλαγές της ζήτησης.",
+      "official_source": "Eurostat (national data: ELSTAT)",
+      "source_url": "https://ec.europa.eu/eurostat/databrowser/view/sts_inpr_m/default/table?lang=en",
+      "retrieval": {
+        "provider": "eurostat",
+        "dataset": "sts_inpr_m",
+        "params": {
+          "nace_r2": "B-D",
+          "unit": "I21",
+          "s_adj": [
+            "SCA",
+            "CA"
+          ]
+        },
+        "geo": {
+          "EL": "EL",
+          "EA": "EA21"
+        }
+      },
+      "frequency": "M",
+      "unit": "index, 2021=100",
+      "seasonal_adjustment": "SCA",
+      "calculation": "yoy_pct on the CA series",
+      "expected_publication_lag_days": 48,
+      "plausible_range": [
+        10,
+        250
+      ],
+      "transformations": [
+        "original",
+        "yoy_pct",
+        "mom_pct",
+        "rolling_avg_3",
+        "index_100"
+      ],
+      "known_gaps": [],
+      "methodological_notes": [
+        "NACE B-D. Calculate yoy from the calendar adjusted series (s_adj=CA) as Eurostat and ELSTAT do; the SCA series is for levels and mom.",
+        "Latest euro area months carry flag i (imputed)."
+      ],
+      "headline": "yoy_pct",
+      "decimals": 1,
+      "change_unit": "pp",
+      "countries": {
+        "views": [
+          "yoy_pct",
+          "index_100"
+        ],
+        "notes_el": {
+          "IE": "Η ιρλανδική παραγωγή επηρεάζεται έντονα από πολυεθνικές εταιρείες."
+        }
+      }
+    },
+    {
+      "id": "retail_sales_volume",
+      "name_el": "Όγκος λιανικών πωλήσεων",
+      "name_en": "Real retail sales volume",
+      "category": "consumption",
+      "explanation_el": "Πόσα αγαθά αγοράζουμε, χωρίς την επίδραση των τιμών.",
+      "why_it_matters_el": "Δείχνει την πραγματική κατανάλωση των νοικοκυριών.",
+      "official_source": "Eurostat (national data: ELSTAT)",
+      "source_url": "https://ec.europa.eu/eurostat/databrowser/view/sts_trtu_m/default/table?lang=en",
+      "retrieval": {
+        "provider": "eurostat",
+        "dataset": "sts_trtu_m",
+        "params": {
+          "indic_bt": "VOL_SLS",
+          "nace_r2": "G47",
+          "unit": "I21",
+          "s_adj": [
+            "SCA",
+            "CA"
+          ]
+        },
+        "geo": {
+          "EL": "EL",
+          "EA": "EA21"
+        }
+      },
+      "frequency": "M",
+      "unit": "index of deflated turnover, 2021=100",
+      "seasonal_adjustment": "SCA",
+      "calculation": "yoy_pct on the CA series",
+      "expected_publication_lag_days": 62,
+      "plausible_range": [
+        10,
+        250
+      ],
+      "transformations": [
+        "original",
+        "yoy_pct",
+        "mom_pct",
+        "rolling_avg_3",
+        "index_100"
+      ],
+      "known_gaps": [],
+      "methodological_notes": [
+        "NACE G47 including automotive fuel. The version without fuel is G47_X_G473.",
+        "Greece is published about one month after the euro area, so the latest months differ.",
+        "Calculate yoy from the CA series."
+      ],
+      "headline": "yoy_pct",
+      "decimals": 1,
+      "change_unit": "pp",
+      "countries": {
+        "views": [
+          "yoy_pct",
+          "index_100"
+        ],
+        "notes_el": {
+          "LU": "Η σειρά έχει πολύ μεγάλες διακυμάνσεις, έως -81% το 2015."
+        }
+      }
+    },
+    {
+      "id": "building_permits",
+      "name_el": "Οικοδομικές άδειες (νέες κατοικίες)",
+      "name_en": "Building permits, dwellings",
+      "category": "activity",
+      "explanation_el": "Πόσες νέες κατοικίες πήραν άδεια για να χτιστούν.",
+      "why_it_matters_el": "Προηγείται της οικοδομικής δραστηριότητας.",
+      "official_source": "Eurostat (national data: ELSTAT)",
+      "source_url": "https://ec.europa.eu/eurostat/databrowser/view/sts_cobp_m/default/table?lang=en",
+      "retrieval": {
+        "provider": "eurostat",
+        "dataset": "sts_cobp_m",
+        "params": {
+          "indic_bt": "BPRM_DW",
+          "cpa2_1": "CPA_F41001_X_410014",
+          "unit": "I21",
+          "s_adj": "SCA"
+        },
+        "geo": {
+          "EL": "EL",
+          "EA": "EA21"
+        }
+      },
+      "frequency": "M",
+      "unit": "index of number of dwellings, 2021=100",
+      "seasonal_adjustment": "SCA",
+      "calculation": "yoy_pct of the 3-month average",
+      "expected_publication_lag_days": 115,
+      "plausible_range": [
+        0,
+        3200
+      ],
+      "transformations": [
+        "original",
+        "yoy_pct",
+        "yoy_pct_avg3",
+        "rolling_avg_3",
+        "index_100"
+      ],
+      "known_gaps": [],
+      "methodological_notes": [
+        "New residential buildings except residences for communities. Not the ELSTAT total of all permits.",
+        "Very volatile: use the 3-month average.",
+        "2005-12 is a real spike (index 2757; also present in the unadjusted data and by floor area). Annotate it and do not smooth it away.",
+        "Euro area data start in 2005 and recent months carry flag i.",
+        "Alternative by floor area for all buildings: BPRM_SQM, CPA_F41001_41002 (Greece from 2001)."
+      ],
+      "headline": "yoy_pct_avg3",
+      "decimals": 1,
+      "change_unit": "pp",
+      "countries": {
+        "views": [
+          "yoy_pct_avg3",
+          "index_100"
+        ]
+      }
+    },
+    {
+      "id": "consumer_confidence",
+      "name_el": "Καταναλωτική εμπιστοσύνη",
+      "name_en": "Consumer confidence",
+      "category": "sentiment",
+      "explanation_el": "Τι πιστεύουν τα νοικοκυριά για τα οικονομικά τους και την οικονομία.",
+      "why_it_matters_el": "Επηρεάζει τις αποφάσεις για αγορές και αποταμίευση.",
+      "official_source": "European Commission, DG ECFIN (Business and Consumer Surveys), via Eurostat",
+      "source_url": "https://ec.europa.eu/eurostat/databrowser/view/ei_bsco_m/default/table?lang=en",
+      "retrieval": {
+        "provider": "eurostat",
+        "dataset": "ei_bsco_m",
+        "params": {
+          "indic": "BS-CSMCI",
+          "unit": "BAL",
+          "s_adj": "SA"
+        },
+        "geo": {
+          "EL": "EL",
+          "EA": "EA21"
+        }
+      },
+      "frequency": "M",
+      "unit": "balance of positive and negative answers",
+      "seasonal_adjustment": "SA",
+      "calculation": "original",
+      "expected_publication_lag_days": 10,
+      "plausible_range": [
+        -100,
+        100
+      ],
+      "transformations": [
+        "original",
+        "change",
+        "change_1y",
+        "rolling_avg_3"
+      ],
+      "known_gaps": [],
+      "methodological_notes": [
+        "A balance from -100 to +100, not a percentage. Changes are points.",
+        "Greek SA and NSA values are identical in the latest months.",
+        "The Greek level is structurally low: compare with its own average, not only with the euro area."
+      ],
+      "headline": "original",
+      "decimals": 1,
+      "change_unit": "points",
+      "countries": {
+        "views": [
+          "original"
+        ],
+        "plausible_range": [
+          -100,
+          100
+        ]
+      }
+    },
+    {
+      "id": "economic_sentiment",
+      "name_el": "Δείκτης Οικονομικού Κλίματος",
+      "name_en": "Economic Sentiment Indicator",
+      "category": "sentiment",
+      "explanation_el": "Συνδυάζει τις απαντήσεις επιχειρήσεων και καταναλωτών. Το 100 είναι ο μακροχρόνιος μέσος όρος.",
+      "why_it_matters_el": "Δίνει έγκαιρη εικόνα πριν βγουν τα στοιχεία για το ΑΕΠ.",
+      "official_source": "European Commission, DG ECFIN (Business and Consumer Surveys), via Eurostat",
+      "source_url": "https://ec.europa.eu/eurostat/databrowser/view/ei_bssi_m_r2/default/table?lang=en",
+      "retrieval": {
+        "provider": "eurostat",
+        "dataset": "ei_bssi_m_r2",
+        "params": {
+          "indic": "BS-ESI-I",
+          "s_adj": "SA"
+        },
+        "geo": {
+          "EL": "EL",
+          "EA": "EA21"
+        }
+      },
+      "frequency": "M",
+      "unit": "index, long-term mean = 100",
+      "seasonal_adjustment": "SA",
+      "calculation": "original",
+      "expected_publication_lag_days": 10,
+      "plausible_range": [
+        40,
+        150
+      ],
+      "transformations": [
+        "original",
+        "change",
+        "change_1y",
+        "rolling_avg_3"
+      ],
+      "known_gaps": [],
+      "methodological_notes": [
+        "Standardised per country (mean 100, standard deviation 10): 104 for Greece and 96 for the euro area does not mean that Greece does better in absolute terms.",
+        "The standardisation sample is updated every January, which can revise history."
+      ],
+      "headline": "original",
+      "decimals": 1,
+      "change_unit": "points",
+      "countries": {
+        "views": [
+          "original"
+        ],
+        "plausible_range": [
+          30,
+          150
+        ]
+      }
+    },
+    {
+      "id": "government_debt",
+      "name_el": "Δημόσιο χρέος",
+      "name_en": "Government debt, % of GDP",
+      "category": "public_finance",
+      "explanation_el": "Το χρέος της γενικής κυβέρνησης ως ποσοστό του ΑΕΠ.",
+      "why_it_matters_el": "Επηρεάζει το κόστος δανεισμού και τα περιθώρια πολιτικής.",
+      "official_source": "Eurostat (national data: ELSTAT)",
+      "source_url": "https://ec.europa.eu/eurostat/databrowser/view/gov_10q_ggdebt/default/table?lang=en",
+      "retrieval": {
+        "provider": "eurostat",
+        "dataset": "gov_10q_ggdebt",
+        "params": {
+          "na_item": "GD",
+          "sector": "S13",
+          "unit": "PC_GDP"
+        },
+        "geo": {
+          "EL": "EL",
+          "EA": "EA21"
+        }
+      },
+      "frequency": "Q",
+      "unit": "% of GDP (sum of last four quarters)",
+      "seasonal_adjustment": "NSA",
+      "calculation": "original",
+      "expected_publication_lag_days": 115,
+      "plausible_range": [
+        0,
+        300
+      ],
+      "transformations": [
+        "original",
+        "change",
+        "change_1y"
+      ],
+      "known_gaps": [],
+      "methodological_notes": [
+        "Consolidated gross debt at face value (Maastricht), sector S13.",
+        "The ratio also falls when nominal GDP rises. Changes are percentage points."
+      ],
+      "headline": "original",
+      "decimals": 1,
+      "change_unit": "pp",
+      "countries": {
+        "views": [
+          "original"
+        ],
+        "plausible_range": [
+          0,
+          300
+        ]
+      }
+    },
+    {
+      "id": "greek_10y_yield",
+      "name_el": "Απόδοση 10ετούς ομολόγου",
+      "name_en": "10-year government bond yield",
+      "category": "rates",
+      "explanation_el": "Το επιτόκιο με το οποίο η αγορά δανείζει το κράτος για δέκα χρόνια.",
+      "why_it_matters_el": "Επηρεάζει το κόστος δανεισμού για κράτος, τράπεζες και επιχειρήσεις.",
+      "official_source": "Eurostat / ECB",
+      "source_url": "https://ec.europa.eu/eurostat/databrowser/view/irt_lt_mcby_m/default/table?lang=en",
+      "retrieval": {
+        "provider": "eurostat",
+        "dataset": "irt_lt_mcby_m",
+        "params": {
+          "int_rt": "MCBY"
+        },
+        "geo": {
+          "EL": "EL",
+          "EA": "EA"
+        }
+      },
+      "frequency": "M",
+      "unit": "% per year, monthly average",
+      "seasonal_adjustment": "NSA",
+      "calculation": "original",
+      "expected_publication_lag_days": 14,
+      "plausible_range": [
+        -2,
+        40
+      ],
+      "transformations": [
+        "original",
+        "change",
+        "change_1y",
+        "rolling_avg_3"
+      ],
+      "known_gaps": [
+        "2015-07"
+      ],
+      "methodological_notes": [
+        "Monthly average of secondary market yields (Maastricht criterion), not a live market price.",
+        "No Greek value for 2015-07: the market was closed. Leave the gap.",
+        "Greek values before 2001 are drachma yields.",
+        "EA is the official changing-composition aggregate."
+      ],
+      "headline": "original",
+      "decimals": 2,
+      "change_unit": "pp",
+      "countries": {
+        "views": [
+          "original"
+        ],
+        "plausible_range": [
+          -2,
+          40
+        ]
+      }
+    },
+    {
+      "id": "ecb_deposit_rate",
+      "name_el": "Επιτόκιο καταθέσεων ΕΚΤ",
+      "name_en": "ECB deposit facility rate",
+      "category": "rates",
+      "explanation_el": "Το επιτόκιο που δίνει η ΕΚΤ στις τράπεζες για καταθέσεις μίας ημέρας.",
+      "why_it_matters_el": "Καθοδηγεί τα επιτόκια δανείων και καταθέσεων.",
+      "official_source": "European Central Bank",
+      "source_url": "https://data.ecb.europa.eu/data/datasets/FM/FM.B.U2.EUR.4F.KR.DFR.LEV",
+      "retrieval": {
+        "provider": "ecb",
+        "flow": "FM",
+        "key": "B.U2.EUR.4F.KR.DFR.LEV",
+        "geo": {
+          "EA": "U2"
+        }
+      },
+      "frequency": "IRREGULAR",
+      "unit": "% per year",
+      "seasonal_adjustment": "NSA",
+      "calculation": "original",
+      "expected_publication_lag_days": 0,
+      "plausible_range": [
+        -1,
+        10
+      ],
+      "transformations": [
+        "original",
+        "change"
+      ],
+      "known_gaps": [],
+      "methodological_notes": [
+        "One rate for the whole euro area: there is no separate Greek value.",
+        "Observations are dates of change. Draw as a step line.",
+        "ECB terms: free reuse with the source quoted and the statistics not modified. Label derived figures as own calculations."
+      ],
+      "headline": "original",
+      "decimals": 2,
+      "change_unit": "pp",
+      "countries": null
+    }
+  ]
+}

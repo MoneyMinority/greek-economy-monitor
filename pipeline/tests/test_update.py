@@ -1,0 +1,69 @@
+"""Update behaviour with a fake provider. Synthetic numbers, not economic data."""
+import json
+from datetime import date
+
+import pytest
+
+from gem import http, update as u
+
+IND = {"id": "x", "frequency": "M", "retrieval": {"provider": "eurostat", "dataset": "d", "params": {}, "geo": {"EL": "EL"}},
+       "plausible_range": [0, 100], "known_gaps": [], "transformations": ["original", "change"], "headline": "original",
+       "decimals": 1, "expected_publication_lag_days": 30}
+
+
+@pytest.fixture
+def run(tmp_path, monkeypatch):
+    monkeypatch.setattr(u, "ROOT", tmp_path)
+
+    def _run(series, ind=IND):
+        def fake(_):
+            if isinstance(series, Exception):
+                raise series
+            return "url", "raw", "json", series, None
+        monkeypatch.setattr(u, "fetch", fake)
+        return u.update(ind)
+    _run.file = tmp_path / "data/processed/x.json"
+    _run.root = tmp_path
+    return _run
+
+
+GOOD = {"EL": [("2026-01", 10, ""), ("2026-02", 11, "")]}
+
+
+@pytest.mark.parametrize("bad", [
+    http.FetchError("provider is down"),
+    ValueError("unexpected format"),
+    {},                                                # series missing
+    {"EL": []},                                        # empty
+    {"EL": [("2026-01", 10, ""), ("2026-02", 900, "")]},  # implausible
+    {"EL": [("2026-01", 10, "")]},                     # latest period disappeared
+])
+def test_bad_data_never_replaces_good_data(run, bad):
+    assert run(GOOD)["status"] == "ok"
+    before = run.file.read_bytes()
+    assert run(bad)["status"] == "failed"
+    assert run.file.read_bytes() == before
+    assert not (run.root / "data/revisions").exists()
+
+
+def test_revision_is_logged(run):
+    run(GOOD)
+    r = run({"EL": [("2026-01", 10.5, ""), ("2026-02", 11, ""), ("2026-03", 12, "")]})
+    assert (r["status"], r["revised_values"], r["new_periods"]) == ("ok", 1, 1)
+    assert (run.root / "data/revisions/x.csv").read_text().splitlines()[1].endswith("EL,2026-01,10,10.5")
+
+
+def test_overdue_depends_on_the_release_schedule(run):
+    run(GOOD)  # March ends on the 31st, plus 30 days, plus 7 days of grace
+    assert json.loads(run.file.read_text())["next_release_by"] == {"EL": "2026-05-07"}
+    assert u.write_status([IND], date(2026, 5, 7))["x"]["overdue"] == []
+    assert u.write_status([IND], date(2026, 5, 8))["x"]["overdue"] == ["EL"]
+
+
+def test_registry_is_consistent():
+    inds = json.loads((u.Path(__file__).parents[2] / "registry/indicators.json").read_text(encoding="utf-8"))["indicators"]
+    assert len({i["id"] for i in inds}) == len(inds) == 15
+    for i in inds:
+        assert i["headline"] in i["transformations"]
+        if "%" in i["unit"]:  # never a growth rate of a rate
+            assert not [t for t in i["transformations"] if "pct" in t or t == "index_100"]

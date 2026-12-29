@@ -1,0 +1,418 @@
+[
+  {
+    "id": "real_gdp",
+    "retrieved_at": "2026-12-29T05:37:20+00:00",
+    "status": "verified",
+    "issues": [],
+    "series": {
+      "EA": {
+        "count": 127,
+        "first": "1995-Q1",
+        "last": "2026-Q3",
+        "latest": 3372895.6,
+        "flag": "",
+        "previous": 3359745.9
+      },
+      "EL": {
+        "count": 127,
+        "first": "1995-Q1",
+        "last": "2026-Q3",
+        "latest": 52212.3,
+        "flag": "p",
+        "previous": 51840.8
+      }
+    },
+    "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/namq_10_gdp?format=JSON&lang=EN&na_item=B1GQ&unit=CLV20_MEUR&s_adj=SCA&geo=EA21&geo=EL",
+    "documented_exceptions": []
+  },
+  {
+    "id": "unemployment_rate",
+    "retrieved_at": "2026-12-29T05:37:20+00:00",
+    "status": "verified",
+    "issues": [],
+    "series": {
+      "EA": {
+        "count": 322,
+        "first": "2000-01",
+        "last": "2026-10",
+        "latest": 6.6,
+        "flag": "",
+        "previous": 6.5
+      },
+      "EL": {
+        "count": 343,
+        "first": "1998-04",
+        "last": "2026-10",
+        "latest": 7.7,
+        "flag": "",
+        "previous": 8.0
+      }
+    },
+    "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/une_rt_m?format=JSON&lang=EN&age=TOTAL&unit=PC_ACT&sex=T&s_adj=SA&geo=EA21&geo=EL",
+    "documented_exceptions": []
+  },
+  {
+    "id": "youth_unemployment_rate",
+    "retrieved_at": "2026-12-29T05:37:20+00:00",
+    "status": "verified",
+    "issues": [],
+    "series": {
+      "EA": {
+        "count": 322,
+        "first": "2000-01",
+        "last": "2026-10",
+        "latest": 15.7,
+        "flag": "",
+        "previous": 15.6
+      },
+      "EL": {
+        "count": 343,
+        "first": "1998-04",
+        "last": "2026-10",
+        "latest": 14.7,
+        "flag": "",
+        "previous": 18.0
+      }
+    },
+    "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/une_rt_m?format=JSON&lang=EN&age=Y_LT25&unit=PC_ACT&sex=T&s_adj=SA&geo=EA21&geo=EL",
+    "documented_exceptions": []
+  },
+  {
+    "id": "employment",
+    "retrieved_at": "2026-12-29T05:37:20+00:00",
+    "status": "verified",
+    "issues": [],
+    "series": {
+      "EA": {
+        "count": 127,
+        "first": "1995-Q1",
+        "last": "2026-Q3",
+        "latest": 176634.84,
+        "flag": "",
+        "previous": 176546.74
+      },
+      "EL": {
+        "count": 127,
+        "first": "1995-Q1",
+        "last": "2026-Q3",
+        "latest": 5310.63,
+        "flag": "p",
+        "previous": 5293.05
+      }
+    },
+    "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/namq_10_pe?format=JSON&lang=EN&na_item=EMP_DC&unit=THS_PER&s_adj=SA&s_adj=SCA&geo=EA21&geo=EL",
+    "documented_exceptions": []
+  },
+  {
+    "id": "hicp_inflation",
+    "retrieved_at": "2026-12-29T05:37:20+00:00",
+    "status": "verified",
+    "issues": [],
+    "series": {
+      "EA": {
+        "count": 359,
+        "first": "1997-01",
+        "last": "2026-11",
+        "latest": 3.7,
+        "flag": "",
+        "previous": 4.0
+      },
+      "EL": {
+        "count": 359,
+        "first": "1997-01",
+        "last": "2026-11",
+        "latest": 4.4,
+        "flag": "",
+        "previous": 5.7
+      }
+    },
+    "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/prc_hicp_minr?format=JSON&lang=EN&coicop18=TOTAL&unit=RCH_A&geo=EA&geo=EL",
+    "documented_exceptions": []
+  },
+  {
+    "id": "core_hicp_inflation",
+    "retrieved_at": "2026-12-29T05:37:20+00:00",
+    "status": "verified",
+    "issues": [],
+    "series": {
+      "EA": {
+        "count": 312,
+        "first": "2000-12",
+        "last": "2026-11",
+        "latest": 2.4,
+        "flag": "",
+        "previous": 2.6
+      },
+      "EL": {
+        "count": 359,
+        "first": "1997-01",
+        "last": "2026-11",
+        "latest": 3.1,
+        "flag": "",
+        "previous": 4.7
+      }
+    },
+    "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/prc_hicp_minr?format=JSON&lang=EN&coicop18=TOT_X_NRG_FOOD&unit=RCH_A&geo=EA&geo=EL",
+    "documented_exceptions": []
+  },
+  {
+    "id": "food_inflation",
+    "retrieved_at": "2026-12-29T05:37:20+00:00",
+    "status": "verified",
+    "issues": [],
+    "series": {
+      "EA": {
+        "count": 359,
+        "first": "1997-01",
+        "last": "2026-11",
+        "latest": 1.3,
+        "flag": "",
+        "previous": 1.2
+      },
+      "EL": {
+        "count": 359,
+        "first": "1997-01",
+        "last": "2026-11",
+        "latest": 2.7,
+        "flag": "",
+        "previous": 1.7
+      }
+    },
+    "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/prc_hicp_minr?format=JSON&lang=EN&coicop18=CP01&unit=RCH_A&geo=EA&geo=EL",
+    "documented_exceptions": []
+  },
+  {
+    "id": "industrial_production",
+    "retrieved_at": "2026-12-29T05:37:20+00:00",
+    "status": "verified",
+    "issues": [],
+    "series": {
+      "EA.CA": {
+        "count": 430,
+        "first": "1991-01",
+        "last": "2026-10",
+        "latest": 103.6,
+        "flag": "i",
+        "previous": 101.1
+      },
+      "EA.SCA": {
+        "count": 430,
+        "first": "1991-01",
+        "last": "2026-10",
+        "latest": 97.9,
+        "flag": "i",
+        "previous": 97.7
+      },
+      "EL.CA": {
+        "count": 322,
+        "first": "2000-01",
+        "last": "2026-10",
+        "latest": 108.5,
+        "flag": "p",
+        "previous": 119.3
+      },
+      "EL.SCA": {
+        "count": 322,
+        "first": "2000-01",
+        "last": "2026-10",
+        "latest": 111.9,
+        "flag": "p",
+        "previous": 115.1
+      }
+    },
+    "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/sts_inpr_m?format=JSON&lang=EN&nace_r2=B-D&unit=I21&s_adj=SCA&s_adj=CA&geo=EA21&geo=EL",
+    "documented_exceptions": []
+  },
+  {
+    "id": "retail_sales_volume",
+    "retrieved_at": "2026-12-29T05:37:21+00:00",
+    "status": "verified",
+    "issues": [],
+    "series": {
+      "EA.CA": {
+        "count": 322,
+        "first": "2000-01",
+        "last": "2026-10",
+        "latest": 105.2,
+        "flag": "",
+        "previous": 101.0
+      },
+      "EA.SCA": {
+        "count": 322,
+        "first": "2000-01",
+        "last": "2026-10",
+        "latest": 104.3,
+        "flag": "",
+        "previous": 103.9
+      },
+      "EL.CA": {
+        "count": 321,
+        "first": "2000-01",
+        "last": "2026-09",
+        "latest": 106.8,
+        "flag": "p",
+        "previous": 114.1
+      },
+      "EL.SCA": {
+        "count": 321,
+        "first": "2000-01",
+        "last": "2026-09",
+        "latest": 106.3,
+        "flag": "p",
+        "previous": 106.0
+      }
+    },
+    "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/sts_trtu_m?format=JSON&lang=EN&indic_bt=VOL_SLS&nace_r2=G47&unit=I21&s_adj=SCA&s_adj=CA&geo=EA21&geo=EL",
+    "documented_exceptions": []
+  },
+  {
+    "id": "building_permits",
+    "retrieved_at": "2026-12-29T05:37:21+00:00",
+    "status": "verified",
+    "issues": [],
+    "series": {
+      "EA": {
+        "count": 260,
+        "first": "2005-01",
+        "last": "2026-08",
+        "latest": 87.6,
+        "flag": "i",
+        "previous": 88.2
+      },
+      "EL": {
+        "count": 320,
+        "first": "2000-01",
+        "last": "2026-08",
+        "latest": 176.0,
+        "flag": "p",
+        "previous": 159.1
+      }
+    },
+    "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/sts_cobp_m?format=JSON&lang=EN&indic_bt=BPRM_DW&cpa2_1=CPA_F41001_X_410014&unit=I21&s_adj=SCA&geo=EA21&geo=EL",
+    "documented_exceptions": []
+  },
+  {
+    "id": "consumer_confidence",
+    "retrieved_at": "2026-12-29T05:37:21+00:00",
+    "status": "verified",
+    "issues": [],
+    "series": {
+      "EA": {
+        "count": 503,
+        "first": "1985-01",
+        "last": "2026-11",
+        "latest": -16.9,
+        "flag": "",
+        "previous": -17.9
+      },
+      "EL": {
+        "count": 503,
+        "first": "1985-01",
+        "last": "2026-11",
+        "latest": -50.5,
+        "flag": "",
+        "previous": -48.9
+      }
+    },
+    "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/ei_bsco_m?format=JSON&lang=EN&indic=BS-CSMCI&unit=BAL&s_adj=SA&geo=EA21&geo=EL",
+    "documented_exceptions": []
+  },
+  {
+    "id": "economic_sentiment",
+    "retrieved_at": "2026-12-29T05:37:21+00:00",
+    "status": "verified",
+    "issues": [],
+    "series": {
+      "EA": {
+        "count": 563,
+        "first": "1980-01",
+        "last": "2026-11",
+        "latest": 95.8,
+        "flag": "",
+        "previous": 96.5
+      },
+      "EL": {
+        "count": 539,
+        "first": "1982-01",
+        "last": "2026-11",
+        "latest": 103.9,
+        "flag": "",
+        "previous": 106.7
+      }
+    },
+    "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/ei_bssi_m_r2?format=JSON&lang=EN&indic=BS-ESI-I&s_adj=SA&geo=EA21&geo=EL",
+    "documented_exceptions": []
+  },
+  {
+    "id": "government_debt",
+    "retrieved_at": "2026-12-29T05:37:22+00:00",
+    "status": "verified",
+    "issues": [],
+    "series": {
+      "EA": {
+        "count": 106,
+        "first": "2000-Q1",
+        "last": "2026-Q2",
+        "latest": 88.8,
+        "flag": "p",
+        "previous": 88.4
+      },
+      "EL": {
+        "count": 106,
+        "first": "2000-Q1",
+        "last": "2026-Q2",
+        "latest": 140.8,
+        "flag": "p",
+        "previous": 143.5
+      }
+    },
+    "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/gov_10q_ggdebt?format=JSON&lang=EN&na_item=GD&sector=S13&unit=PC_GDP&geo=EA21&geo=EL",
+    "documented_exceptions": []
+  },
+  {
+    "id": "greek_10y_yield",
+    "retrieved_at": "2026-12-29T05:37:22+00:00",
+    "status": "verified",
+    "issues": [],
+    "series": {
+      "EA": {
+        "count": 443,
+        "first": "1990-01",
+        "last": "2026-11",
+        "latest": 3.95674,
+        "flag": "",
+        "previous": 4.07711
+      },
+      "EL": {
+        "count": 410,
+        "first": "1992-09",
+        "last": "2026-11",
+        "latest": 4.19,
+        "flag": "",
+        "previous": 4.41
+      }
+    },
+    "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/irt_lt_mcby_m?format=JSON&lang=EN&int_rt=MCBY&geo=EA&geo=EL",
+    "documented_exceptions": [
+      "EL: gap before 2015-08"
+    ]
+  },
+  {
+    "id": "ecb_deposit_rate",
+    "retrieved_at": "2026-12-29T05:37:22+00:00",
+    "status": "verified",
+    "issues": [],
+    "series": {
+      "EA": {
+        "count": 70,
+        "first": "1999-01-01",
+        "last": "2026-12-23",
+        "latest": 2.75,
+        "flag": "A",
+        "previous": 2.5
+      }
+    },
+    "url": "https://data-api.ecb.europa.eu/service/data/FM/B.U2.EUR.4F.KR.DFR.LEV?format=csvdata",
+    "documented_exceptions": []
+  }
+]

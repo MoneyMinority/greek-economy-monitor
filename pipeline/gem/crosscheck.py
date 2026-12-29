@@ -1,0 +1,148 @@
+"""Compare the stored data with an independent calculation or a second source.
+
+Usage: python -m gem.crosscheck
+Exit code 1 if a value differs by more than 0.1 after rounding to one decimal,
+or if there is nothing to compare. A difference of 0.1 can come from rounding.
+
+Not covered here: the Economic Sentiment Indicator (its source file changes name
+every month) and Greek debt recomputed from GDP. See METHODOLOGY.md.
+"""
+import json
+import sys
+from concurrent.futures import ThreadPoolExecutor
+
+from . import countries
+from .providers import ecb, eurostat
+from .transform import pct_change
+from .update import ROOT
+
+
+def stored(ind_id, view, area):
+    d = json.loads((ROOT / "data/processed" / f"{ind_id}.json").read_text(encoding="utf-8"))
+    if view == "original":
+        s = d["series"].get(area) or d["series"][f"{area}.SCA"]
+    else:
+        s = d["derived"][view][area]
+    return {o[0]: o[1] for o in s}
+
+
+def from_eurostat(dataset, geo, **params):
+    parsed = eurostat.parse(eurostat.fetch(dataset, {**params, "geo": geo}))
+    if len(parsed) != 1:
+        raise ValueError(f"{dataset} {geo}: expected one series, got {len(parsed)}")
+    return {o[0]: o[1] for o in next(iter(parsed.values()))["obs"]}
+
+
+def from_ecb(flow, key):
+    parsed = ecb.parse(ecb.fetch(flow, key))
+    return {o[0]: o[1] for o in next(iter(parsed.values()))["obs"]}
+
+
+def published(ind_id, view, unit, adj):
+    """Our growth rate against the rate Eurostat publishes."""
+    r = json.loads((ROOT / "data/processed" / f"{ind_id}.json").read_text(encoding="utf-8"))["retrieval"]
+    for area, geo in r["geo"].items():
+        a = adj[area] if isinstance(adj, dict) else adj
+        yield (f"{ind_id} {view} {area}", lambda area=area, geo=geo, a=a: (
+            stored(ind_id, view, area), from_eurostat(r["dataset"], geo, **{**r["params"], "unit": unit, "s_adj": a})))
+
+
+def inflation(ind_id, code):
+    """Published annual rate against the rate recomputed from the price index."""
+    for area, geo in (("EL", "EL"), ("EA", "EA")):
+        yield (f"{ind_id} from index {area}", lambda area=area, geo=geo: (stored(ind_id, "original", area), dict(
+            pct_change(sorted(from_eurostat("prc_hicp_minr", geo, coicop18=code, unit="I25").items()), 12))))
+
+
+def second_source(ind_id, area, flow, key):
+    yield f"{ind_id} {area} against ECB", lambda: (stored(ind_id, "original", area), from_ecb(flow, key))
+
+
+def permits():
+    for area, geo in (("EL", "EL"), ("EA", "EA21")):
+        yield (f"building_permits monthly change {area}", lambda area=area, geo=geo: (
+            dict(pct_change(sorted(stored("building_permits", "original", area).items()), 1)),
+            from_eurostat("sts_cobp_m", geo, indic_bt="BPRM_DW", cpa2_1="CPA_F41001_X_410014", unit="PCH_PRE", s_adj="SCA")))
+
+
+def confidence():
+    for area, geo in (("EL", "EL"), ("EA", "EA21")):
+        yield (f"consumer_confidence {area} second dataset", lambda area=area, geo=geo: (
+            stored("consumer_confidence", "original", area),
+            from_eurostat("ei_bssi_m_r2", geo, indic="BS-CSMCI-BAL", s_adj="SA")))
+
+
+def deposit_rate():
+    def run():
+        steps, daily = sorted(stored("ecb_deposit_rate", "original", "EA").items()), from_ecb("FM", "D.U2.EUR.4F.KR.DFR.LEV")
+        ours, i, now = {}, 0, None
+        for day in sorted(daily):
+            while i < len(steps) and steps[i][0] <= day:
+                now, i = steps[i][1], i + 1
+            ours[day] = now
+        return ours, daily
+    yield "ecb_deposit_rate steps against daily series", run
+
+
+def other_countries(ind_id, unit, adj):
+    """Yoy of every other EU country against the rate Eurostat publishes."""
+    def run():
+        path = ROOT / "data/processed/countries" / f"{ind_id}.json"
+        columns, doc = countries.load(path)
+        r = json.loads((ROOT / "data/processed" / f"{ind_id}.json").read_text(encoding="utf-8"))["retrieval"]
+        geo = {c: "EU27_2020" if c == "EU27" else c for c in columns}
+        parsed = eurostat.parse(eurostat.fetch(r["dataset"], {**r["params"], "unit": unit, "s_adj": adj, "geo": list(geo.values())}))
+        theirs = {}
+        for c, g in geo.items():
+            used = doc["countries"][c]["seasonal_adjustment"]
+            want = used if used in adj else adj[0]
+            for s in parsed.values():
+                if s["dims"]["geo"] == g and s["dims"]["s_adj"] == want:
+                    theirs |= {(c, o[0]): o[1] for o in s["obs"]}
+        return {(c, p): v for c, views in columns.items() for p, v in views["yoy_pct"]}, theirs
+    yield f"{ind_id} yoy_pct other countries", run
+
+
+CHECKS = [
+    *published("real_gdp", "yoy_pct", "CLV_PCH_SM", "SCA"), *published("real_gdp", "qoq_pct", "CLV_PCH_PRE", "SCA"),
+    *published("industrial_production", "yoy_pct", "PCH_SM", "CA"), *published("industrial_production", "mom_pct", "PCH_PRE", "SCA"),
+    *published("retail_sales_volume", "yoy_pct", "PCH_SM", "CA"), *published("retail_sales_volume", "mom_pct", "PCH_PRE", "SCA"),
+    *published("employment", "yoy_pct", "PCH_SM_PER", {"EL": "SA", "EA": "SCA"}),
+    *published("employment", "qoq_pct", "PCH_PRE_PER", {"EL": "SA", "EA": "SCA"}),
+    *inflation("hicp_inflation", "TOTAL"), *inflation("core_hicp_inflation", "TOT_X_NRG_FOOD"), *inflation("food_inflation", "CP01"),
+    *permits(), *confidence(), *deposit_rate(),
+    *second_source("unemployment_rate", "EL", "LFSI", "M.GR.S.UNEHRT.TOTAL0.15_74.T"),
+    *second_source("youth_unemployment_rate", "EL", "LFSI", "M.GR.S.UNEHRT.TOTAL0.15_24.T"),
+    *second_source("youth_unemployment_rate", "EA", "LFSI", "M.I10.S.UNEHRT.TOTAL0.15_24.T"),
+    *second_source("greek_10y_yield", "EL", "IRS", "M.GR.L.L40.CI.0000.EUR.N.Z"),
+    *second_source("greek_10y_yield", "EA", "IRS", "M.U2.L.L40.CI.0000.EUR.N.Z"),
+    *second_source("government_debt", "EL", "GFS", "Q.N.GR.W0.S13.S1.C.L.LE.GD.T._Z.XDC_R_B1GQ_CY._T.F.V.N._T"),
+    *other_countries("real_gdp", "CLV_PCH_SM", ["SCA"]), *other_countries("industrial_production", "PCH_SM", ["CA"]),
+    *other_countries("retail_sales_volume", "PCH_SM", ["CA"]), *other_countries("employment", "PCH_SM_PER", ["SCA", "SA"]),
+]
+
+
+def run(check):
+    name, get = check
+    try:
+        ours, theirs = get()
+    except Exception as exc:
+        return True, f"{name}: {type(exc).__name__}: {exc}"
+    common = sorted(set(ours) & set(theirs))
+    diffs = [(round(abs(round(ours[p], 1) - round(theirs[p], 1)), 1), p) for p in common]
+    worst = max(diffs, default=(None, None))
+    beyond = sum(x > 0.1 for x, _ in diffs)
+    return (not diffs or beyond > 0), (f"{name}: {len(common)} of {len(ours)} values compared, "
+                                       f"{sum(x > 0 for x, _ in diffs)} differ, {beyond} by more than 0.1, largest {worst}")
+
+
+def main():
+    with ThreadPoolExecutor(5) as pool:
+        results = list(pool.map(run, CHECKS))
+    for failed, text in results:
+        print("FAIL" if failed else "ok  ", text)
+    return 1 if any(f for f, _ in results) else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
