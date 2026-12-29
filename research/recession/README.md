@@ -8,7 +8,6 @@ Research for Phase 9, 2026-12-29. The dating rules moved to `pipeline/gem/dating
     python fetch.py        # inputs from Eurostat and the ECB, into cache/
     python backtest.py     # main results
     python robustness.py   # chance, combinations, vintages
-    python ranking.py      # order of the indicators on the website
     (cd ../../pipeline && python -m pytest tests/test_dating.py)   # the dating rules, now in gem/dating.py
 
 Results of 2026-12-29: `out_backtest.txt`, `out_robustness.txt`. Inputs are revised, so later runs differ slightly.

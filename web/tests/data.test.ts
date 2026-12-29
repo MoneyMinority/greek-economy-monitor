@@ -14,7 +14,7 @@ import { pace } from "../src/components/Figures";
 import { verdict } from "../src/components/Households";
 import { COSTS, costs, HARDSHIPS, hardship, line } from "../src/lib/households";
 import { ABOUT } from "../src/lib/about";
-import { episodes, PARTS, RECESSIONS, ROWS as rows, shown } from "../src/lib/recession";
+import { episodes, RECESSIONS, ROWS as rows, shown } from "../src/lib/recession";
 
 const GEOS: Geo[] = ["EL", "EA"];
 
@@ -146,10 +146,7 @@ describe("households", () => {
 });
 
 describe("recession risk", () => {
-  it("has every ranked indicator once, GDP first and then by score", () => {
-    expect(rows.length).toBe(15); expect(rows[0].id).toBe("real_gdp"); expect(PARTS.flatMap((p) => p.rows)).toEqual(rows);
-    rows.slice(2).forEach((r, i) => expect(r.score!).toBeLessThanOrEqual(rows[i + 1].score!));
-  });
+  it("has every indicator once", () => { expect(rows.length).toBe(14); expect(new Set(rows.map((r) => r.id)).size).toBe(14); });
   it("dates are in order and do not overlap", () => RECESSIONS.forEach((r, i) => { expect(r.to).toBeGreaterThan(r.from); if (i) expect(r.from).toBeGreaterThan(RECESSIONS[i - 1].to); }));
   it.each(rows.map((r) => [r.id, r] as const))("%s: the line ends at the figure next to it", (_, r) => {
     const end = lastPoint(r.pts)!;

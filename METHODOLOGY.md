@@ -67,11 +67,10 @@ EA21 (fixed membership, with Bulgaria) is used where Eurostat back-calculates it
 
 ## Recession page
 
-`data/recession/monitor.json`. The page describes the present and predicts nothing: a backtest (`research/recession/`) found no reliable early warning for Greece. It starts from a published list of 21 US indicators, keeps the 11 that have Greek data and meaning for Greece, and adds the spread, tourist nights, bank loans and economic sentiment.
+`data/recession/monitor.json`. The page describes the present and predicts nothing: a backtest (`research/recession/`) found no reliable early warning for Greece. It starts from a published list of 21 US indicators, keeps the 11 that have Greek data and meaning for Greece, and adds the spread, bank loans and economic sentiment.
 
-- **Order**: `research/recession/ranking.py`. Score = how often a recession month was worse than a calm month, over all pairs of months from 2004 (AUC in %). GDP is first by definition, because the recessions are dated from it. The scores describe the past, mostly 2007 to 2013; differences of a few points mean nothing. The order is fixed until the script is run again.
-- **Left out after testing** (50 = coin toss): the euro area yield curve (32), the two-year change of the ECB rate (38) and weekly hours in manufacturing (19, from 2008). A Greek yield curve only repeats `bond_spread` (correlation 0.99).
-
+- The order of the list carries no meaning.
+- **Left out after testing**, with the AUC in % of recession against calm months since 2004 (50 = coin toss): the euro area yield curve (32), the two-year change of the ECB rate (38) and weekly hours in manufacturing (19, from 2008). Tourist nights (65) follow their own course and are on their own page. A Greek yield curve only repeats `bond_spread` (correlation 0.99).
 - **Recession dates** are our own calculation, because Greece has no official ones: the Harding-Pagan (2002) rules on quarterly real GDP. They can move when GDP is revised. The fall of 2014 to 2016 (1.3%) is the least certain.
 
 | Series | Definition |
