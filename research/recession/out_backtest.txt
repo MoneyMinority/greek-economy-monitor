@@ -13,7 +13,7 @@ Unemployment, Sahm rule gap                         0.43 0.50   0.37 0.50   0.64
 Yield curve, 3-month minus 10-year                  0.37 0.61   0.42 0.61   0.27 0.50
 Spread to Germany, 12-month change                  0.39 0.62   0.43 0.62   0.77 0.62
 Bank loans to the private sector, annual rate       0.69  --    0.68  --    0.71  -- 
-Bank lending standards for firms (net tightening)   0.47  --    0.48  --    0.71  -- 
+Bank lending standards for firms (net tightening)   0.40  --    0.40  --    0.73  -- 
 Employment, yoy                                     0.29  --    0.23  --    0.72  -- 
 
 == no_covid: AUC 0.5 = coin toss
@@ -29,7 +29,7 @@ Unemployment, Sahm rule gap                         0.51 0.53   0.38 0.52   0.69
 Yield curve, 3-month minus 10-year                  0.47 0.59   0.52 0.58   0.24 0.47
 Spread to Germany, 12-month change                  0.34 0.60   0.31 0.64   0.83 0.64
 Bank loans to the private sector, annual rate       0.60  --    0.63  --    0.71  -- 
-Bank lending standards for firms (net tightening)   0.50  --    0.48  --    0.70  -- 
+Bank lending standards for firms (net tightening)   0.46  --    0.42  --    0.76  -- 
 Employment, yoy                                     0.39  --    0.29  --    0.74  -- 
 
 == depth1: AUC 0.5 = coin toss
@@ -45,7 +45,7 @@ Unemployment, Sahm rule gap                         0.43 0.48   0.37 0.48   0.64
 Yield curve, 3-month minus 10-year                  0.37 0.60   0.42 0.63   0.27 0.51
 Spread to Germany, 12-month change                  0.49 0.66   0.56 0.67   0.80 0.66
 Bank loans to the private sector, annual rate       0.69  --    0.68  --    0.71  -- 
-Bank lending standards for firms (net tightening)   0.47  --    0.48  --    0.71  -- 
+Bank lending standards for firms (net tightening)   0.40  --    0.40  --    0.73  -- 
 Employment, yoy                                     0.29  --    0.22  --    0.71  -- 
 
 Greek scorecard, thresholds from other countries: lead12

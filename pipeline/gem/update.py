@@ -17,7 +17,7 @@ from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from urllib.parse import urlencode
 
-from . import countries, households, http
+from . import countries, households, http, recession
 from .providers import ecb, eurostat
 from .transform import derive, headline, minus, share_of_last_4
 from .validate import check, compare, end_date, shift, unusual_last_move
@@ -194,7 +194,7 @@ def write_status(indicators, today=None):
     return items
 
 
-def write_report(results, status, home=None):
+def write_report(results, status, pages=()):
     lines = ["# Last update", "", f"Finished {datetime.now(timezone.utc).isoformat(timespec='seconds')}. "
              f"{sum(r['status'] == 'ok' for r in results)} of {len(results)} indicators updated.", "",
              "| Indicator | Status | New periods | Revised values | Overdue | Countries | Notes |", "|---|---|---|---|---|---|---|"]
@@ -203,8 +203,8 @@ def write_report(results, status, home=None):
         notes = "; ".join(r["issues"] + r["warnings"] + c["issues"]).replace("|", "/")
         overdue = ", ".join(status[r["id"]].get("overdue", [])) or "-"
         lines.append(f"| {r['id']} | {r['status']} | {r['new_periods']} | {r['revised_values']} | {overdue} | {c['status']} {c['stored']} | {notes} |")
-    if home:
-        lines += ["", f"Households page (`data/households/`): {home['status']} {'; '.join(home['issues'])}".rstrip()]
+    for page in pages:
+        lines += ["", f"{page['id'].capitalize()} page (`data/{page['id']}/`): {page['status']} {'; '.join(page['issues'])}".rstrip()]
     write(ROOT / "reports/last_update.md", "\n".join(lines) + "\n")
     write(ROOT / "reports/last_update.json", json.dumps(results, ensure_ascii=False, indent=2))
 
@@ -223,16 +223,16 @@ def main(names):
         chosen = [i for i, r in zip([i for i in indicators if not names or i["id"] in names], results) if i["countries"]]
         for r in pool.map(countries.update, chosen):
             next(x for x in results if x["id"] == r["id"])["countries"] = r
-    home = households.update() if not names or set(names) & set(households.STORED.values()) else None
-    if home:
-        log.info("%-24s %-6s %s", "households page", home["status"], "; ".join(home["issues"]))
-    write_report(results, write_status(indicators), home)
+    pages = [m.update() for m in (households, recession) if not names or set(names) & set(m.STORED.values())]
+    for page in pages:
+        log.info("%-24s %-6s %s", f"{page['id']} page", page["status"], "; ".join(page["issues"]))
+    write_report(results, write_status(indicators), pages)
     for r in results:
         log.info("%-24s %-6s new=%s revised=%s %s", r["id"], r["status"], r["new_periods"], r["revised_values"],
                  "; ".join(r["issues"] + r["warnings"]))
         if c := r.get("countries"):
             log.info("%-24s %-6s countries: %s stored, %s kept from before %s", "", c["status"], c["stored"], len(c["kept"]), "; ".join(c["issues"]))
-    ok = (not home or home["status"] == "ok") and all(r["status"] == "ok" and r.get("countries", {}).get("status", "ok") == "ok" for r in results)
+    ok = all(p["status"] == "ok" for p in pages) and all(r["status"] == "ok" and r.get("countries", {}).get("status", "ok") == "ok" for r in results)
     return 0 if ok else 1
 
 

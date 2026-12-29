@@ -14,8 +14,7 @@ import { pace } from "../src/components/Figures";
 import { verdict } from "../src/components/Households";
 import { COSTS, costs, HARDSHIPS, hardship, line } from "../src/lib/households";
 import { ABOUT } from "../src/lib/about";
-import { today } from "../src/components/Now";
-import { episodes, RECESSIONS, shown } from "../src/lib/recessions";
+import { count, episodes, RECESSIONS, RISK, shown } from "../src/lib/recession";
 
 const GEOS: Geo[] = ["EL", "EA"];
 
@@ -146,14 +145,17 @@ describe("households", () => {
   });
 });
 
-describe("past recessions", () => {
-  it("are in order and do not overlap", () => RECESSIONS.forEach((r, i) => { expect(r.to).toBeGreaterThan(r.from); if (i) expect(r.from).toBeGreaterThan(RECESSIONS[i - 1].to); }));
-  it("have a first and a lowest value for every figure", () => {
-    for (const id of ["real_gdp", "economic_sentiment", "industrial_production", "retail_sales_volume"]) {
-      const rows = episodes(INDICATORS.find((i) => i.id === id)!);
-      expect(rows.map((r) => r.name)).toEqual(shown.map((r) => r.name));
-      for (const r of rows) expect(r.low.v!).toBeLessThanOrEqual(r.start.v!);
-    }
+describe("recession risk", () => {
+  const rows = RISK.flatMap((g) => g.rows);
+  it("has every row that the page describes", () => { expect(count).toBe(17); expect(new Set(rows.map((r) => r.id)).size).toBe(count); });
+  it("dates are in order and do not overlap", () => RECESSIONS.forEach((r, i) => { expect(r.to).toBeGreaterThan(r.from); if (i) expect(r.from).toBeGreaterThan(RECESSIONS[i - 1].to); }));
+  it.each(rows.map((r) => [r.id, r] as const))("%s: the line ends at the figure next to it", (_, r) => {
+    const end = lastPoint(r.pts)!;
+    expect(end.p).toBe(r.last.p);
+    expect(Math.abs(end.v! - r.last.v)).toBeLessThanOrEqual(0.5 * 10 ** -r.ind.views[0].decimals + 1e-9);
   });
-  it("describes today without a forecast", () => expect(today()).toMatch(/πέρυσι.*μέσο όρο του\.$/));
+  it.each(rows.filter((r) => r.worst).map((r) => [r.id, r] as const))("%s: the worst value is not better than the first", (_, r) => {
+    const names = shown.map((x) => x.name);
+    for (const e of episodes(r)) { expect(names).toContain(e.name); expect(r.worst === "min" ? e.worst.v! <= e.start.v! : e.worst.v! >= e.start.v!).toBe(true); }
+  });
 });

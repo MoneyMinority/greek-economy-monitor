@@ -1,6 +1,6 @@
 # Can official data warn of a Greek recession?
 
-Research for Phase 9, 2026-12-29. Nothing here is used by the website or the daily update.
+Research for Phase 9, 2026-12-29. The dating rules moved to `pipeline/gem/dating.py`; nothing else here is used by the website or the daily update.
 
 **Answer: no early warning can be supported by the evidence. Some series do describe a recession while it is under way.**
 
@@ -8,7 +8,7 @@ Research for Phase 9, 2026-12-29. Nothing here is used by the website or the dai
     python fetch.py        # inputs from Eurostat and the ECB, into cache/
     python backtest.py     # main results
     python robustness.py   # chance, combinations, vintages
-    python -m pytest       # the dating rules
+    (cd ../../pipeline && python -m pytest tests/test_dating.py)   # the dating rules, now in gem/dating.py
 
 Results of 2026-12-29: `out_backtest.txt`, `out_robustness.txt`. Inputs are revised, so later runs differ slightly.
 
@@ -38,6 +38,10 @@ Results of 2026-12-29: `out_backtest.txt`, `out_robustness.txt`. Inputs are revi
 | Today | -0.5 | -1.1 | 1.4 | -0.9 | 0.0 | -0.7 |
 
 8. **The Sahm rule** with the US threshold gives four false alarms in Greece since 1999 (1999, 2004, 2023, 2024). A fifth, in May to July 2026, is too recent to judge.
+
+## Correction, 2026-12-29
+
+The first version read the wrong series for lending standards: the impact of bank competition (`BC`) instead of the overall change (`O`). With the right one the AUC is 0.40 for a warning (was 0.47) and 0.73 for the present (was 0.71). The conclusions did not change. The pipeline now checks the official title of every ECB series on the recession page.
 
 ## Limits
 

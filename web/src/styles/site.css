@@ -140,16 +140,19 @@ button.hh-row .hh-name { padding-left: 26px; } button.hh-row .hh-name::before { 
 .main-chart h3 { font: 600 26px/1.2 var(--font-serif); letter-spacing: -.012em; } .hh-chart { padding-top: 40px; } .households .main-canvas { height: 400px; } .households .eco-group { padding-top: var(--gap); } .hh-keys { margin-top: 10px; } .hh-chart { scroll-margin-block: 48px 16px; }
 @container page (max-width: 700px) { .hh { padding-top: 32px; } .hh-row { grid-template-columns: minmax(0, 1fr) auto; row-gap: 6px; padding-block: 12px !important; } .hh-row .hh-plot { grid-column: 1 / -1; grid-row: 2; height: 14px; } .main-chart h3 { font-size: 23px; } .households .main-canvas { height: 320px; } }
 @container page (max-width: 700px) { .tile-last { flex-wrap: wrap; } .tile-last strong { flex: none; } .page .tile-go { margin-left: 0; width: 100%; } }
-/* Where we are: figures next to past recessions */
-.now-today { margin-top: 14px; max-width: 40em; font: 600 24px/1.35 var(--font-serif); letter-spacing: -.01em; text-wrap: pretty; }
-.now-keys { margin-top: 20px; } .keys .key-shade { height: 14px; background: #d9dddf; }
-.now .tile { grid-row: span 5; padding-bottom: 48px; }
-.past { width: 100%; margin-top: 12px; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; }
-.past th, .past td { padding: 7px 0 7px 12px; border-bottom: 1px solid var(--line); text-align: right; font-weight: 400; } .past th:first-child, .past td:first-child { padding-left: 0; text-align: left; } .past thead th { color: var(--ink-2); font-size: 13px; }
-.why { padding-top: 20px; max-width: 760px; } .why h2 { font: 600 var(--fs-section)/1.15 var(--font-serif); letter-spacing: -.018em; } .why p { margin-top: 12px; font-size: 16px; line-height: 1.6; }
-.why-table { margin-top: 24px; font-size: 15px; } .why-table caption { padding-bottom: 6px; text-align: left; font-weight: 600; } .why-table tbody td { font-weight: 600; } .why-table a { text-underline-offset: 3px; text-decoration-color: var(--axis); }
-.now-source { margin-top: 20px; font-size: 13px; color: var(--ink-2); }
-@container page (max-width: 700px) { .now-today { font-size: 20px; } .why-table { font-size: 14px; } .why-table th, .why-table td { padding-left: 6px; } .why-table thead th { font-size: 12px; } .why-table tbody th { width: 34%; } }
-.now .tile-last strong { flex: none; } .page .why-table a { text-decoration: underline; text-decoration-thickness: 1px; }
+/* Recession risk: one row per indicator, chart opens below it. */
+.keys .key-shade { height: 14px; background: #d9dddf; } .risk-keys { margin-top: 24px; justify-content: space-between; } .risk-span { color: var(--ink-2); }
+.risk-group { padding-top: 36px; } .risk-group > h2 { margin-bottom: 10px; font: 600 var(--fs-section)/1.15 var(--font-serif); letter-spacing: -.018em; }
+.risk-item { border-top: 1px solid var(--line); } .risk-item:last-child { border-bottom: 1px solid var(--line); } .risk-item h3 { margin: 0; font: inherit; }
+.page button.risk-row { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) 150px 340px; column-gap: 28px; align-items: center; width: 100%; padding: 10px 0 10px 28px; border: 0; background: none; text-align: left; font-size: 16px; cursor: pointer; }
+.page button.risk-row:hover { background: var(--tint); } .risk-row::before { content: ""; position: absolute; left: 4px; top: 50%; width: 8px; height: 8px; margin-top: -7px; border: solid var(--geo-el); border-width: 0 2px 2px 0; transform: rotate(45deg); } .risk-row[aria-expanded="true"]::before { margin-top: -2px; transform: rotate(225deg); }
+.risk-name { font-weight: 600; line-height: 1.25; } .risk-row small { display: block; margin-top: 3px; font-size: 13px; font-weight: 400; line-height: 1.35; color: var(--ink-2); } .risk-now { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; } .risk-now b { font-size: 18px; font-weight: 600; }
+.mini { display: block; width: 100%; height: 52px; background: var(--surface); } .mini rect { fill: #e3e6e8; } .mini line { stroke: var(--axis); stroke-width: 1; vector-effect: non-scaling-stroke; } .mini path { fill: none; stroke: var(--geo-el); stroke-width: 1.75; stroke-linejoin: round; vector-effect: non-scaling-stroke; } .mini-EA path { stroke: var(--geo-ea); } .mini .mini-dot { stroke-width: 7; stroke-linecap: round; }
+.risk-open { padding: 4px 0 28px 28px; } .risk-read { max-width: 44em; margin-bottom: 16px; font-size: 16px; line-height: 1.55; } .risk-open .past { max-width: 560px; }
+.past { width: 100%; margin-top: 16px; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; }
+.past th, .past td { padding: 7px 0 7px 12px; border-bottom: 1px solid var(--line); text-align: right; font-weight: 400; } .past th:first-child { padding-left: 0; text-align: left; } .past thead th { color: var(--ink-2); font-size: 13px; }
+.risk-note { margin-top: 40px; padding: 22px 24px 24px; border-top: 3px solid var(--ink); background: var(--tint); } .risk-note h2 { font: 600 22px/1.25 var(--font-serif); } .risk-note p { max-width: 46em; margin-top: 8px; font-size: 16px; line-height: 1.6; }
+@container page (min-width: 701px) and (max-width: 960px) { .page button.risk-row { grid-template-columns: minmax(0, 1fr) 130px 220px; column-gap: 18px; } }
+@container page (max-width: 700px) { .page button.risk-row { grid-template-columns: minmax(0, 1fr) auto; column-gap: 14px; row-gap: 8px; padding: 14px 0 14px 24px; align-items: start; } .risk-row::before { top: 24px; left: 2px; } .risk-row .mini { grid-column: 1 / -1; height: 44px; } .risk-now b { font-size: 17px; } .risk-open { padding-left: 0; } .risk-note { padding: 18px 16px 20px; } }
 /* Four tabs are wider than a phone: the row scrolls and the open tab is brought into view (Page.tsx). */
 @container page (max-width: 700px) { .tabs .wrap { gap: 20px; overflow-x: auto; scrollbar-width: none; } .tabs .wrap::-webkit-scrollbar { display: none; } .page .tabs a { flex: none; } }

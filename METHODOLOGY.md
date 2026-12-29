@@ -65,6 +65,26 @@ EA21 (fixed membership, with Bulgaria) is used where Eurostat back-calculates it
 - **`unexpected_expense` in Greece rose from 43.9 to 50.5 in 2025.** Eurostat and ELSTAT publish the same value without a break flag. The amount in the question rose only from 480 to 500 euro. Among people at risk of poverty the share went from 82.2 to 99.9, and among households with children from 41.2 to 53.8, which is unusual for one year. Neither source explains it. Show the level; do not present the rise as an established worsening.
 - The euro area is EA21 and starts in 2014, the EU in 2010. Greek values start in 2003 or 2004.
 
+## Recession page
+
+`data/recession/monitor.json`. The page describes the present and predicts nothing: a backtest (`research/recession/`) found no reliable early warning for Greece. It follows a published list of 21 US indicators; 14 have a Greek counterpart, and the spread, bank loans and economic sentiment were added.
+
+- **Recession dates** are our own calculation, because Greece has no official ones: the Harding-Pagan (2002) rules on quarterly real GDP. They can move when GDP is revised. The fall of 2014 to 2016 (1.3%) is the least certain.
+
+| Series | Definition |
+|---|---|
+| `yield_curve` | Greek 10-year yield (`greek_10y_yield`) minus 3-month Euribor, monthly averages, from 2001. Not `bond_spread`, which is Greece minus Germany. The Greek yield carries default risk, so the curve steepened in the debt crisis |
+| `financial_stress` | ECB, Country-Level Index of Financial Stress, 0 to 1 |
+| `lending_standards` | ECB bank lending survey, overall credit standards for firms, past three months: banks that tightened minus banks that eased, in %. Few Greek banks answer, so it moves in steps |
+| `credit_growth` | ECB, annual growth of loans to the euro area private sector by banks in Greece |
+| `policy_rate_2y` | ECB deposit rate at the end of the month minus the rate 24 months earlier. Finished months only |
+| `unemployment_rise` | 3-month average of the unemployment rate minus the lowest such average of the 12 months before (the gap of the Sahm rule). The US threshold of 0.5 gave false alarms in Greece, so it is not shown |
+| `factory_hours` | Labour force survey, average weekly hours in manufacturing, not seasonally adjusted, from 2008. The survey changed in 2021 |
+| `profits` | Gross operating surplus of non-financial corporations, change over a year, in current prices |
+
+- Differences from the US list: Greek real income includes transfers and is per person, employment comes from national accounts.
+- Not covered, because no suitable Greek series was found at Eurostat or the ECB: 10-year minus 2-year curve, initial jobless claims, sales of new and existing homes, temporary employment, regional diffusion, money supply. This was not an exhaustive search of national sources.
+
 ## Validation
 
 Order, duplicates, gaps, frequency, plausible range and presence of every expected series. Before replacing a file the pipeline also checks that the latest period did not go back and that at most 5% of the stored periods disappeared. A last move larger than any earlier one gives a warning, not a failure.
@@ -82,6 +102,7 @@ Order, duplicates, gaps, frequency, plausible range and presence of every expect
 | Real income, saving rate | Published quarterly change; the Greek saving rate recomputed from saving and income in euro |
 | Current account | Fourth quarters against the annual ratio of Eurostat, all countries; euro area against the ECB ratio |
 | Spread | Recomputed from ECB yields |
+| Recession page: curve, two-year change of the ECB rate, rise of unemployment | Recomputed from ECB series |
 | HICP, core, food | Rate recomputed from the price index |
 | Building permits | Monthly change published by Eurostat. Eurostat publishes no yoy for the adjusted series |
 | Unemployment, youth unemployment, 10-year yield, Greek debt | The same series at the ECB |

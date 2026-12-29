@@ -27,7 +27,7 @@ EUROSTAT = {
 }
 ECB = {
     "loans": ("BSI", "M.GR.N.A.A20.A.I.U2.2200.Z01.A"),
-    "bls": ("BLS", "Q.GR.ALL.BC.E.Z.B3.ST.S.FNET"),
+    "bls": ("BLS", "Q.GR.ALL.O.E.Z.B3.ST.S.FNET"),
     "eur3m": ("FM", "M.U2.EUR.RT.MM.EURIBOR3MD_.HSTA"),
 }
 

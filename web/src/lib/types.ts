@@ -25,4 +25,6 @@ export interface CountryFile { comparison: Comparison; id: string; periods: stri
 export interface Costs { base: string; period: string; periods: string[]; values: Record<string, (number | null)[]>; change: Record<string, number>; sources: Record<string, { label_el: string; url: string }>; /** Average annual pay of a full-time employee, yearly. "change" and "prices_change" cover the same years, from the base to "year". */ full_time_pay?: { year: string | number; change: number; prices_change: number } }
 /** Yearly shares of the population from the survey on income and living conditions. "year" is the latest one that every row has. */
 export interface Hardship { year: string; indicators: Record<string, { values: Record<string, Record<string, number | null>>; source: { label_el: string; url: string } }> }
+/** Dates of past Greek recessions and the series of the recession page that are no indicators of the site. */
+export interface Monitor { recessions: { from: string; to: string | null; depth_pct: number }[]; gdp_until: string; retrieved_at: string; indicators: Record<string, { frequency: "Q" | "M"; period: string; value: number; decimals: number; computed: boolean; source: { label_el: string; url: string }; series: Observation[] }> }
 export interface Status { last_successful_update: string }

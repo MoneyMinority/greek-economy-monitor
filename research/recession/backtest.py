@@ -6,11 +6,13 @@
 import json
 import math
 import random
+import sys
 from pathlib import Path
 
 import numpy as np
 
-from dating import recessions
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "pipeline"))
+from gem.dating import recessions  # noqa: E402
 
 DATA = Path(__file__).parent / "cache"
 JOINED = {"EL": 2001, "SI": 2007, "CY": 2008, "MT": 2008, "SK": 2009, "EE": 2011, "LV": 2014,

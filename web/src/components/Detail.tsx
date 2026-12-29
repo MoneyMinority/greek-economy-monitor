@@ -8,7 +8,7 @@ import { cameFrom, goBack } from "../lib/navigation";
 import { CHARTS_NAME } from "./Charts";
 import { ChartPanel } from "./ChartPanel";
 import { Delta, headline } from "./Figures";
-import { NOW_NAME } from "./Now";
+import { RISK_NAME } from "./Risk";
 import { Tip } from "./Tip";
 
 const FREQUENCY = { Q: "κάθε τρίμηνο", M: "κάθε μήνα", IRREGULAR: "" };
@@ -20,7 +20,7 @@ export function Detail({ ind }: { ind: Indicator }) {
   const related = INDICATORS.filter((i) => i.group === ind.group && i !== ind);
   // Tourism has no euro area total, only one for the whole EU.
   const eu = !ea && f?.comparison?.values.EU27;
-  const from = cameFrom(), [back, name] = from === "charts" ? ["#charts", CHARTS_NAME] : from === "households" ? ["#households", "Νοικοκυριά"] : from === "now" ? ["#now", NOW_NAME] : ["#indicators", "Όλοι οι δείκτες"];
+  const from = cameFrom(), [back, name] = from === "charts" ? ["#charts", CHARTS_NAME] : from === "households" ? ["#households", "Νοικοκυριά"] : from === "recession" ? ["#recession", RISK_NAME] : ["#indicators", "Όλοι οι δείκτες"];
   return (
     <div className="wrap detail">
       <a className="back" href={back} onClick={(e) => { if (!e.metaKey && !e.ctrlKey && !e.shiftKey && goBack()) e.preventDefault(); }}>← {name}</a>

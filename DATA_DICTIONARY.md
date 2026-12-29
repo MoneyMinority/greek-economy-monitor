@@ -72,6 +72,10 @@ An observation is `["2026-Q3", 52212.3, "p"]`: period, value, provider flag. Per
 
 `year` (newest survey year that all four have for `EL` and `EA`), `indicators[id]`: `values[area][year]` (% of people; a missing year has no key), `flags[area][year]` (Eurostat flags, only where there is one), `source`. Areas `EL`, `EA`, `EU27`.
 
+## `data/recession/monitor.json`
+
+`recessions[]`: `from` and `to` (first and last quarter of falling GDP; `to` is `null` while GDP has not turned), `depth_pct` (peak to trough). `gdp_until`. `indicators[id]`: `frequency`, `period` and `value` (latest, rounded to `decimals`), `computed`, `source`, `series` of `[period, value]`. These series belong to one page and are not in the registry. No thresholds or probabilities.
+
 ## Other countries: `data/processed/countries/<id>.json`
 
 | Field | Meaning |

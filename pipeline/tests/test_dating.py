@@ -1,4 +1,4 @@
-from dating import recessions, turning_points
+from gem.dating import recessions, turning_points
 
 
 def test_one_recession_with_depth():
