@@ -204,7 +204,7 @@ def write_report(results, status, home=None):
         overdue = ", ".join(status[r["id"]].get("overdue", [])) or "-"
         lines.append(f"| {r['id']} | {r['status']} | {r['new_periods']} | {r['revised_values']} | {overdue} | {c['status']} {c['stored']} | {notes} |")
     if home:
-        lines += ["", f"Households page (`data/households/costs.json`): {home['status']} {'; '.join(home['issues'])}".rstrip()]
+        lines += ["", f"Households page (`data/households/`): {home['status']} {'; '.join(home['issues'])}".rstrip()]
     write(ROOT / "reports/last_update.md", "\n".join(lines) + "\n")
     write(ROOT / "reports/last_update.json", json.dumps(results, ensure_ascii=False, indent=2))
 

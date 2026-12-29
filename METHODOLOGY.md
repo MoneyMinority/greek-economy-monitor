@@ -50,6 +50,21 @@ EA21 (fixed membership, with Bulgaria) is used where Eurostat back-calculates it
 - **The answer to "did wages beat prices?" depends on the measure.** Pay per hour (labour cost index) rose 26.8% from 2021 to 2025, prices 20.6%, but the average annual pay of a full-time employee (`nama_10_fte`) only 17.2%. The two have different sources and coverage; the reason for the gap has not been established. `full_time_pay` in the file holds the second measure, so that the page does not present the first as the whole truth.
 - Wages are gross pay per hour, an average for the economy. The comparison does not describe a particular household.
 
+## Households: difficulties
+
+`data/households/hardship.json`, from the yearly survey EU-SILC (Eurostat; in Greece run by ELSTAT). Share of people, not of households. The year is the survey year; income refers to the year before.
+
+| Series | Meaning |
+|---|---|
+| `housing_overburden` | Housing costs, net of allowances, above 40% of disposable income |
+| `utility_arrears` | The household was late with a utility bill in the last 12 months because of money |
+| `unexpected_expense` | The household could not cover an unexpected necessary expense from its own resources. The amount is about one month of the national poverty threshold: in Greece about 480 euro in 2024 and 500 in 2025 |
+| `no_holiday` | The household cannot afford one week of holiday away from home a year |
+
+- Checked by hand on 2026-12-29: the Greek values for 2025 (26.4, 31.9, 50.5, 46.6) equal ELSTAT's release of 19 March 2026.
+- **`unexpected_expense` in Greece rose from 43.9 to 50.5 in 2025.** Eurostat and ELSTAT publish the same value without a break flag. The amount in the question rose only from 480 to 500 euro. Among people at risk of poverty the share went from 82.2 to 99.9, and among households with children from 41.2 to 53.8, which is unusual for one year. Neither source explains it. Show the level; do not present the rise as an established worsening.
+- The euro area is EA21 and starts in 2014, the EU in 2010. Greek values start in 2003 or 2004.
+
 ## Validation
 
 Order, duplicates, gaps, frequency, plausible range and presence of every expected series. Before replacing a file the pipeline also checks that the latest period did not go back and that at most 5% of the stored periods disappeared. A last move larger than any earlier one gives a warning, not a failure.
