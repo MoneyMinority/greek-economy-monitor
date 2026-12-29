@@ -4,7 +4,7 @@ import type { ChartInput } from "../lib/chart-data";
 import { info } from "../lib/data";
 import { lowerFirst, num, period, when } from "../lib/format";
 import { byId, slug } from "../lib/indicators";
-import { useStored } from "../lib/navigation";
+import { href, useStored } from "../lib/navigation";
 import { ChartCanvas } from "./ChartCanvas";
 import { Delta, headline } from "./Figures";
 import { IndicatorTable } from "./IndicatorTable";
@@ -72,7 +72,7 @@ function Figure({ id }: { id: string }) {
       <p className="fig-value">{last ? <>{num(last.v, spec.decimals)}{spec.unit === "percent" && <small>%</small>}</> : "–"}</p>
       <p className="fig-delta"><Delta ind={ind} /></p>
       <p className="fig-note">{last ? when(last.p, spec) : "Μη διαθέσιμο"}</p>
-      <a className="say-go" href={`#${slug(id)}`} aria-label={`Δες περισσότερα: ${ind.name}`}>Δες περισσότερα</a>
+      <a className="say-go" href={href(slug(id))} aria-label={`Δες περισσότερα: ${ind.name}`}>Δες περισσότερα</a>
     </div>
   );
 }
@@ -89,7 +89,7 @@ function LeadChart({ id }: { id: string }) {
       <ChartCanvas input={input} className="main-canvas" label={x ? `${ind.name}, ${period(x.p, true)}: Ελλάδα ${x.f(x.el)}, Ευρωζώνη ${x.f(x.ea)}. Οι τιμές υπάρχουν στον πίνακα δεικτών.` : ind.name} />
       <div className="main-foot">
         <p>Πηγή: <a href={info(id)?.source_url} target="_blank" rel="noreferrer">Eurostat</a>{ind.views.length > 1 ? ", υπολογισμοί MoneyMinority" : ""}. {x && `Τελευταία παρατήρηση: ${period(x.p, true)}.`}</p>
-        <a className="explore" href={`#${slug(id)}`}>Εξερεύνησε τον δείκτη →</a>
+        <a className="explore" href={href(slug(id))}>Εξερεύνησε τον δείκτη →</a>
       </div>
     </figure>
   );

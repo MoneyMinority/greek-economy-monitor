@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-29, addresses
+
+- Every tab and indicator has its own address (`/greek-economy/wages/`), as a real file with its own title, description and text for search engines and shared links. Old `#` links still open the right view.
+- `sitemap.xml` with all the addresses.
+- Share picture and text no longer give the number of indicators.
+
 ## 2026-12-29, recession page
 
 - New tab "Κίνδυνος ύφεσης": 14 Greek indicators in one list, each with a chart next to past recessions and a note that they do not predict one. No threshold, score or probability.

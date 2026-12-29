@@ -5,7 +5,7 @@ import { num, period, signed } from "../lib/format";
 import { COSTS, costs, HARDSHIPS, hardship, line, type Cost } from "../lib/households";
 import { byId, slug } from "../lib/indicators";
 import type { Costs } from "../lib/types";
-import { useStored } from "../lib/navigation";
+import { href, useStored } from "../lib/navigation";
 import { ChartCanvas } from "./ChartCanvas";
 import { Tile } from "./Charts";
 import { Dumbbell } from "./Versus";
@@ -46,7 +46,7 @@ export function Households() {
           <h3>Το εισόδημα και οι δυσκολίες</h3><p>Το εισόδημα είναι μέσος όρος για όλη τη χώρα, οπότε δεν δείχνει πώς μοιράζεται. Τα ελληνικά στοιχεία από το 2024 είναι προσωρινά και μπορεί να αλλάξουν. Οι δυσκολίες βγαίνουν από έρευνα σε νοικοκυριά. Στην έρευνα του 2025 το έκτακτο έξοδο ήταν περίπου 500 € στην Ελλάδα. Το ποσό διαφέρει από χώρα σε χώρα.</p>
         </div>
       </details>
-      <nav className="related" aria-label="Σχετικοί δείκτες"><h2>Σχετικοί δείκτες</h2><p>{MORE.map((id) => <a key={id} href={`#${slug(id)}`}>{byId(id).name}</a>)}</p></nav>
+      <nav className="related" aria-label="Σχετικοί δείκτες"><h2>Σχετικοί δείκτες</h2><p>{MORE.map((id) => <a key={id} href={href(slug(id))}>{byId(id).name}</a>)}</p></nav>
     </div>
   );
 }
@@ -93,7 +93,7 @@ function WagesAndPrices() {
         <ChartCanvas input={input} className="main-canvas" label={`Από το ${base} έως ${period(costs.period, true)}: μισθοί ανά ώρα ${signed(wages, 1)}%, ${chosen.name} ${signed(change[chosen.id], 1)}%.`} />
         <div className="main-foot">
           <p>Πηγή: {used.map((s, i) => <span key={s.url}>{i > 0 && " · "}<a href={s.url} target="_blank" rel="noreferrer">{s.label_el}</a></span>)} · Υπολογισμοί MoneyMinority.</p>
-          <a className="explore" href={`#${slug(chosen.indicator ?? "wages")}`}>{byId(chosen.indicator ?? "wages").name}, περισσότερα →</a>
+          <a className="explore" href={href(slug(chosen.indicator ?? "wages"))}>{byId(chosen.indicator ?? "wages").name}, περισσότερα →</a>
         </div>
       </figure>
     </section>

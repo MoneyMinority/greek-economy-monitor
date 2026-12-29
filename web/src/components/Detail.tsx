@@ -4,7 +4,7 @@ import { geoName } from "../lib/countries";
 import { info, nextRelease, updatedAt } from "../lib/data";
 import { figure, period, when } from "../lib/format";
 import { INDICATORS, slug, type Indicator } from "../lib/indicators";
-import { cameFrom, goBack } from "../lib/navigation";
+import { cameFrom, goBack, href } from "../lib/navigation";
 import { CHARTS_NAME } from "./Charts";
 import { ChartPanel } from "./ChartPanel";
 import { Delta, headline } from "./Figures";
@@ -20,7 +20,7 @@ export function Detail({ ind }: { ind: Indicator }) {
   const related = INDICATORS.filter((i) => i.group === ind.group && i !== ind);
   // Tourism has no euro area total, only one for the whole EU.
   const eu = !ea && f?.comparison?.values.EU27;
-  const from = cameFrom(), [back, name] = from === "charts" ? ["#charts", CHARTS_NAME] : from === "households" ? ["#households", "Νοικοκυριά"] : from === "recession" ? ["#recession", RISK_NAME] : ["#indicators", "Όλοι οι δείκτες"];
+  const from = cameFrom(), [back, name] = from === "charts" ? [href("charts"), CHARTS_NAME] : from === "households" ? [href("households"), "Νοικοκυριά"] : from === "recession" ? [href("recession"), RISK_NAME] : [href("indicators"), "Όλοι οι δείκτες"];
   return (
     <div className="wrap detail">
       <a className="back" href={back} onClick={(e) => { if (!e.metaKey && !e.ctrlKey && !e.shiftKey && goBack()) e.preventDefault(); }}>← {name}</a>
@@ -50,7 +50,7 @@ export function Detail({ ind }: { ind: Indicator }) {
         )}
         </details>
       )}
-      {related.length > 0 && <nav className="related" aria-label="Σχετικοί δείκτες"><h2>Σχετικοί δείκτες</h2><p>{related.map((i) => <a key={i.id} href={`#${slug(i.id)}`}>{i.name}</a>)}</p></nav>}
+      {related.length > 0 && <nav className="related" aria-label="Σχετικοί δείκτες"><h2>Σχετικοί δείκτες</h2><p>{related.map((i) => <a key={i.id} href={href(slug(i.id))}>{i.name}</a>)}</p></nav>}
     </div>
   );
 }

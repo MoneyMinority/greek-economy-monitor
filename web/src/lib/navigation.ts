@@ -4,6 +4,7 @@
  */
 import { useState, useSyncExternalStore } from "react";
 import { setCountries } from "./countries";
+import { INDICATORS, slug } from "./indicators";
 
 const PREFIX = "gem:";
 const memory = new Map<string, unknown>();
@@ -22,18 +23,42 @@ export function useStored<T>(key: string, initial: T): [T, (v: T) => void] {
   return [value, (v) => { put(key, v); set(v); }];
 }
 
-/** The two collections an indicator can be opened from. The old address #economy still works. */
+/** The collections an indicator can be opened from. */
 export type Collection = "overview" | "charts" | "households" | "recession";
 interface Entry { id: number; at: number }
 let entry: Entry = { id: 0, at: 0 };
 let address = "";
+/** Every view with an address of its own, besides the overview. */
+export const VIEWS = ["charts", "households", "recession", "methodology", ...INDICATORS.map((i) => slug(i.id))];
+const KNOWN = new Set(VIEWS);
 const listeners = new Set<() => void>();
 
-export const viewOf = (hash: string) => { const v = hash.replace(/^#/, "").split("/")[0]; return v === "economy" ? "charts" : v; };
+/**
+ * Every view has its own address, /greek-economy/wages/, which the build writes as a real file (prerender.mjs).
+ * The one-file version has no folders, so there a view is a hash: #wages.
+ */
+const FOLDERS = import.meta.env.MODE !== "single", BASE = import.meta.env.BASE_URL;
+/** Link to a view: "" is the overview, "indicators" the table on it. `countries` opens the chart with them. */
+export function href(view: string, countries: string[] = []): string {
+  const extra = countries.join("-");
+  if (!FOLDERS) return `#${view}${extra && `/${extra}`}`;
+  return view === "" ? BASE : view === "indicators" ? `${BASE}#indicators` : `${BASE}${view}/${extra && `#${extra}`}`;
+}
+/** Reads an address. Until 2026-12-29 every view was a hash on the overview, and those links must keep working. */
+export function readAddress(path: string, hash: string, base = BASE): { view: string; countries: string[]; old: boolean } {
+  const folder = FOLDERS && path.startsWith(base) ? path.slice(base.length).replace(/(^|\/)index\.html$/, "").replace(/\/$/, "") : "";
+  const [first = "", second = ""] = hash.replace(/^#/, "").split("/");
+  const list = (s: string) => s.split("-").filter(Boolean);
+  if (folder) return { view: folder, countries: list(first), old: false };
+  const view = first === "economy" ? "charts" : first;
+  return { view, countries: list(second), old: FOLDERS && view !== "" && view !== "indicators" };
+}
 export const collectionOf = (view: string): Collection | null => (view === "charts" || view === "households" || view === "recession" ? view : view === "" || view === "indicators" ? "overview" : null);
 
 function enter(): boolean {
   const known = history.state?.gem as Entry | undefined;
+  const now = readAddress(location.pathname, location.hash);
+  if (now.old && KNOWN.has(now.view)) try { history.replaceState(history.state, "", href(now.view, now.countries)); } catch { /* embedded page */ }
   if (known) entry = known;
   else {
     entry = { id: get("last-id", 0) + 1, at: address === "" && entry.id === 0 ? 0 : entry.at + 1 };
@@ -41,9 +66,8 @@ function enter(): boolean {
     if (entry.at === 0) put("from", null); // a link opened from elsewhere has no collection behind it
     try { history.replaceState({ ...history.state, gem: entry }, ""); } catch { /* embedded page */ }
   }
-  const [, countries] = location.hash.slice(1).split("/");
-  if (countries && !known) setCountries(countries.split("-"));
-  address = viewOf(location.hash);
+  if (now.countries.length && !known) setCountries(now.countries);
+  address = now.view;
   const c = collectionOf(address);
   if (c) put("from", { collection: c, entry });
   return known != null;
@@ -56,16 +80,21 @@ export function startNavigation() {
   let saved = false; // a link to "#" makes the browser scroll to the top before the event
   const save = () => { if (!saved) put(`scroll:${entry.id}`, Math.round(scrollY)); saved = false; };
   addEventListener("pagehide", save);
-  addEventListener("hashchange", () => { save(); enter(); listeners.forEach((f) => f()); });
-  // Inside an embedded frame "#x" can resolve against the host page, so set the hash directly.
+  const moved = () => { save(); enter(); listeners.forEach((f) => f()); };
+  addEventListener(FOLDERS ? "popstate" : "hashchange", moved);
   addEventListener("click", (e) => {
-    const href = (e.target as Element).closest?.("a")?.getAttribute("href");
-    if (e.defaultPrevented || !href?.startsWith("#") || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    const to = (e.target as Element).closest?.("a")?.getAttribute("href");
+    if (e.defaultPrevented || !to?.startsWith(FOLDERS ? BASE : "#") || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     e.preventDefault();
-    if (location.hash.slice(1) === href.slice(1)) scrollTo(0, 0); else { save(); saved = true; location.hash = href; }
+    if (FOLDERS) {
+      if (location.pathname + location.hash === to) scrollTo(0, 0); else { save(); history.pushState(null, "", to); enter(); listeners.forEach((f) => f()); }
+    // Inside an embedded frame "#x" can resolve against the host page, so set the hash directly.
+    } else if (location.hash.slice(1) === to.slice(1)) scrollTo(0, 0); else { save(); saved = true; location.hash = to; }
   });
 }
-export const useAddress = () => useSyncExternalStore((f) => { listeners.add(f); return () => listeners.delete(f); }, () => address, () => "");
+export const useAddress = () => useSyncExternalStore((f) => { listeners.add(f); return () => listeners.delete(f); }, () => address, () => address);
+/** For the build, which writes one file per view. */
+export const setAddress = (view: string) => { address = view; };
 /** Where this history entry was left, or undefined on a first visit. */
 export const savedScroll = () => get<number | undefined>(`scroll:${entry.id}`, undefined);
 

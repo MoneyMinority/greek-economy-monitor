@@ -1,28 +1,51 @@
 /**
- * After `vite build`: writes the overview into dist/index.html, so that search engines and
- * readers without JavaScript get the text and the latest values. In the browser React replaces it.
+ * After `vite build`: writes every view as a real file, dist/index.html for the overview and
+ * dist/<view>/index.html for the rest, so that search engines, shared links and readers without
+ * JavaScript get its text, title and latest values. In the browser React replaces it.
+ * Also writes sitemap.xml with all the addresses.
  */
-import { readFileSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { createElement } from "react";
 import { renderToString } from "react-dom/server";
 import { createServer } from "vite";
 
 const root = fileURLToPath(new URL(".", import.meta.url));
-const file = `${root}dist/index.html`;
-// A shared link to one indicator must not flash the overview before React starts.
+const base = process.env.BASE_PATH ?? "/greek-economy/", SITE = "https://moneyminority.com";
+// An old link such as #wages lands on the overview file; it must not flash the overview before React starts.
 const CLEAR = '<script>if(location.hash.length>1)document.getElementById("root").textContent=""</script>';
-const EMPTY = '<div id="root"></div>';
+const esc = (s) => s.replaceAll("&", "&amp;").replaceAll('"', "&quot;").replaceAll("<", "&lt;");
 
-globalThis.location = { hash: "", href: "" }; // the overview is the address without a hash
-const server = await createServer({ root, mode: "production", appType: "custom", server: { middlewareMode: true, hmr: false, ws: false }, optimizeDeps: { noDiscovery: true } });
+globalThis.location = { hash: "", href: "", pathname: base };
+// The base is given here because the dev server that loads the components would otherwise use "/".
+const server = await createServer({ root, base, mode: "production", appType: "custom", server: { middlewareMode: true, hmr: false, ws: false }, optimizeDeps: { noDiscovery: true } });
 try {
   const { Page } = await server.ssrLoadModule("/src/components/Page.tsx");
-  const body = renderToString(createElement(Page));
-  const html = readFileSync(file, "utf8");
-  if (!html.includes(EMPTY)) throw new Error("dist/index.html has no empty root");
-  writeFileSync(file, html.replace(EMPTY, () => `<div id="root">${body}</div>${CLEAR}`));
-  console.log(`prerendered dist/index.html (${Math.round(body.length / 1024)} kB)`);
+  const { VIEWS, href, setAddress } = await server.ssrLoadModule("/src/lib/navigation.ts");
+  const { pageOf } = await server.ssrLoadModule("/src/lib/pages.ts");
+  const { updatedAt } = await server.ssrLoadModule("/src/lib/data.ts");
+  const template = readFileSync(`${root}dist/index.html`, "utf8");
+  const put = (html, pattern, value) => {
+    if (html.match(new RegExp(pattern, "g"))?.length !== 1) throw new Error(`index.html: ${pattern} must be there once`);
+    return html.replace(pattern, (_, before, after) => before + value + after);
+  };
+  const views = ["", ...VIEWS], urls = views.map((v) => SITE + href(v));
+  views.forEach((view, i) => {
+    setAddress(view);
+    const body = renderToString(createElement(Page)), { title, heading, description } = pageOf(view);
+    let html = put(template, /(<div id="root">)(<\/div>)/, body);
+    if (view === "") html = html.replace("</noscript>", () => `</noscript>${CLEAR}`);
+    html = put(html, /(<title>)[^<]*(<\/title>)/, esc(title));
+    html = put(html, /(<meta name="description" content=")[^"]*(")/, esc(description));
+    html = put(html, /(<link rel="canonical" href=")[^"]*(")/, urls[i]);
+    html = put(html, /(<meta property="og:title" content=")[^"]*(")/, esc(heading));
+    html = put(html, /(<meta property="og:description" content=")[^"]*(")/, esc(description));
+    html = put(html, /(<meta property="og:url" content=")[^"]*(")/, urls[i]);
+    mkdirSync(`${root}dist/${view}`, { recursive: true });
+    writeFileSync(`${root}dist/${view ? `${view}/` : ""}index.html`, html);
+  });
+  writeFileSync(`${root}dist/sitemap.xml`, `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((u) => `  <url><loc>${u}</loc><lastmod>${updatedAt}</lastmod></url>`).join("\n")}\n</urlset>\n`);
+  console.log(`prerendered ${views.length} pages and sitemap.xml`);
 } finally {
   await server.close();
 }

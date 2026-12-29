@@ -4,7 +4,7 @@ import type { ChartInput } from "../lib/chart-data";
 import { info, isLoaded, load, series, type Geo } from "../lib/data";
 import { figure, lowerFirst, when } from "../lib/format";
 import { chartView, GROUPS, INDICATORS, slug, titleOf, type Indicator } from "../lib/indicators";
-import { useStored } from "../lib/navigation";
+import { href, useStored } from "../lib/navigation";
 import { ChartCanvas, LoadFailed } from "./ChartCanvas";
 import { headline } from "./Figures";
 import { Ranges } from "./Ranges";
@@ -48,7 +48,7 @@ export function Tile({ ind, years }: { ind: Indicator; years: number }) {
   const open = (e: React.MouseEvent) => { if (!(e.target as Element).closest("a, button")) (e.currentTarget.querySelector("a") as HTMLElement).click(); };
   return (
     <article className="tile" onClick={open}>
-      <h3><a href={`#${slug(ind.id)}`}>{titleOf(ind, spec)}</a></h3>
+      <h3><a href={href(slug(ind.id))}>{titleOf(ind, spec)}</a></h3>
       <p>{ind.name}, {spec.note}{ind.refLine && `. Διακεκομμένη: ${lowerFirst(ind.refLine.label)}`}</p>
       {!info(ind.id) || !last ? <div className="state">Μη διαθέσιμο</div>
         : wait && failed ? <LoadFailed retry={() => setFailed(false)} height={HEIGHT} />

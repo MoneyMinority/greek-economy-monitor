@@ -3,7 +3,7 @@ import { useMemo } from "react";
 import { spikeLimit } from "../lib/chart-data";
 import { END } from "../lib/data";
 import { figure, period, when } from "../lib/format";
-import { useStored } from "../lib/navigation";
+import { href, useStored } from "../lib/navigation";
 import { chartOf, episodes, monitor, recent, ROWS, shown, START, YEARS, type Row } from "../lib/recession";
 import { ChartCanvas } from "./ChartCanvas";
 
@@ -45,7 +45,7 @@ function Open({ row }: { row: Row }) {
       )}
       <div className="main-foot">
         <p>Πηγή: <a href={row.source.url} target="_blank" rel="noreferrer">{row.source.label}</a>{row.computed && " · Υπολογισμοί MoneyMinority"}</p>
-        {row.page && <a className="explore" href={row.page}>Περισσότερα για τον δείκτη →</a>}
+        {row.page && <a className="explore" href={href(row.page)}>Περισσότερα για τον δείκτη →</a>}
       </div>
     </div>
   );

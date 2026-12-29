@@ -5,7 +5,7 @@ import { saveBlob } from "../lib/save";
 import { period, value, when } from "../lib/format";
 import { addCountry, chosen, colourKey, FIRST, geoName, MAX_EXTRA, removeCountry, useSlots } from "../lib/countries";
 import { chartView, slug, titleOf, type Indicator } from "../lib/indicators";
-import { useStored } from "../lib/navigation";
+import { href, useStored } from "../lib/navigation";
 import { ChartCanvas, LoadFailed } from "./ChartCanvas";
 import { RangeStrip } from "./Figures";
 import { Ranges } from "./Ranges";
@@ -67,7 +67,7 @@ function Panel({ ind, height, heading: Title = "h3", plain }: Props) {
   const toggle = (g: Geo) => setHidden((h) => (h.includes(g) ? h.filter((x) => x !== g) : geos.length > 1 ? [...h, g] : h));
   const rows = chartSeries(input);
   const share = async () => {
-    try { await navigator.clipboard.writeText(`${location.href.split("#")[0]}#${slug(ind.id)}${extras.length ? `/${extras.join("-")}` : ""}`); setCopied(true); setTimeout(() => setCopied(false), 2000); } catch { setCopied(false); }
+    try { await navigator.clipboard.writeText(new URL(href(slug(ind.id), extras), location.href).href); setCopied(true); setTimeout(() => setCopied(false), 2000); } catch { setCopied(false); }
   };
 
   const lastOf = (g: Geo) => lastPoint(rows.find((r) => r.geo === g)?.pts ?? series(ind.id, g, spec.view));
@@ -170,7 +170,7 @@ function Panel({ ind, height, heading: Title = "h3", plain }: Props) {
         {late.length > 0 && <p className="late">Τα νέα στοιχεία από την πηγή έχουν καθυστερήσει. Δείχνουμε τα τελευταία επιβεβαιωμένα.</p>}
         <div className="chart-meta">
           <p>Πηγή: <a href={file.source_url} target="_blank" rel="noreferrer">{sourceName(file)} ({file.retrieval.dataset ?? file.retrieval.flow ?? file.source_url.split("/").pop()})</a>{ours(file, spec.view) ? ", υπολογισμοί MoneyMinority" : ""}. Τελευταία παρατήρηση: {when(lastPoint(series(ind.id, available[0], spec.view))!.p, spec, true)}.</p>
-          {!plain && <a className="explore" href={`#${slug(ind.id)}`}>Όλα για τον δείκτη →</a>}
+          {!plain && <a className="explore" href={href(slug(ind.id))}>Όλα για τον δείκτη →</a>}
         </div>
       </div>
       {exportFailed && <p className="late" role="alert">Η λήψη εικόνας δεν άνοιξε. Έλεγξε τη σύνδεση και δοκίμασε ξανά.</p>}

@@ -47,7 +47,7 @@ const TEXTS: (Text | Own)[] = [
   { id: "bond_spread", note: "ελληνικό 10ετές μείον γερμανικό", worst: "max", read: "Δείχνει πόσο πρόσθετο ρίσκο βλέπουν οι επενδυτές στην Ελλάδα. Ήταν στο κέντρο της κρίσης χρέους." },
 ];
 
-export interface Row extends Text { name: string; ind: Indicator; geo: Geo; pts: Point[]; last: { p: string; v: number }; source: { label: string; url: string }; computed: boolean; /** Its own page, when it is one of the site's indicators. */ page?: string }
+export interface Row extends Text { name: string; ind: Indicator; geo: Geo; pts: Point[]; last: { p: string; v: number }; source: { label: string; url: string }; computed: boolean; /** Address of its own page, when it is one of the site's indicators. */ page?: string }
 
 function own(t: Own): Row | undefined {
   const m = monitor?.indicators[t.id];
@@ -59,7 +59,7 @@ function own(t: Own): Row | undefined {
 function listed(t: Text): Row | undefined {
   const f = info(t.id), h = f?.headline_values.EL, ind = byId(t.id);
   if (!f || !h) return;
-  return { ...t, name: ind.name, ind, geo: "EL", pts: series(t.id, "EL", ind.views[0].view), last: { p: h.period, v: h.value }, source: { label: sourceName(f), url: f.source_url }, computed: ind.views[0].view !== "original" || Boolean(f.computed), page: `#${slug(t.id)}` };
+  return { ...t, name: ind.name, ind, geo: "EL", pts: series(t.id, "EL", ind.views[0].view), last: { p: h.period, v: h.value }, source: { label: sourceName(f), url: f.source_url }, computed: ind.views[0].view !== "original" || Boolean(f.computed), page: slug(t.id) };
 }
 /** A series that the pipeline does not have is left out, never replaced. */
 export const ROWS: Row[] = TEXTS.flatMap((t) => ("unit" in t ? own(t) : listed(t)) ?? []);

@@ -23,15 +23,15 @@ Another folder on the server: `BASE_PATH=/other/ npm run build`. New data needs 
 | Address | View |
 |---|---|
 | `/greek-economy/` | Overview |
-| `/greek-economy/#charts` | All charts by topic. `#economy`, the first address, still works |
 | `/greek-economy/#indicators` | Overview, at the table |
-| `/greek-economy/#methodology` | Sources and rules |
-| `/greek-economy/#real-gdp` | One indicator: the ID with hyphens |
-| `/greek-economy/#real-gdp/DE-IT` | The same, compared with Germany and Italy |
+| `/greek-economy/charts/`, `households/`, `recession/` | The other tabs |
+| `/greek-economy/methodology/` | Sources and rules |
+| `/greek-economy/real-gdp/` | One indicator: the ID with hyphens |
+| `/greek-economy/real-gdp/#DE-IT` | The same, compared with Germany and Italy |
 
-A data update changes only `index.html` and `data/`. The scripts keep their names, so a page that is open during an update keeps working.
+Each address is a real file, `dist/<view>/index.html`, written by `prerender.mjs` with its own text, title and description (`src/lib/pages.ts`). WordPress therefore does not have to route anything below the folder. Links are made with `href()` in `src/lib/navigation.ts`. The first addresses were hashes (`#real-gdp/DE-IT`, `#economy`); they still open the right view. The one-file version keeps hashes, because it has no folders.
 
-They are hashes so that WordPress does not have to route anything below the folder.
+`dist/sitemap.xml` lists all the addresses.
 
 ## Where things are
 

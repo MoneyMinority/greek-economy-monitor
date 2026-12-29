@@ -6,11 +6,12 @@ Checked from outside on 2026-12-29: moneyminority.com runs WordPress on Hostinge
 
 ## The package
 
-`npm run build` in `web/` writes `web/dist/`: static files for `/greek-economy/`, about 3 MB. There is no PHP and no database. It contains:
+`npm run build` in `web/` writes `web/dist/`: static files for `/greek-economy/`, about 10 MB. There is no PHP and no database. It contains:
 
-- `index.html` with the overview already rendered as text (`web/prerender.mjs`), so search engines and readers without JavaScript see the latest values
+- `index.html` for the overview and a folder with an `index.html` for every tab and indicator, already rendered as text (`web/prerender.mjs`), so search engines and readers without JavaScript see the latest values
 - `assets/`: scripts, styles, fonts and data. Names change with the content
 - `og-image.png`: picture for shared links
+- `sitemap.xml`: all the addresses, for search engines
 - `.htaccess`: caching rules for this folder only
 
 Every successful run of **Update data** on GitHub also keeps the package: open the run, section **Artifacts**, `website`. It is a zip with one folder, `greek-economy`.
@@ -32,7 +33,7 @@ For another folder: `BASE_PATH=/other/ npm run build`. Change the canonical, `og
 ### Checks after the upload
 
 - `https://moneyminority.com/greek-economy/` opens; without the last slash it redirects to the same `https` address
-- `/greek-economy/#unemployment-rate/DE-IT` opens unemployment with Germany and Italy
+- `/greek-economy/unemployment-rate/#DE-IT`, and the old `/greek-economy/#unemployment-rate/DE-IT`, open unemployment with Germany and Italy
 - The page opens on a phone, and an image and a CSV download work
 - The home page, an article and `/en/` work as before
 - The response of `/greek-economy/` has `Cache-Control: no-cache`
@@ -57,7 +58,7 @@ A and B cannot both use `/greek-economy/`: a real folder hides the WordPress pag
 
 | Area | A | B |
 |---|---|---|
-| Routing | The standard WordPress rules skip files and folders that exist. Never create a WordPress page with the slug `greek-economy`. All views are `#` addresses, so nothing below the folder needs routing | A normal page |
+| Routing | The standard WordPress rules skip files and folders that exist. Never create a WordPress page with the slug `greek-economy`. Every view is a real file in its own folder, so nothing below the folder needs a rewrite rule | A normal page |
 | Languages (WPML) | Does not run for the folder. The page exists in Greek only | Exclude the page from translation, or WPML may offer an empty English one |
 | CSS and JavaScript | The theme and plugins do not load | Separated by the frame. Exclude the plugin's script from LiteSpeed's "JS Combine" and "JS Defer" |
 | LiteSpeed Cache | Caches WordPress pages only | Purge the page after changing the shortcode |

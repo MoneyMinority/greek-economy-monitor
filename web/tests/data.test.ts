@@ -14,6 +14,8 @@ import { pace } from "../src/components/Figures";
 import { verdict } from "../src/components/Households";
 import { COSTS, costs, HARDSHIPS, hardship, line } from "../src/lib/households";
 import { ABOUT } from "../src/lib/about";
+import { href, readAddress, VIEWS } from "../src/lib/navigation";
+import { pageOf } from "../src/lib/pages";
 import { episodes, RECESSIONS, ROWS as rows, shown } from "../src/lib/recession";
 
 const GEOS: Geo[] = ["EL", "EA"];
@@ -156,5 +158,29 @@ describe("recession risk", () => {
   it.each(rows.map((r) => [r.id, r] as const))("%s: the worst value is not better than the first", (_, r) => {
     const names = shown.map((x) => x.name);
     for (const e of episodes(r)) { expect(names).toContain(e.name); expect(r.worst === "min" ? e.worst.v! <= e.start.v! : e.worst.v! >= e.start.v!).toBe(true); }
+  });
+});
+
+describe("addresses", () => {
+  const base = import.meta.env.BASE_URL;
+  it("reads back every address it writes, with and without countries", () => {
+    for (const v of ["", "indicators", ...VIEWS]) for (const c of v === "" || v === "indicators" ? [[]] : [[], ["DE", "IT"]]) {
+      const u = new URL(href(v, c), "https://example.org");
+      expect(readAddress(u.pathname, u.hash)).toEqual({ view: v, countries: c, old: false });
+    }
+  });
+  it("still opens the hash links shared before every view had a folder", () => {
+    expect(readAddress(base, "#real-gdp/DE-IT")).toEqual({ view: "real-gdp", countries: ["DE", "IT"], old: true });
+    expect(readAddress(base, "#recession")).toMatchObject({ view: "recession", old: true });
+    expect(readAddress(base, "#economy")).toMatchObject({ view: "charts", old: true });
+  });
+  it("accepts the address without the last slash and with the file name", () => {
+    for (const p of ["wages", "wages/", "wages/index.html"]) expect(readAddress(base + p, "").view).toBe("wages");
+    expect(readAddress(`${base}index.html`, "").view).toBe("");
+  });
+  it("gives every address its own title and description, without values that would grow old", () => {
+    const pages = ["", ...VIEWS].map(pageOf);
+    for (const k of ["title", "description"] as const) expect(new Set(pages.map((p) => p[k])).size).toBe(pages.length);
+    for (const p of pages) expect(p.description).not.toMatch(/\d,\d|—|–/);
   });
 });

@@ -4,7 +4,7 @@ import { FIRST, geoName } from "../lib/countries";
 import { info, series, type Geo } from "../lib/data";
 import { num, signed, value, when } from "../lib/format";
 import { byId, slug } from "../lib/indicators";
-import { useStored } from "../lib/navigation";
+import { href, useStored } from "../lib/navigation";
 import { longUnit } from "./Figures";
 import { Tip } from "./Tip";
 
@@ -82,7 +82,7 @@ export function Versus() {
         : name}</h2>
       <p className="versus-sub">{ea ? "Όσο πιο μακριά βρίσκονται οι δύο τελείες, τόσο περισσότερο διαφέρουμε από τον μέσο όρο της Ευρωζώνης." : "Όσο πιο μακριά βρίσκονται οι δύο τελείες, τόσο μεγαλύτερη είναι η διαφορά. Διαφορές στους ορισμούς αναφέρονται στη σελίδα κάθε δείκτη."}</p>
       <p className="versus-keys" aria-hidden="true"><span><i className="dot dot-EL" />Ελλάδα</span><span><i className="dot dot-EA" />{name}</span></p>
-      <Dumbbell name={name} rows={rows.map((r) => ({ id: r.ind.id, name: r.ind.name, href: `#${slug(r.ind.id)}`, el: r.el, other: r.ea, decimals: r.spec.decimals, show: r.f, unit: (n) => longUnit(r.ind, n),
+      <Dumbbell name={name} rows={rows.map((r) => ({ id: r.ind.id, name: r.ind.name, href: href(slug(r.ind.id)), el: r.el, other: r.ea, decimals: r.spec.decimals, show: r.f, unit: (n) => longUnit(r.ind, n),
         note: `${r.ind.counts ? `${r.ind.counts}, ` : ""}${r.spec.growth ? "σε σχέση με πέρυσι, " : ""}${when(r.p, r.spec)}` }))} />
       {empty.length > 0 && <p className="db-none">{name}, χωρίς στοιχεία: {empty.join(", ")}.</p>}
       {other === "DE" && <p className="db-none">Το spread μετριέται από τη Γερμανία, γι' αυτό δεν εμφανίζεται.</p>}
