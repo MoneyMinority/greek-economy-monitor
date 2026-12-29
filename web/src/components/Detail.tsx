@@ -26,11 +26,11 @@ export function Detail({ ind }: { ind: Indicator }) {
       <h1>{ind.name}</h1>
       {last && (
         <div className="detail-now">
-          <div><p className="detail-value">{figure(last.v, spec)}</p><p className="detail-when">{spec.growth ? "σε σχέση με πέρυσι, " : ""}{when(last.p, spec.view, true)}</p></div>
+          <div><p className="detail-value">{figure(last.v, spec)}</p><p className="detail-when">{spec.growth ? "σε σχέση με πέρυσι, " : ""}{when(last.p, spec, true)}</p></div>
           <dl>
             <div><dt>Διαφορά</dt><dd><Delta ind={ind} /></dd></div>
-            {geo === "EL" && ea && <div><dt>Ευρωζώνη</dt><dd><b>{figure(ea.value, spec)}</b> <span className="muted">{period(ea.period, true)}</span></dd></div>}
-            {f?.comparison && typeof eu === "number" && <div><dt>{geoName("EU27")}</dt><dd><b>{figure(eu, spec)}</b> <span className="muted">{when(f.comparison.period, spec.view, true)}</span></dd></div>}
+            {geo === "EL" && ea && <div><dt>Ευρωζώνη</dt><dd><b>{figure(ea.value, spec)}</b> <span className="muted">{when(ea.period, spec, true)}</span></dd></div>}
+            {f?.comparison && typeof eu === "number" && <div><dt>{geoName("EU27")}</dt><dd><b>{figure(eu, spec)}</b> <span className="muted">{when(f.comparison.period, spec, true)}</span></dd></div>}
           </dl>
         </div>
       )}

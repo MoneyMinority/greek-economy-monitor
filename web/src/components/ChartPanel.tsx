@@ -1,6 +1,6 @@
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { chartSeries, spikeLimit, type ChartInput } from "../lib/chart-data";
-import { countriesLoaded, countryNotes, info, isLoaded, isOverdue, lastPoint, load, loadCountries, series, sourceName, type Geo } from "../lib/data";
+import { countriesLoaded, countryNotes, info, isLoaded, isOverdue, lastPoint, load, ours, loadCountries, series, sourceName, type Geo } from "../lib/data";
 import { saveBlob } from "../lib/save";
 import { period, value, when } from "../lib/format";
 import { addCountry, chosen, colourKey, FIRST, geoName, MAX_EXTRA, removeCountry, useSlots } from "../lib/countries";
@@ -83,7 +83,7 @@ function Panel({ ind, height, heading: Title = "h3", plain }: Props) {
             <input type="checkbox" checked={geos.includes(g)} onChange={() => (g === "EL" || g === "EA" ? toggle(g) : removeCountry(g))} />
             <span className={`key key-${colourKey(g)}`} aria-hidden="true" />
             <span className="compare-name">{ind.step ? "Ευρωζώνη (ενιαίο)" : geoName(g)}</span>
-            {last && <span className="compare-val"><span className="num">{value(last.v, spec.unit, spec.decimals)}</span>{(!extras.length || last.p !== lastOf("EL")?.p) && <> <span className="muted">{when(last.p, spec.view)}</span></>}</span>}
+            {last && <span className="compare-val"><span className="num">{value(last.v, spec.unit, spec.decimals)}</span>{(!extras.length || last.p !== lastOf("EL")?.p) && <> <span className="muted">{when(last.p, spec)}</span></>}</span>}
           </label>
         );
       })}
@@ -107,8 +107,8 @@ function Panel({ ind, height, heading: Title = "h3", plain }: Props) {
     const hi = ok.reduce((a, b) => (b.v! > a.v! ? b : a)), lo = ok.reduce((a, b) => (b.v! < a.v! ? b : a));
     return (
       <dl className="facts" key={r.geo}>
-        <div><dt>Υψηλότερη τιμή περιόδου</dt><dd><span className="num">{value(hi.v, spec.unit, spec.decimals)}</span> <span className="muted">{when(hi.p, spec.view)}</span></dd></div>
-        <div><dt>Χαμηλότερη τιμή περιόδου</dt><dd><span className="num">{value(lo.v, spec.unit, spec.decimals)}</span> <span className="muted">{when(lo.p, spec.view)}</span></dd></div>
+        <div><dt>Υψηλότερη τιμή περιόδου</dt><dd><span className="num">{value(hi.v, spec.unit, spec.decimals)}</span> <span className="muted">{when(hi.p, spec)}</span></dd></div>
+        <div><dt>Χαμηλότερη τιμή περιόδου</dt><dd><span className="num">{value(lo.v, spec.unit, spec.decimals)}</span> <span className="muted">{when(lo.p, spec)}</span></dd></div>
       </dl>
     );
   });
@@ -158,10 +158,10 @@ function Panel({ ind, height, heading: Title = "h3", plain }: Props) {
       {!more && <p className="keys">{geos.map((g) => <span key={g}><i className={`key key-${colourKey(g)}`} />{ind.step ? "Ευρωζώνη (ενιαίο)" : geoName(g)}</span>)}{ind.refLine && spec === ind.views[0] && <span className="ref-key"><i className="key" />{ind.refLine.label}</span>}</p>}
       <div className="chart-main">
         {!rows.length ? <div className="state" role="status">Δεν υπάρχουν στοιχεία σε αυτό το διάστημα.</div> : mode === "chart"
-          ? <ChartCanvas input={input} className="chart-canvas" height={height} label={`${ind.name}: ${rows.map((r) => { const l = r.pts.filter((p) => p.v != null).at(-1)!; return `${geoName(r.geo)} ${value(l.v, spec.unit, spec.decimals)}, ${when(l.p, spec.view, true)}`; }).join(". ")}. Οι τιμές υπάρχουν και σε πίνακα, στα «Περισσότερα».`} />
+          ? <ChartCanvas input={input} className="chart-canvas" height={height} label={`${ind.name}: ${rows.map((r) => { const l = r.pts.filter((p) => p.v != null).at(-1)!; return `${geoName(r.geo)} ${value(l.v, spec.unit, spec.decimals)}, ${when(l.p, spec, true)}`; }).join(". ")}. Οι τιμές υπάρχουν και σε πίνακα, στα «Περισσότερα».`} />
           : <DataTable rows={rows} height={height} fmt={(v) => value(v, spec.unit, spec.decimals)} />}
         {spike && mode === "chart" && spike.clipped.length > 0 && (
-          <p className="chart-note">Ο άξονας σταματά στο {value(spike.limit, spec.unit, 0)}. Εκτός κλίμακας: {when(spike.clipped[0].p, spec.view, true)}, {value(spike.clipped[0].v, spec.unit, 0)}{spike.clipped.length > 1 ? ` και ${spike.clipped.length - 1} ακόμη τιμές` : ""}.</p>
+          <p className="chart-note">Ο άξονας σταματά στο {value(spike.limit, spec.unit, 0)}. Εκτός κλίμακας: {when(spike.clipped[0].p, spec, true)}, {value(spike.clipped[0].v, spec.unit, 0)}{spike.clipped.length > 1 ? ` και ${spike.clipped.length - 1} ακόμη τιμές` : ""}.</p>
         )}
       </div>
       <div className="chart-foot">
@@ -169,7 +169,7 @@ function Panel({ ind, height, heading: Title = "h3", plain }: Props) {
         {notes.length > 0 && <details className="country-notes"><summary>Σημειώσεις για τη σύγκριση</summary><ul>{notes.map((n) => <li key={n.geo}>{n.geo && <strong>{geoName(n.geo)}. </strong>}{n.text}</li>)}</ul></details>}
         {late.length > 0 && <p className="late">Τα νέα στοιχεία από την πηγή έχουν καθυστερήσει. Δείχνουμε τα τελευταία επιβεβαιωμένα.</p>}
         <div className="chart-meta">
-          <p>Πηγή: <a href={file.source_url} target="_blank" rel="noreferrer">{sourceName(file)} ({file.retrieval.dataset ?? file.retrieval.flow ?? file.source_url.split("/").pop()})</a>{spec.view !== "original" ? ", υπολογισμοί MoneyMinority" : ""}. Τελευταία παρατήρηση: {when(lastPoint(series(ind.id, available[0], spec.view))!.p, spec.view, true)}.</p>
+          <p>Πηγή: <a href={file.source_url} target="_blank" rel="noreferrer">{sourceName(file)} ({file.retrieval.dataset ?? file.retrieval.flow ?? file.source_url.split("/").pop()})</a>{ours(file, spec.view) ? ", υπολογισμοί MoneyMinority" : ""}. Τελευταία παρατήρηση: {when(lastPoint(series(ind.id, available[0], spec.view))!.p, spec, true)}.</p>
           {!plain && <a className="explore" href={`#${slug(ind.id)}`}>Όλα για τον δείκτη →</a>}
         </div>
       </div>

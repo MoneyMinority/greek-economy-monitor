@@ -53,7 +53,7 @@ function Row({ ind, open, toggle }: { ind: Indicator; open: boolean; toggle: () 
   return (
     <Fragment>
       <tr className={`i-row${open ? " is-open" : ""}`} role="row" onClick={toggle} onPointerEnter={() => void load(ind.id).catch(() => {})}>
-        <th role="rowheader" scope="row" className="c-name"><span className="i-name">{ind.name}</span><span className="i-note">{lowerFirst(spec.label)}, {last ? when(last.p, spec.view) : "μη διαθέσιμο"}{isOverdue(ind.id, geo) && ", καθυστερεί"}</span></th>
+        <th role="rowheader" scope="row" className="c-name"><span className="i-name">{ind.name}</span><span className="i-note">{lowerFirst(spec.label)}, {last ? when(last.p, spec) : "μη διαθέσιμο"}{isOverdue(ind.id, geo) && ", καθυστερεί"}</span></th>
         <td role="cell" className="c-num c-last"><span className="num">{figure(last?.v, spec)}</span></td>
         <td role="cell" className="c-spark"><Sparkline ind={ind} /></td>
         <td role="cell" className="c-open">

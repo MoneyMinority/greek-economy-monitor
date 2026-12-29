@@ -71,7 +71,7 @@ function Figure({ id }: { id: string }) {
       <p className="fig-note">{ind.counts && `${ind.counts}, `}{lowerFirst(spec.label)}</p>
       <p className="fig-value">{last ? <>{num(last.v, spec.decimals)}{spec.unit === "percent" && <small>%</small>}</> : "–"}</p>
       <p className="fig-delta"><Delta ind={ind} /></p>
-      <p className="fig-note">{last ? when(last.p, spec.view) : "Μη διαθέσιμο"}</p>
+      <p className="fig-note">{last ? when(last.p, spec) : "Μη διαθέσιμο"}</p>
       <a className="say-go" href={`#${slug(id)}`} aria-label={`Δες περισσότερα: ${ind.name}`}>Δες περισσότερα</a>
     </div>
   );

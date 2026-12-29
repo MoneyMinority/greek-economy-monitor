@@ -52,8 +52,8 @@ function Tile({ ind, years }: { ind: Indicator; years: number }) {
       <p>{ind.name}, {spec.note}{ind.refLine && `. Διακεκομμένη: ${lowerFirst(ind.refLine.label)}`}</p>
       {!info(ind.id) || !last ? <div className="state">Μη διαθέσιμο</div>
         : wait && failed ? <LoadFailed retry={() => setFailed(false)} height={HEIGHT} />
-          : <ChartCanvas input={input} className="tile-canvas" height={HEIGHT} label={`${ind.name}, ${when(last.p, now.view, true)}: ${figure(last.v, now)}.`} />}
-      {last && <p className="tile-last"><strong>{figure(last.v, now)}</strong> {spec !== now && "σε σχέση με πέρυσι, "}{when(last.p, now.view, true)}<span className="tile-go" aria-hidden="true">Πλήρες διάγραμμα →</span></p>}
+          : <ChartCanvas input={input} className="tile-canvas" height={HEIGHT} label={`${ind.name}, ${when(last.p, now, true)}: ${figure(last.v, now)}.`} />}
+      {last && <p className="tile-last"><strong>{figure(last.v, now)}</strong> {spec !== now && "σε σχέση με πέρυσι, "}{when(last.p, now, true)}<span className="tile-go" aria-hidden="true">Πλήρες διάγραμμα →</span></p>}
     </article>
   );
 }

@@ -127,5 +127,5 @@
   .page .unit { width: 100%; justify-content: space-between; } .about > div { display: block; } .about h3 { margin-top: 10px; } .sheet { grid-template-columns: 1fr; gap: 14px; }
   .page .eco-grid { grid-template-columns: 1fr; } .tile { display: block; padding-bottom: 32px; } .page .eco-group { padding-top: 32px; } .charts-bar .keys { width: 100%; } .end { margin-top: 48px; } .end .wrap { display: block; } .end-note { margin-top: 10px; }
 }
-.db-none { font-size: 14px; }
-@container page (max-width: 700px) { .db-none { grid-column: 1 / -1; grid-row: 2; padding-bottom: 8px; } .db-row:not(.db-top) .db-plot { margin-top: 5px; } .db-zero { top: 3px; } }
+.db-none { margin-top: 12px; font-size: 14px; color: var(--ink-2); }
+@container page (max-width: 700px) { .db-row:not(.db-top) .db-plot { margin-top: 5px; } .db-zero { top: 3px; } }

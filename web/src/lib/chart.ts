@@ -74,7 +74,7 @@ export function buildOption(input: ChartInput, th: Theme, width: number, scale =
         const head = document.createElement("div");
         head.style.cssText = `font-size:12px;color:${th.muted};margin-bottom:4px`;
         const p = names.get(rows[0]?.value[0]);
-        head.textContent = p ? (ind.step ? `Από ${period(p, true)}` : when(p, spec.view, true)) : "";
+        head.textContent = p ? (ind.step ? `Από ${period(p, true)}` : when(p, spec, true)) : "";
         box.append(head);
         for (const r of rows) {
           const row = document.createElement("div");

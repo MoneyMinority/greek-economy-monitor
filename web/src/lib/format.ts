@@ -1,5 +1,5 @@
 /** Greek number and date formatting. The only place that turns values into text. */
-export type Unit = "percent" | "points" | "index" | "thousand" | "meur" | "nights";
+export type Unit = "percent" | "points" | "index" | "thousand" | "meur" | "nights" | "pp";
 
 const nf = (d: number) => new Intl.NumberFormat("el-GR", { minimumFractionDigits: d, maximumFractionDigits: d });
 const cache = new Map<number, Intl.NumberFormat>();
@@ -14,6 +14,7 @@ export function value(v: number | null | undefined, unit: Unit, d = 1): string {
   if (v == null) return "–";
   if (unit === "percent") return `${num(v, d)}%`;
   if (unit === "meur") return `${num(v / 1000, 1)} δισ. €`;
+  if (unit === "pp") return `${num(v, d)} π.μ.`;
   if (unit === "nights") return `${num(v / 1e6, d)} εκατ.`;
   if (unit === "thousand") return `${num(v, 0)} χιλ.`;
   return num(v, d);
@@ -37,7 +38,8 @@ export function period(p: string, long = false): string {
 }
 
 /** The months a value covers: three for a 3-month average, twelve for a yearly total. */
-export function when(p: string, view: string, long = false): string {
+export function when(p: string, { view, year }: { view: string; year?: boolean }, long = false): string {
+  if (year && p.includes("-Q")) return `12 μήνες έως ${SHORT[+p.slice(-1) * 3 - 1]} ${p.slice(0, 4)}`;
   if (view === "rolling_sum_12") return `12 μήνες έως ${period(p)}`;
   if (view !== "yoy_pct_avg3") return period(p, long);
   const [y, m] = p.split("-").map(Number), names = long ? FULL : SHORT, first = (m + 9) % 12;

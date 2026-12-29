@@ -5,7 +5,7 @@ import type { Transformation } from "./types";
 
 /** Which direction is good for the economy. "neutral" is never coloured. */
 export type Polarity = "up" | "down" | "neutral";
-export interface ViewSpec { view: Transformation; label: string; unit: Unit; decimals: number; note: string; /** A rate of change: shown with its sign. */ growth?: boolean; /** When the question of the headline view does not fit this one. */ title?: string }
+export interface ViewSpec { view: Transformation; label: string; unit: Unit; decimals: number; note: string; /** A rate of change: shown with its sign. */ growth?: boolean; /** Quarterly value that covers the last four quarters. */ year?: boolean; /** When the question of the headline view does not fit this one. */ title?: string }
 export interface Indicator {
   id: string; name: string; short: string; title: string; group: string; polarity: Polarity;
   /** First view is the headline figure. */
@@ -30,6 +30,7 @@ const INDEX: ViewSpec = { view: "index_100", label: "Δείκτης 2021 = 100",
 export const GROUPS: { id: string; name: string }[] = [
   { id: "activity", name: "Οικονομική δραστηριότητα" },
   { id: "labour", name: "Αγορά εργασίας" },
+  { id: "households", name: "Μισθοί και εισόδημα" },
   { id: "prices", name: "Τιμές" },
   { id: "housing", name: "Κατοικία και τουρισμός" },
   { id: "sentiment", name: "Κλίμα και προσδοκίες" },
@@ -60,9 +61,18 @@ export const INDICATORS: Indicator[] = [
   { id: "employment", name: "Απασχόληση", short: "Απασχόληση", group: "labour", polarity: "up", change: "pp", axis: "zero",
     title: "Αυξάνεται ο αριθμός των εργαζομένων;", aliases: "εργαζομενοι",
     views: [pct("yoy_pct", YOY, "μεταβολή απασχολουμένων σε σχέση με πέρυσι"), { ...INDEX, title: "Πώς εξελίσσεται ο αριθμός των εργαζομένων;" }] },
-  { id: "wages", name: "Μισθοί", short: "Μισθοί", counts: "ανά ώρα", group: "labour", polarity: "up", change: "pp", axis: "zero",
+  { id: "current_account", name: "Ισοζύγιο τρεχουσών συναλλαγών", short: "Ισοζύγιο", counts: "% του ΑΕΠ", group: "activity", polarity: "up", change: "pp", axis: "zero",
+    title: "Εισπράττουμε από το εξωτερικό περισσότερα από όσα πληρώνουμε;", aliases: "εξωτερικο εμπορικο εξαγωγες εισαγωγες ελλειμμα",
+    views: [{ ...pct("original", "Ποσοστό του ΑΕΠ", "% του ΑΕΠ, σύνολο των τελευταίων τεσσάρων τριμήνων"), year: true }] },
+  { id: "wages", name: "Μισθοί", short: "Μισθοί", counts: "ανά ώρα", group: "households", polarity: "up", change: "pp", axis: "zero",
     title: "Πόσο αυξάνονται οι μισθοί;", aliases: "μισθος αμοιβες εισοδημα",
     views: [pct("yoy_pct", YOY, "μεταβολή μισθού ανά ώρα σε σχέση με πέρυσι, χωρίς να αφαιρείται ο πληθωρισμός"), { ...INDEX, title: "Πώς εξελίσσονται οι μισθοί;" }] },
+  { id: "real_income", name: "Πραγματικό διαθέσιμο εισόδημα", short: "Εισόδημα", counts: "ανά κάτοικο", group: "households", polarity: "up", change: "pp", axis: "zero",
+    title: "Πόσο αλλάζει το εισόδημα των νοικοκυριών;", aliases: "εισοδημα αγοραστικη δυναμη νοικοκυρια",
+    views: [pct("yoy_pct", YOY, "μεταβολή ανά κάτοικο σε σχέση με πέρυσι, αφού αφαιρεθεί ο πληθωρισμός"), { ...INDEX, title: "Πώς εξελίσσεται το εισόδημα των νοικοκυριών;", note: "ανά κάτοικο, χωρίς τον πληθωρισμό, μέσος όρος 2021 = 100, εποχικά διορθωμένος" }] },
+  { id: "household_saving_rate", name: "Αποταμίευση νοικοκυριών", short: "Αποταμίευση", counts: "% του εισοδήματος", group: "households", polarity: "neutral", change: "pp", axis: "zero",
+    title: "Πόσο από το εισόδημά τους αποταμιεύουν τα νοικοκυριά;", aliases: "αποταμιευση καταθεσεις νοικοκυρια",
+    views: [pct("original", "Ποσοστό του εισοδήματος", "% του διαθέσιμου εισοδήματος, εποχικά διορθωμένο")] },
   { id: "hicp_inflation", name: "Πληθωρισμός", short: "Πληθωρισμός", group: "prices", polarity: "neutral", change: "pp", axis: "zero",
     refLine: { at: 2, label: "Στόχος ΕΚΤ 2%" }, title: "Πόσο έχουν αυξηθεί οι τιμές σε έναν χρόνο;", notes: [{ from: "2012-01", to: "2016-12", pick: "min", text: "Αποπληθωρισμός", side: "left", dy: -36 }, { from: "2021-06", to: "2023-06", pick: "max", text: "Ενεργειακή κρίση", side: "left", dy: 10 }],
     aliases: "ακριβεια τιμες ενδτκ",
@@ -92,6 +102,10 @@ export const INDICATORS: Indicator[] = [
   { id: "greek_10y_yield", name: "Απόδοση 10ετούς ομολόγου", short: "10ετές ομόλογο", group: "finance", polarity: "neutral", change: "pp", axis: "zero",
     title: "Τι απόδοση ζητούν οι επενδυτές για το 10ετές ομόλογο;", aliases: "ομολογα επιτοκιο",
     views: [pct("original", "Απόδοση", "μέση απόδοση μήνα", 2)] },
+  { id: "bond_spread", name: "Spread ελληνικού 10ετούς", short: "Spread", counts: "π.μ. πάνω από το γερμανικό", group: "finance", polarity: "down", change: "pp", axis: "zero",
+    title: "Πόσο ακριβότερα δανείζεται η Ελλάδα από τη Γερμανία;", aliases: "σπρεντ ομολογα γερμανια επιτοκιο",
+    caveat: "Η Ευρωζώνη είναι ο μέσος όρος των χωρών της, μαζί με τη Γερμανία.",
+    views: [{ view: "original", label: "Ποσοστιαίες μονάδες", unit: "pp", decimals: 2, note: "διαφορά από την απόδοση του γερμανικού 10ετούς, σε ποσοστιαίες μονάδες" }] },
   { id: "ecb_deposit_rate", name: "Επιτόκιο καταθέσεων ΕΚΤ", short: "Επιτόκιο ΕΚΤ", group: "finance", polarity: "neutral", change: "pp", axis: "zero", step: true,
     title: "Πόσο είναι το επιτόκιο καταθέσεων της ΕΚΤ;", aliases: "ect euribor",
     views: [pct("original", "Επιτόκιο", "ενιαίο για όλη την Ευρωζώνη", 2)] },

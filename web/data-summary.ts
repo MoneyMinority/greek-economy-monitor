@@ -21,9 +21,9 @@ export function summarize(f: DataFile, other?: CountryFile): Summary {
   const from = String(Number(f.retrieved_at.slice(0, 4)) - YEARS);
   const cut = (view: string) => Object.fromEntries(Object.entries(view === "original" ? series : derived[view] ?? {}).map(([geo, obs]) =>
     [geo, obs.filter(([p]) => whole || p >= from).map(([p, v]) => [p, v] as [string, number | null])]));
-  const { id, name_el, explanation_el, why_it_matters_el, source_url, source_label_el, retrieval, frequency, seasonal_adjustment, headline, headline_values, transformations, next_release_by, retrieved_at } = meta;
+  const { id, name_el, explanation_el, why_it_matters_el, source_url, source_label_el, computed, retrieval, frequency, seasonal_adjustment, headline, headline_values, transformations, next_release_by, retrieved_at } = meta;
   const view = CHART_VIEW[id];
-  return { id, name_el, explanation_el, why_it_matters_el, source_url, source_label_el, retrieval, frequency, seasonal_adjustment, headline, headline_values, transformations, next_release_by, retrieved_at, recent: cut(headline), line: view && { view, recent: cut(view) }, countries: Object.keys(other?.values[f.headline] ?? {}).sort(), comparison: other?.comparison };
+  return { id, name_el, explanation_el, why_it_matters_el, source_url, source_label_el, computed, retrieval, frequency, seasonal_adjustment, headline, headline_values, transformations, next_release_by, retrieved_at, recent: cut(headline), line: view && { view, recent: cut(view) }, countries: Object.keys(other?.values[f.headline] ?? {}).sort(), comparison: other?.comparison };
 }
 
 export function readSummary(dataDir: string): { updated: string; indicators: Record<string, Summary> } {

@@ -2,7 +2,7 @@
 import { useMemo, useState } from "react";
 import { FIRST, geoName } from "../lib/countries";
 import { info, series, type Geo } from "../lib/data";
-import { num, period, signed, value } from "../lib/format";
+import { num, signed, value, when } from "../lib/format";
 import { byId, slug } from "../lib/indicators";
 import { useStored } from "../lib/navigation";
 import { longUnit } from "./Figures";
@@ -10,7 +10,7 @@ import { Tip } from "./Tip";
 
 /** Latest period that both have, so the comparison is like for like. */
 export function pair(id: string, other: Geo = "EA") {
-  const ind = byId(id), spec = ind.views[0], f = (x: number) => value(x, spec.unit, spec.decimals);
+  const ind = byId(id), spec = ind.views[0], f = (x: number) => (spec.unit === "pp" ? num(x, spec.decimals) : value(x, spec.unit, spec.decimals));
   const r = (x: number) => Number(x.toFixed(spec.decimals));
   if (other !== "EA") {
     const c = info(id)?.comparison;
@@ -24,9 +24,10 @@ export function pair(id: string, other: Geo = "EA") {
   return { ind, spec, p, el: r(el.get(p)!), ea: r(ea.get(p)!), f };
 }
 
-const VERSUS = ["real_gdp", "industrial_production", "retail_sales_volume", "unemployment_rate", "youth_unemployment_rate", "hicp_inflation"];
-/** Countries with a value in at least all rows but one. A row without a value says so. */
-export const comparable = () => Object.keys(info(VERSUS[0])?.comparison?.values ?? {}).filter((g) => g !== "EL" && g !== "EA" && VERSUS.filter((id) => !pair(id, g)).length < 2)
+/** Only indicators that are not in the statements or in the figures above, so that the overview shows each number once. */
+const VERSUS = ["real_income", "household_saving_rate", "youth_unemployment_rate", "current_account", "bond_spread"];
+/** Countries with a value in at least two rows. The missing ones are named below the plot. */
+export const comparable = () => [...new Set(VERSUS.flatMap((id) => Object.keys(info(id)?.comparison?.values ?? {})))].filter((g) => g !== "EL" && g !== "EA" && VERSUS.filter((id) => pair(id, g)).length > 1)
   .sort((a, b) => (FIRST.indexOf(a) + 1 || 99) - (FIRST.indexOf(b) + 1 || 99) || geoName(a).localeCompare(geoName(b), "el"));
 
 /** Dumbbell plot: every row is a percentage, so all rows can share one axis. */
@@ -35,7 +36,7 @@ export function Versus() {
   const list = useMemo(comparable, []), other = list.includes(chosen) ? chosen : "EA", name = geoName(other), ea = other === "EA";
   const [hover, setHover] = useState("");
   const rows = VERSUS.map((id) => pair(id, other)).filter((r) => r != null);
-  const empty = VERSUS.filter((id) => !rows.some((r) => r.ind.id === id));
+  const empty = VERSUS.filter((id) => !rows.some((r) => r.ind.id === id) && !(id === "bond_spread" && other === "DE")).map((id) => byId(id).name);
   const all = rows.flatMap((r) => [r.el, r.ea]);
   const step = 5, lo = Math.floor(Math.min(0, ...all) / step) * step, hi = Math.ceil(Math.max(...all) / step) * step;
   const X = (v: number) => ((v - lo) / (hi - lo)) * 100;
@@ -55,7 +56,7 @@ export function Versus() {
           const gap = Number((r.el - r.ea).toFixed(r.spec.decimals));
           return (
             <div className={`db-row${hover === r.ind.id ? " is-hover" : ""}`} role="row" key={r.ind.id} onPointerEnter={() => setHover(r.ind.id)} onPointerLeave={() => setHover("")}>
-              <span className="db-name" role="rowheader"><a href={`#${slug(r.ind.id)}`}>{r.ind.name}</a><small>{r.spec.growth ? "σε σχέση με πέρυσι, " : ""}{period(r.p)}</small></span>
+              <span className="db-name" role="rowheader"><a href={`#${slug(r.ind.id)}`}>{r.ind.name}</a><small>{r.ind.counts && `${r.ind.counts}, `}{r.spec.growth && "σε σχέση με πέρυσι, "}{when(r.p, r.spec)}</small></span>
               <span className="db-plot" role="cell">
                 {ticks.map((t) => <i key={t} className={t === 0 ? "db-grid db-zero" : "db-grid"} style={{ left: `${X(t)}%` }} />)}
                 <i className="db-line" style={{ left: `${X(Math.min(r.el, r.ea))}%`, width: `${Math.abs(X(r.el) - X(r.ea))}%` }} />
@@ -71,9 +72,10 @@ export function Versus() {
             </div>
           );
         })}
-        {empty.map((id) => <div className="db-row" role="row" key={id}><span className="db-name" role="rowheader"><a href={`#${slug(id)}`}>{byId(id).name}</a></span><span className="muted db-none" role="cell">Δεν υπάρχει τιμή για την ίδια περίοδο.</span><span className="db-val" role="cell">–</span><span className="db-val db-ea" role="cell">–</span></div>)}
         <div className="db-row db-axis" aria-hidden="true"><span /><span className="db-plot">{ticks.map((t) => <i key={t} style={{ left: `${X(t)}%` }}>{num(t, 0)}%</i>)}</span><span className="db-val">Ελλάδα</span><span className="db-val db-ea">{name}</span></div>
       </div>
+      {empty.length > 0 && <p className="db-none">{name}, χωρίς στοιχεία: {empty.join(", ")}.</p>}
+      {other === "DE" && <p className="db-none">Το spread μετριέται από τη Γερμανία, γι' αυτό δεν εμφανίζεται.</p>}
     </section>
   );
 }

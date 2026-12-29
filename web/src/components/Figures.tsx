@@ -31,8 +31,8 @@ export function Delta({ ind }: { ind: Indicator }) {
   const what = spec.growth ? "μεταβολή από πέρυσι" : "μέτρηση", note = pace(ind, last.v, prev.v);
   return (
     <Tip className={`delta delta-${good}`} tip={<>
-      <span className="tip-row"><span>Τρέχουσα {what}<small>{when(last.p, spec.view, true)}</small></span><b>{figure(last.v, spec)}</b></span>
-      <span className="tip-row"><span>Προηγούμενη {what}<small>{when(prev.p, spec.view, true)}</small></span><b>{figure(prev.v, spec)}</b></span>
+      <span className="tip-row"><span>Τρέχουσα {what}<small>{when(last.p, spec, true)}</small></span><b>{figure(last.v, spec)}</b></span>
+      <span className="tip-row"><span>Προηγούμενη {what}<small>{when(prev.p, spec, true)}</small></span><b>{figure(prev.v, spec)}</b></span>
       <span className="tip-row"><span>Διαφορά</span><b>{signed(diff, spec.decimals)} {longUnit(ind, diff)}</b></span>
       {note && <span className="tip-note">{note}</span>}
     </>}>

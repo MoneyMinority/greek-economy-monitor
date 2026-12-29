@@ -13,6 +13,8 @@ export interface Point { p: string; t: number; v: number | null }
 
 /** Name of the source for visitors. */
 export const sourceName = (f: Summary) => f.source_label_el ?? (f.retrieval.provider === "ecb" ? "ΕΚΤ" : "Eurostat");
+/** True when the shown numbers are our own calculation and not the source's. */
+export const ours = (f: Summary, view: Transformation) => view !== "original" || Boolean(f.computed);
 /** Undefined when the pipeline has no validated file for the indicator. */
 export const info = (id: string): Summary | undefined => summary.indicators[id];
 export const updatedAt = summary.updated.slice(0, 10);

@@ -91,8 +91,9 @@ describe("rules", () => {
     expect(value(null, "percent")).toBe("–");
     expect(signed(0.04)).toBe("0,0");
     expect(period("2026-Q3", true)).toBe("Ιούλιος έως Σεπτέμβριος 2026");
-    expect(when("2026-01", "yoy_pct_avg3", true)).toBe("Νοέμβριος 2025 έως Ιανουάριος 2026");
-    expect(when("2026-09", "yoy_pct_avg3", true)).toBe("Ιούλιος έως Σεπτέμβριος 2026");
+    expect(when("2026-01", { view: "yoy_pct_avg3" }, true)).toBe("Νοέμβριος 2025 έως Ιανουάριος 2026");
+    expect(when("2026-09", { view: "yoy_pct_avg3" }, true)).toBe("Ιούλιος έως Σεπτέμβριος 2026");
+    expect(when("2026-Q2", { view: "original", year: true })).toBe("12 μήνες έως Ιουν 2026");
     expect(period("2026-12-23", true)).toBe("23 Δεκεμβρίου 2026");
   });
 });
