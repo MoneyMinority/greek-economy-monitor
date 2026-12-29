@@ -6,8 +6,10 @@ import { period, value, when } from "../lib/format";
 import { addCountry, chosen, colourKey, FIRST, geoName, MAX_EXTRA, removeCountry, useSlots } from "../lib/countries";
 import { chartView, slug, titleOf, type Indicator } from "../lib/indicators";
 import { href, useStored } from "../lib/navigation";
+import { lags } from "../lib/standing";
 import { ChartCanvas, LoadFailed } from "./ChartCanvas";
 import { RangeStrip } from "./Figures";
+import { GreeceKey, WORSE } from "./GreeceKey";
 import { Ranges } from "./Ranges";
 
 type Dialog = typeof import("./ExportDialog").ExportDialog;
@@ -54,6 +56,8 @@ function Panel({ ind, height, heading: Title = "h3", plain }: Props) {
   const [hidden, setHidden] = useState<Geo[]>([]);
   const visible = available.filter((g) => !hidden.includes(g)), geos = visible.length ? visible : available;
   const missing = offered.length ? chosen().filter((c) => !available.includes(c) && (!offered.includes(c) || extraState === "ready")) : [];
+  // With more countries a colour only names a country, and one of theirs is a red.
+  const worse = !extras.length && geos.includes("EL") && geos.includes("EA") && lags(ind, spec);
   const root = useRef<HTMLElement>(null);
   const uid = useId();
   const input = useMemo<ChartInput>(() => ({ ind, spec, geos, years, window: own ? { from: Date.UTC(own[0], 0, 1), to: Date.UTC(own[1], 11, 31) } : undefined }), [ind, spec, geos.join(), slots, years, own]);
@@ -82,7 +86,7 @@ function Panel({ ind, height, heading: Title = "h3", plain }: Props) {
           <label key={g} className="compare-item">
             <input type="checkbox" checked={geos.includes(g)} onChange={() => (g === "EL" || g === "EA" ? toggle(g) : removeCountry(g))} />
             <span className={`key key-${colourKey(g)}`} aria-hidden="true" />
-            <span className="compare-name">{ind.step ? "Ευρωζώνη (ενιαίο)" : geoName(g)}</span>
+            <span className="compare-name">{ind.step ? "Ευρωζώνη (ενιαίο)" : geoName(g)}{g === "EL" && worse && <span className="muted">, {WORSE}</span>}</span>
             {last && <span className="compare-val"><span className="num">{value(last.v, spec.unit, spec.decimals)}</span>{(!extras.length || last.p !== lastOf("EL")?.p) && <> <span className="muted">{when(last.p, spec)}</span></>}</span>}
           </label>
         );
@@ -114,7 +118,7 @@ function Panel({ ind, height, heading: Title = "h3", plain }: Props) {
   });
 
   return (
-    <figure ref={root} className="chart" aria-labelledby={`${uid}-t`}>
+    <figure ref={root} className={`chart${worse ? " lags" : ""}`} aria-labelledby={`${uid}-t`}>
       <figcaption className="chart-head">
         <Title id={`${uid}-t`} className="chart-title">{titleOf(ind, spec)}</Title>
         <p className="chart-sub">{ind.name}, {spec.note}</p>
@@ -155,7 +159,7 @@ function Panel({ ind, height, heading: Title = "h3", plain }: Props) {
           <div className="more-facts">{facts}<RangeStrip ind={ind} /></div>
         </div>
       )}
-      {!more && <p className="keys">{geos.map((g) => <span key={g}><i className={`key key-${colourKey(g)}`} />{ind.step ? "Ευρωζώνη (ενιαίο)" : geoName(g)}</span>)}{ind.refLine && spec === ind.views[0] && <span className="ref-key"><i className="key" />{ind.refLine.label}</span>}</p>}
+      {!more && <p className="keys">{geos.map((g) => g === "EL" ? <GreeceKey key={g} worse={worse} /> : <span key={g}><i className={`key key-${colourKey(g)}`} />{ind.step ? "Ευρωζώνη (ενιαίο)" : geoName(g)}</span>)}{ind.refLine && spec === ind.views[0] && <span className="ref-key"><i className="key" />{ind.refLine.label}</span>}</p>}
       <div className="chart-main">
         {!rows.length ? <div className="state" role="status">Δεν υπάρχουν στοιχεία σε αυτό το διάστημα.</div> : mode === "chart"
           ? <ChartCanvas input={input} className="chart-canvas" height={height} label={`${ind.name}: ${rows.map((r) => { const l = r.pts.filter((p) => p.v != null).at(-1)!; return `${geoName(r.geo)} ${value(l.v, spec.unit, spec.decimals)}, ${when(l.p, spec, true)}`; }).join(". ")}. Οι τιμές υπάρχουν και σε πίνακα, στα «Περισσότερα».`} />

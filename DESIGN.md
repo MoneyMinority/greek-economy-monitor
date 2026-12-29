@@ -59,11 +59,17 @@ Text needs 4.5:1 (WCAG AA). Lines and marks need 3:1.
 
 **Good and bad.** `polarity` in `web/src/lib/indicators.ts` says which direction helps the economy. Up is good: GDP, industry, retail, permits, employment, confidence, sentiment. Down is good: unemployment, youth unemployment, debt. Neutral, never coloured: inflation, bond yield, ECB rate. Changes are coloured text, without chips or boxes. A change always carries an arrow and a sign, and a hidden word for screen readers, so colour is never the only signal.
 
+**Greece in red.** Greece is blue, and `--lag` `#B3123F` where it is worse off than the euro area. Worse, not lower: `better` in `web/src/lib/indicators.ts` names the good side, `lib/standing.ts` compares. The latest period that both have decides, in the view that is drawn and rounded as shown, and the whole line takes the colour. Equal values stay blue.
+- Compared but never coloured as a change: higher inflation (all three) and a higher bond yield are worse, a higher saving rate is better. House prices have no better side and their definitions differ, so Greece stays blue.
+- Applies to the statements and their chart, the dot comparisons (also with another country), the small charts and the indicator charts. Not where the euro area is not shown (table, wages and prices), and not on "Κίνδυνος ύφεσης", which gives no signals.
+- With added countries Greece is blue again, because there a colour only names a country and one of theirs is a red.
+- The legend says "Ελλάδα, σε χειρότερη θέση", so colour is not the only signal. The red passes the colour-blindness check next to the amber; `--bad` does not.
+
 **Countries.** One colour per country in every chart.
 
 | Series | Colour |
 |---|---|
-| Greece | `#00648F` |
+| Greece | `#00648F`, or `#B3123F` as above |
 | Euro area | `#C06A1E` |
 | Up to four countries the reader adds, in this order | `#2E9A78`, `#A3292F`, `#5C8FE0`, `#3B2A6B` |
 

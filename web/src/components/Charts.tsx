@@ -6,7 +6,9 @@ import { figure, lowerFirst, when } from "../lib/format";
 import { chartView, GROUPS, INDICATORS, slug, titleOf, type Indicator } from "../lib/indicators";
 import { href, useStored } from "../lib/navigation";
 import { ChartCanvas, LoadFailed } from "./ChartCanvas";
+import { lags } from "../lib/standing";
 import { headline } from "./Figures";
+import { GreeceKey } from "./GreeceKey";
 import { Ranges } from "./Ranges";
 
 const HEIGHT = 250;
@@ -21,7 +23,7 @@ export function Charts() {
       <p className="lede">Εξερεύνησε την πορεία κάθε δείκτη και σύγκρινε την Ελλάδα με την Ευρωζώνη.</p>
       <div className="charts-bar">
         <Ranges years={[5, 10, 20, 0]} value={years} onChange={setYears} />
-        <p className="keys"><span><i className="key key-EL" />Ελλάδα</span><span><i className="key key-EA" />Ευρωζώνη</span></p>
+        <p className="keys"><GreeceKey worse={false} /><GreeceKey worse /><span><i className="key key-EA" />Ευρωζώνη</span></p>
       </div>
       {GROUPS.map((g) => (
         <section key={g.id} className="eco-group" aria-labelledby={`g-${g.id}`}>
@@ -47,7 +49,7 @@ export function Tile({ ind, years }: { ind: Indicator; years: number }) {
   const input = useMemo<ChartInput>(() => ({ ind, spec, geos: (["EL", "EA"] as Geo[]).filter((g) => series(ind.id, g, spec.view).length), years: wait ? 20 : years }), [ind, spec, years, wait]);
   const open = (e: React.MouseEvent) => { if (!(e.target as Element).closest("a, button")) (e.currentTarget.querySelector("a") as HTMLElement).click(); };
   return (
-    <article className="tile" onClick={open}>
+    <article className={`tile${lags(ind, spec) ? " lags" : ""}`} onClick={open}>
       <h3><a href={href(slug(ind.id))}>{titleOf(ind, spec)}</a></h3>
       <p>{ind.name}, {spec.note}{ind.refLine && `. Διακεκομμένη: ${lowerFirst(ind.refLine.label)}`}</p>
       {!info(ind.id) || !last ? <div className="state">Μη διαθέσιμο</div>

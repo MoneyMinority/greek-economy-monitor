@@ -10,6 +10,7 @@ import type { Transformation } from "../src/lib/types";
 import { headline } from "../src/components/Figures";
 import { LEADS, statement } from "../src/components/Overview";
 import { comparable, pair } from "../src/components/Versus";
+import { isWorse, lags } from "../src/lib/standing";
 import { pace } from "../src/components/Figures";
 import { verdict } from "../src/components/Households";
 import { COSTS, costs, HARDSHIPS, hardship, line } from "../src/lib/households";
@@ -125,6 +126,23 @@ describe("other countries", () => {
     expect(colourKey("ES")).toBe("C1");
     setCountries([]);
   });
+});
+
+describe("red for Greece", () => {
+  it("means worse, not lower", () => {
+    expect(isWorse(50.5, 30, "down", 1)).toBe(true);
+    expect(isWorse(7, 9, "down", 1)).toBe(false);
+    expect(isWorse(-50.5, -16.9, "up", 1)).toBe(true);
+    expect(isWorse(4, 2, "up", 1)).toBe(false);
+  });
+  it("is off for equal numbers on the page and without a better side", () => {
+    expect(isWorse(3.41, 3.44, "up", 1)).toBe(false);
+    expect(isWorse(1, 9, undefined, 1)).toBe(false);
+  });
+  it("needs a euro area value and a better side", () => {
+    for (const id of ["tourism_nights", "ecb_deposit_rate", "house_prices"]) { const i = INDICATORS.find((x) => x.id === id)!; expect(lags(i, i.views[0]), id).toBe(false); }
+  });
+  it("follows the better side wherever a change is coloured", () => { for (const i of INDICATORS) if (i.polarity !== "neutral") expect(i.better, i.id).toBe(i.polarity); });
 });
 
 describe("households", () => {

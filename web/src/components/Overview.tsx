@@ -6,7 +6,9 @@ import { lowerFirst, num, period, when } from "../lib/format";
 import { byId, slug } from "../lib/indicators";
 import { href, useStored } from "../lib/navigation";
 import { ChartCanvas } from "./ChartCanvas";
+import { isWorse, lags } from "../lib/standing";
 import { Delta, headline } from "./Figures";
+import { GreeceKey } from "./GreeceKey";
 import { IndicatorTable } from "./IndicatorTable";
 import { pair, Versus } from "./Versus";
 
@@ -43,7 +45,7 @@ export function Overview() {
           {LEADS.map((l, i) => {
             const s = statement(l);
             return s && (
-              <button key={l} type="button" aria-pressed={i === lead} onClick={() => { picked.current = true; setLead(i); }}>
+              <button key={l} type="button" className={isWorse(s.el, s.ea, s.ind.better, s.spec.decimals) ? "lags" : undefined} aria-pressed={i === lead} onClick={() => { picked.current = true; setLead(i); }}>
                 <span className="say-num">{num(s.el, s.spec.decimals)}<small>%</small></span>
                 <span className="say-text"><strong>{s.head}</strong> <span>{s.body}</span></span>
                 <span className="say-go">{i === lead ? "Φαίνεται παρακάτω" : "Δες το διάγραμμα"}</span>
@@ -78,13 +80,13 @@ function Figure({ id }: { id: string }) {
 }
 
 function LeadChart({ id }: { id: string }) {
-  const ind = byId(id), spec = ind.views[0], x = pair(id);
+  const ind = byId(id), spec = ind.views[0], x = pair(id), worse = lags(ind, spec);
   const input = useMemo<ChartInput>(() => ({ ind, spec, geos: ["EL", "EA"], years: 0, notes: true }), [ind, spec]);
   return (
-    <figure className="main-chart">
+    <figure className={`main-chart${worse ? " lags" : ""}`}>
       <figcaption>
         <div><h2>{ind.title}</h2><p>{ind.name}, {spec.note}</p></div>
-        <p className="keys"><span><i className="key key-EL" />Ελλάδα</span><span><i className="key key-EA" />Ευρωζώνη</span>{ind.refLine && <span className="ref-key"><i className="key" />{ind.refLine.label}</span>}</p>
+        <p className="keys"><GreeceKey worse={worse} /><span><i className="key key-EA" />Ευρωζώνη</span>{ind.refLine && <span className="ref-key"><i className="key" />{ind.refLine.label}</span>}</p>
       </figcaption>
       <ChartCanvas input={input} className="main-canvas" label={x ? `${ind.name}, ${period(x.p, true)}: Ελλάδα ${x.f(x.el)}, Ευρωζώνη ${x.f(x.ea)}. Οι τιμές υπάρχουν στον πίνακα δεικτών.` : ind.name} />
       <div className="main-foot">
