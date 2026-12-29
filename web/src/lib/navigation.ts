@@ -23,14 +23,14 @@ export function useStored<T>(key: string, initial: T): [T, (v: T) => void] {
 }
 
 /** The two collections an indicator can be opened from. The old address #economy still works. */
-export type Collection = "overview" | "charts";
+export type Collection = "overview" | "charts" | "now";
 interface Entry { id: number; at: number }
 let entry: Entry = { id: 0, at: 0 };
 let address = "";
 const listeners = new Set<() => void>();
 
 export const viewOf = (hash: string) => { const v = hash.replace(/^#/, "").split("/")[0]; return v === "economy" ? "charts" : v; };
-export const collectionOf = (view: string): Collection | null => (view === "charts" ? "charts" : view === "" || view === "indicators" ? "overview" : null);
+export const collectionOf = (view: string): Collection | null => (view === "charts" || view === "now" ? view : view === "" || view === "indicators" ? "overview" : null);
 
 function enter(): boolean {
   const known = history.state?.gem as Entry | undefined;

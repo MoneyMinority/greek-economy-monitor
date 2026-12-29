@@ -1,6 +1,6 @@
 /** One ECharts option builder for the site, the lead story and the image export. */
 import { LineChart } from "echarts/charts";
-import { GraphicComponent, GridComponent, MarkLineComponent, TooltipComponent } from "echarts/components";
+import { GraphicComponent, GridComponent, MarkAreaComponent, MarkLineComponent, TooltipComponent } from "echarts/components";
 import * as echarts from "echarts/core";
 import { CanvasRenderer } from "echarts/renderers";
 import { chartSeries, spikeLimit, type ChartInput } from "./chart-data";
@@ -8,14 +8,14 @@ import { END, type Geo } from "./data";
 import { num, period, value, when } from "./format";
 import { chosen, colourKey, geoName } from "./countries";
 
-echarts.use([LineChart, GridComponent, MarkLineComponent, GraphicComponent, TooltipComponent, CanvasRenderer]);
+echarts.use([LineChart, GridComponent, MarkAreaComponent, MarkLineComponent, GraphicComponent, TooltipComponent, CanvasRenderer]);
 export { echarts };
 
-export interface Theme { ink: string; muted: string; grid: string; axis: string; surface: string; font: string; geo: Record<Geo, string>; inside: boolean }
+export interface Theme { ink: string; muted: string; grid: string; axis: string; shade: string; surface: string; font: string; geo: Record<Geo, string>; inside: boolean }
 export function readTheme(el: Element): Theme {
   const c = getComputedStyle(el);
   const v = (n: string) => c.getPropertyValue(n).trim();
-  return { ink: v("--ink"), muted: v("--ink-2"), grid: v("--grid"), axis: v("--axis"), surface: v("--surface"), font: v("--font-chart").replace(/"/g, "'"), inside: v("--chart-labels") === "inside",
+  return { ink: v("--ink"), muted: v("--ink-2"), grid: v("--grid"), axis: v("--axis"), shade: v("--shade"), surface: v("--surface"), font: v("--font-chart").replace(/"/g, "'"), inside: v("--chart-labels") === "inside",
     geo: Object.fromEntries([["EL", v("--geo-el")], ["EA", v("--geo-ea")], ...chosen().map((c) => [c, v(`--geo-${colourKey(c).toLowerCase()}`)])]) };
 }
 
@@ -102,6 +102,8 @@ export function buildOption(input: ChartInput, th: Theme, width: number, scale =
         endLabel: narrow ? undefined : { show: true, distance: 10 * scale, fontSize: fs, color: th.ink, lineHeight: 17 * scale,
           formatter: `{n|${geoName(s.geo)}} {v|${unit(last.v!)}}`,
           rich: { n: { color: th.ink, fontSize: fs, fontWeight: 600, lineHeight: 17 * scale }, v: { color: th.muted, fontSize: fs, lineHeight: 17 * scale } } },
+        markArea: i > 0 || !input.shades?.length ? undefined : { silent: true, z: 0, animation: false, itemStyle: { color: th.shade }, label: { show: false },
+          data: input.shades.filter((a) => a.to > t0 && a.from < t0 + span).map((a) => [{ name: a.name, xAxis: Math.max(a.from, t0) }, { xAxis: Math.min(a.to, t0 + span) }]) },
         markLine: i > 0 ? undefined : { silent: true, symbol: "none", animation: false, data: [
           ...(base === 0 ? [{ yAxis: 0, lineStyle: { color: th.muted, width: 1.25 * scale, type: "solid" as const }, label: { show: false } }] : []),
           ...(ref ? [{ yAxis: ref.at, lineStyle: { color: th.muted, width: 1.25 * scale, type: [6 * scale, 4 * scale] },

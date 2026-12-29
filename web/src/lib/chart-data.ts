@@ -2,7 +2,9 @@
 import { between, clip, series, type Geo, type Point, type Window } from "./data";
 import type { Indicator, ViewSpec } from "./indicators";
 
-export interface ChartInput { ind: Indicator; spec: ViewSpec; geos: Geo[]; years: number; /** Own dates; replaces `years`. */ window?: Window; /** Draw the indicator's event notes. */ notes?: boolean }
+/** A named stretch of time behind the lines, from and to in UTC milliseconds. */
+export interface Shade { from: number; to: number; name: string }
+export interface ChartInput { ind: Indicator; spec: ViewSpec; geos: Geo[]; years: number; /** Own dates; replaces `years`. */ window?: Window; /** Draw the indicator's event notes. */ notes?: boolean; /** Grey stretches behind the lines, such as recessions. */ shades?: Shade[] }
 export function chartSeries({ ind, spec, geos, years, window: w }: ChartInput) {
   return geos.map((geo) => ({ geo, pts: w ? between(series(ind.id, geo, spec.view), w, ind.step) : clip(series(ind.id, geo, spec.view), years, ind.step) })).filter((s) => s.pts.some((p) => p.v != null));
 }

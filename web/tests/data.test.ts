@@ -12,6 +12,8 @@ import { LEADS, statement } from "../src/components/Overview";
 import { comparable, pair } from "../src/components/Versus";
 import { pace } from "../src/components/Figures";
 import { ABOUT } from "../src/lib/about";
+import { today } from "../src/components/Now";
+import { episodes, RECESSIONS, shown } from "../src/lib/recessions";
 
 const GEOS: Geo[] = ["EL", "EA"];
 
@@ -120,4 +122,16 @@ describe("other countries", () => {
     expect(colourKey("ES")).toBe("C1");
     setCountries([]);
   });
+});
+
+describe("past recessions", () => {
+  it("are in order and do not overlap", () => RECESSIONS.forEach((r, i) => { expect(r.to).toBeGreaterThan(r.from); if (i) expect(r.from).toBeGreaterThan(RECESSIONS[i - 1].to); }));
+  it("have a first and a lowest value for every figure", () => {
+    for (const id of ["real_gdp", "economic_sentiment", "industrial_production", "retail_sales_volume"]) {
+      const rows = episodes(INDICATORS.find((i) => i.id === id)!);
+      expect(rows.map((r) => r.name)).toEqual(shown.map((r) => r.name));
+      for (const r of rows) expect(r.low.v!).toBeLessThanOrEqual(r.start.v!);
+    }
+  });
+  it("describes today without a forecast", () => expect(today()).toMatch(/πέρυσι.*μέσο όρο του\.$/));
 });

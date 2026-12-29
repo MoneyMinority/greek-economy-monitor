@@ -129,3 +129,15 @@
 }
 .db-none { margin-top: 12px; font-size: 14px; color: var(--ink-2); }
 @container page (max-width: 700px) { .db-row:not(.db-top) .db-plot { margin-top: 5px; } .db-zero { top: 3px; } }
+
+/* Where we are: figures next to past recessions */
+.now-today { margin-top: 14px; max-width: 40em; font: 600 24px/1.35 var(--font-serif); letter-spacing: -.01em; text-wrap: pretty; }
+.now-keys { margin-top: 20px; } .keys .key-shade { height: 14px; background: #d9dddf; }
+.now .tile { grid-row: span 5; padding-bottom: 48px; }
+.past { width: 100%; margin-top: 12px; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; }
+.past th, .past td { padding: 7px 0 7px 12px; border-bottom: 1px solid var(--line); text-align: right; font-weight: 400; } .past th:first-child, .past td:first-child { padding-left: 0; text-align: left; } .past thead th { color: var(--ink-2); font-size: 13px; }
+.why { padding-top: 20px; max-width: 760px; } .why h2 { font: 600 var(--fs-section)/1.15 var(--font-serif); letter-spacing: -.018em; } .why p { margin-top: 12px; font-size: 16px; line-height: 1.6; }
+.why-table { margin-top: 24px; font-size: 15px; } .why-table caption { padding-bottom: 6px; text-align: left; font-weight: 600; } .why-table tbody td { font-weight: 600; } .why-table a { text-underline-offset: 3px; text-decoration-color: var(--axis); }
+.now-source { margin-top: 20px; font-size: 13px; color: var(--ink-2); }
+@container page (max-width: 700px) { .now-today { font-size: 20px; } .why-table { font-size: 14px; } .why-table th, .why-table td { padding-left: 6px; } .why-table thead th { font-size: 12px; } .why-table tbody th { width: 34%; } }
+.now .tile-last strong { flex: none; } .page .why-table a { text-decoration: underline; text-decoration-thickness: 1px; }

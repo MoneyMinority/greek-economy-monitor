@@ -2,7 +2,7 @@
 .page {
   --page: #ffffff; --surface: #ffffff; --band: #dcebf3; --tint: #f1f6f9;
   --ink: #10232f; --ink-2: #4b5f6c;
-  --line: #dfe5e8; --grid: #dfe5e8; --axis: #a9b6bd;
+  --line: #dfe5e8; --grid: #dfe5e8; --axis: #a9b6bd; --shade: #e9ebec;
   --good: #17694f; --bad: #b0382f;
   --dot: #0095d0; --range-band: #8fc3dc;        /* blue of the logo: marks only, never text */
   --geo-el: #00648f; --geo-ea: #c06a1e; --geo-c1: #2e9a78; --geo-c2: #a3292f; --geo-c3: #5c8fe0; --geo-c4: #3b2a6b;         /* same colours in every chart */
