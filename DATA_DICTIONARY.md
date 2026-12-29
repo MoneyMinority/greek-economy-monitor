@@ -64,6 +64,10 @@ An observation is `["2026-Q3", 52212.3, "p"]`: period, value, provider flag. Per
 
 `detected_at, series, period, old_value, new_value`. An empty new value means the period disappeared.
 
+## `data/households/costs.json`
+
+`base` (year whose average is 100), `period` (newest quarter that all six series have), `periods`, `values[series][]` (`null` if missing), `change` (% from the base average to `period`), `sources[series]` (`label_el`, `url`), `retrieved_at`. Series: `wages`, `prices`, `food`, `rents`, `energy`, `house_prices`. Not an indicator: it is not in the registry.
+
 ## Other countries: `data/processed/countries/<id>.json`
 
 | Field | Meaning |

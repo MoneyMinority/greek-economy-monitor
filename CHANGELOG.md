@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased, households page
+
+- `data/households/costs.json`: wages, prices, food, rents, energy and house prices since 2021.
+
 ## Unreleased, branch `new-indicators`: wages, house prices, tourist nights
 
 - Household income, saving rate, current account and bond spread: 22 indicators. The overview has eight figures, and the comparison with the euro area holds only indicators that appear nowhere above it. The tab carries the number of indicators.

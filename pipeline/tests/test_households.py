@@ -1,0 +1,38 @@
+"""Synthetic numbers, not economic data."""
+import json
+
+from gem import households as h, update as core
+
+QUARTERS = [f"{y}-Q{q}" for y in (2021, 2022) for q in (1, 2, 3, 4)]
+
+
+def test_quarter_needs_all_three_months():
+    months = [("2021-01", 1), ("2021-02", 2), ("2021-03", 6), ("2021-04", 5), ("2021-06", 5)]
+    assert h.quarterly(months) == [("2021-Q1", 3)]
+
+
+def test_period_is_the_newest_that_all_series_have():
+    series = {n: [(q, 100.0) for q in QUARTERS] for n in h.ORDER}
+    series["wages"] = series["wages"][:-1]
+    series["food"][-2] = ("2022-Q3", 112.34)
+    d = h.build(series, {}, "now")
+    assert d["period"] == d["periods"][-1] == "2022-Q3"
+    assert d["change"]["food"] == 12.3 and d["change"]["wages"] == 0
+
+
+def test_failure_keeps_the_stored_file(tmp_path, monkeypatch):
+    monkeypatch.setattr(core, "ROOT", tmp_path)
+    good = {n: [(q, 100.0) for q in QUARTERS] for n in h.COICOP}
+    for i in h.STORED.values():
+        core.write(tmp_path / "data/processed" / f"{i}.json", json.dumps(
+            {"derived": {"index_100": {"EL": [[q, 100.0] for q in QUARTERS]}}, "source_label_el": "s", "source_url": "u"}))
+    monkeypatch.setattr(h, "price_indices", lambda: good)
+    assert h.update()["status"] == "ok"
+    before = (tmp_path / "data/households/costs.json").read_bytes()
+
+    def down():
+        raise OSError("down")
+    for bad in (down, lambda: {**good, "food": [(q, 900.0) for q in QUARTERS]}, lambda: {**good, "food": good["food"][:4]}):
+        monkeypatch.setattr(h, "price_indices", bad)
+        assert h.update()["status"] == "failed"
+        assert (tmp_path / "data/households/costs.json").read_bytes() == before
