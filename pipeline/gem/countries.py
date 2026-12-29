@@ -43,13 +43,24 @@ def country_series(ind, parsed, geo):
     return {}, None
 
 
+def spans_el(periods):
+    """"01/2015 έως 12/2015, 03/2018": consecutive periods as one span."""
+    runs = []
+    for p in periods:
+        if runs and shift(runs[-1][1], 1) == p:
+            runs[-1][1] = p
+        else:
+            runs.append([p, p])
+    return ", ".join(period_el(a) + (f" έως {period_el(b)}" if a != b else "") for a, b in runs)
+
+
 def notes_for(ind, code, series, headline, adjustment, newest):
     notes = [n] if (n := ind["countries"].get("notes_el", {}).get(code)) else []
     obs = next(iter(series.values()))
     recent = [o for o in obs if o[0] >= START]
-    breaks = [period_el(o[0]) for o in recent if "b" in o[2]]
+    breaks = [o[0] for o in recent if "b" in o[2]]
     if breaks:
-        notes.append(f"Διακοπή συγκρισιμότητας: {', '.join(breaks)}.")
+        notes.append(f"Διακοπή συγκρισιμότητας: {spans_el(breaks)}.")
     if other := [o[0] for o in recent if "d" in o[2]]:
         span = period_el(other[0]) + (f" έως {period_el(other[-1])}" if len(other) > 1 else "")
         notes.append(f"Διαφορετικός ορισμός κατά την Eurostat: {span}.")
@@ -73,7 +84,8 @@ def validate(ind, series, views, old):
     for view, values in views.items():
         if not values:
             continue
-        lo, hi = ind["countries"]["plausible_range"] if view == "original" else (0, 5000) if view == "index_100" else PCT_RANGE
+        cfg = ind["countries"]
+        lo, hi = cfg["plausible_range"] if view == "original" else (0, 5000) if view == "index_100" else cfg.get("pct_range", PCT_RANGE)
         bad = [p for p, v in values if not lo <= v <= hi]
         if bad:
             issues.append(f"{view} outside {lo}..{hi} in {', '.join(bad[:3])}")
@@ -96,15 +108,19 @@ def load(path):
 
 
 def comparison(ind, columns):
-    """Headline of every country for the newest Greek period, so that all bars show the same month."""
+    """Headline of every country for one period, so that all bars show the same month.
+
+    It is the newest Greek period, or an earlier one if most countries have not published it yet.
+    """
     path = core.ROOT / "data/processed" / f"{ind['id']}.json"
     if not path.exists():
         return None
     d = json.loads(path.read_text(encoding="utf-8"))
     view = ind["headline"]
-    own = {a: dict((o[0], o[1]) for o in (d["series"][a] if view == "original" else d["derived"][view][a])) for a in ("EL", "EA")}
-    period = max(own["EL"])
-    values = {a: own[a].get(period) for a in own} | {c: dict(v.get(view, [])).get(period) for c, v in columns.items()}
+    own = {a: dict((o[0], o[1]) for o in (d["series"][a] if view == "original" else d["derived"][view][a])) for a in ind["retrieval"]["geo"]}
+    by_area = own | {c: dict(v.get(view, [])) for c, v in columns.items()}
+    period = next((p for p in sorted(own["EL"], reverse=True) if sum(p in v for v in by_area.values()) * 2 >= len(by_area)), max(own["EL"]))
+    values = {c: v.get(period) for c, v in by_area.items()}
     return {"view": view, "period": period,
             "values": {c: round(v, ind["decimals"]) for c, v in sorted(values.items()) if v is not None},
             "missing": sorted(c for c, v in values.items() if v is None)}
@@ -124,7 +140,10 @@ def _update(ind, result):
     path = core.ROOT / "data/processed/countries" / f"{ind['id']}.json"
     registry = json.loads((core.ROOT / "registry/countries.json").read_text(encoding="utf-8"))["countries"]
     others = [c for c in registry if c["code"] != "EL"]
-    r, cfg = ind["retrieval"], ind["countries"]
+    cfg = ind["countries"]
+    own_ind = ind
+    ind = {**ind, "retrieval": {**ind["retrieval"], **cfg.get("retrieval", {})}}  # another source than for Greece
+    r = ind["retrieval"]
     params = {**r["params"], "geo": [c["eurostat_code"] for c in others]}
     if adjustments(ind):
         params["s_adj"] = adjustments(ind)
@@ -172,7 +191,7 @@ def _update(ind, result):
         m["notes"] = [n for n in m["notes"] if n not in shared]
     doc = {"id": ind["id"], "retrieved_at": now, "frequency": ind["frequency"], "periods": periods, "values": values,
            "countries": meta, "common_notes": shared, "notes": {c: m["notes"] for c, m in meta.items() if m["notes"]},
-           "unavailable": sorted(result["unavailable"]), "comparison": comparison(ind, columns)}
+           "unavailable": sorted(result["unavailable"]), "comparison": comparison(own_ind, columns)}
     core.write(path, json.dumps(doc, ensure_ascii=False, separators=(",", ":")))
     result["stored"] = len(columns)
     result["status"] = "failed" if result["issues"] else "ok"

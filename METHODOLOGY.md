@@ -4,14 +4,16 @@
 
 - Yoy, quarterly: `value / value 4 quarters earlier - 1`. Monthly: 12 months earlier.
 - HICP indicators store the published annual rate. A change between two months is in percentage points.
-- Industrial production and retail sales: yoy from CA, levels and mom from SCA.
-- The headline growth of building permits is the yoy change of the 3-month average.
+- Industrial production, retail sales and wages: yoy from CA, levels and mom from SCA.
+- The headline growth of building permits and of tourist nights is the yoy change of the 3-month average.
 - Index 100 is the average of 2021. It needs the complete year.
 - Lags follow the calendar, not the position in the list, so a missing month never shifts a comparison.
 - The headline change is the difference of the two rounded values, so the numbers on screen add up.
 - Rolling averages need every month in the window. A gap gives no value.
 
 ## Euro area
+
+Tourist nights have no euro area total. Only the EU total exists, in the country file; it must be labelled as EU.
 
 EA21 (fixed membership, with Bulgaria) is used where Eurostat back-calculates it. HICP and the 10-year yield use EA, the official aggregate with changing membership.
 
@@ -22,6 +24,13 @@ EA21 (fixed membership, with Bulgaria) is used where Eurostat back-calculates it
 - HICP: from January 2026 only ECOICOP version 2 is updated. In the back series the Greek all-items and core rates differ from the archived ones by at most 0.1 pp. Food differs by up to 0.9 pp in 1997-1998.
 - Greek building permits: spike in 2005-12, present in the unadjusted data and in floor area.
 - Greek employment is SA and the euro area is SCA, because Eurostat has no Greek SCA series for this concept.
+
+## Wages, house prices, tourist nights
+
+- **Wages** are the labour cost index, wages and salaries per hour, not adjusted for inflation. ELSTAT headlines often use the unadjusted index, so they can differ by a few tenths.
+- **House prices**: Eurostat has no Greek index. Greece is the Bank of Greece index of apartments, based on bank valuations. The euro area and the other countries are the Eurostat index of all dwellings, based on transactions. The two are close in purpose but not the same, and the page must say so. Rejected: the ECB estimate for Greece under the Eurostat code (status E), and the ECB compilation before 2006 (private source).
+- **Tourist nights** exclude homes let through platforms. No Greek value for 2020-03 and 2020-12. Rejected as the main tourism figure: travel receipts (`bop_c6_q`), because they are quarterly, a quarter behind, and 2026-Q1 jumps by 74% for a reason not yet explained.
+- The country comparison uses the newest Greek period that at least half of the areas have published. Greek house prices come out about a month before the others.
 
 ## Validation
 
@@ -34,6 +43,9 @@ Order, duplicates, gaps, frequency, plausible range and presence of every expect
 | Indicators | Compared with |
 |---|---|
 | Real GDP, industrial production, retail sales, employment | Growth rates published by Eurostat, also for the other EU countries |
+| Wages | Growth rates published by Eurostat. The index is published with one decimal, so for other countries with a very low index around 2000 differences that this rounding explains are accepted |
+| House prices | Euro area and other countries: annual rate published by Eurostat. Greece: the ECB's own compilation of the same data |
+| Tourist nights | Residents plus non-residents, and the sum of the three kinds of accommodation |
 | HICP, core, food | Rate recomputed from the price index |
 | Building permits | Monthly change published by Eurostat. Eurostat publishes no yoy for the adjusted series |
 | Unemployment, youth unemployment, 10-year yield, Greek debt | The same series at the ECB |

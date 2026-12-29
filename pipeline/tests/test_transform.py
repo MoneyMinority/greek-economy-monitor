@@ -3,7 +3,7 @@ from datetime import date
 
 import pytest
 
-from gem.transform import derive, difference, headline, index_100, pct_change, rolling_average
+from gem.transform import derive, difference, headline, index_100, pct_change, rolling_average, rolling_sum
 from gem.validate import compare, end_date, shift, unusual_last_move
 
 
@@ -60,3 +60,9 @@ def test_unusual_move_is_a_warning():
     calm = [(f"{2000 + i}", i % 2, "") for i in range(30)]
     assert unusual_last_move(calm) is None
     assert "2030" in unusual_last_move([*calm, ("2030", 50, "")])
+
+
+def test_rolling_sum_needs_every_month():
+    s = [(f"2020-{m:02d}", 1.0) for m in range(1, 13)] + [("2021-01", 13.0)]
+    assert rolling_sum(s, 12) == [("2020-12", 12.0), ("2021-01", 24.0)]
+    assert rolling_sum(s[:5] + s[6:], 12) == []

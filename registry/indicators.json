@@ -847,6 +847,195 @@
       "decimals": 2,
       "change_unit": "pp",
       "countries": null
+    },
+    {
+      "id": "wages",
+      "name_el": "Μισθοί",
+      "name_en": "Wages (labour cost index)",
+      "category": "labour",
+      "explanation_el": "Πόσο αλλάζει ο μισθός ανά ώρα εργασίας, πριν από φόρους και ασφαλιστικές εισφορές του εργαζομένου.",
+      "why_it_matters_el": "Αν οι μισθοί αυξάνονται πιο αργά από τις τιμές, η αγοραστική δύναμη μειώνεται.",
+      "official_source": "Eurostat (national data: ELSTAT)",
+      "source_label_el": "Eurostat, με στοιχεία της ΕΛΣΤΑΤ",
+      "source_url": "https://ec.europa.eu/eurostat/databrowser/view/lc_lci_r2_q/default/table?lang=en",
+      "retrieval": {
+        "provider": "eurostat",
+        "dataset": "lc_lci_r2_q",
+        "params": {
+          "lcstruct": "D11",
+          "nace_r2": "B-S",
+          "unit": "I20",
+          "s_adj": [
+            "SCA",
+            "CA"
+          ]
+        },
+        "geo": {
+          "EL": "EL",
+          "EA": "EA21"
+        }
+      },
+      "frequency": "Q",
+      "unit": "index, 2020=100",
+      "seasonal_adjustment": "SCA",
+      "calculation": "yoy_pct on the CA series",
+      "expected_publication_lag_days": 80,
+      "plausible_range": [
+        30,
+        250
+      ],
+      "transformations": [
+        "original",
+        "yoy_pct",
+        "qoq_pct",
+        "index_100"
+      ],
+      "known_gaps": [],
+      "methodological_notes": [
+        "Labour cost index, component wages and salaries (D11), per hour actually worked, whole economy except agriculture and households as employers (NACE B-S).",
+        "Nominal: inflation is not taken out. It is an index, not an amount in euro. It is not the wage a typical employee receives: a change in the mix of jobs or in hours worked also moves it.",
+        "Calculate yoy from the calendar adjusted series (CA), levels and qoq from SCA. ELSTAT headlines often use the unadjusted index, so they can differ (2026-Q3: 3.4 here, 3.2 unadjusted).",
+        "Euro area data start in 2009.",
+        "Annual pay in euro exists only once a year (nama_10_fte)."
+      ],
+      "headline": "yoy_pct",
+      "decimals": 1,
+      "change_unit": "pp",
+      "countries": {
+        "views": [
+          "yoy_pct",
+          "index_100"
+        ]
+      }
+    },
+    {
+      "id": "house_prices",
+      "name_el": "Τιμές κατοικιών",
+      "name_en": "House prices",
+      "category": "housing",
+      "explanation_el": "Πόσο αλλάζουν οι τιμές των διαμερισμάτων σε όλη τη χώρα, νέων και παλιών.",
+      "why_it_matters_el": "Δείχνει πόσο δύσκολο γίνεται να αγοράσει κανείς σπίτι και πόσο αξίζει η περιουσία όσων έχουν.",
+      "official_source": "Bank of Greece (Greece) and Eurostat (euro area), via the ECB Data Portal",
+      "source_label_el": "Τράπεζα της Ελλάδος και Eurostat, μέσω ΕΚΤ",
+      "source_url": "https://data.ecb.europa.eu/data/datasets/RESR/RESR.Q.GR._T.N.RTF.TVAL.GR2.TB.N.IX",
+      "retrieval": {
+        "provider": "ecb",
+        "flow": "RESR",
+        "keys": {
+          "EL": "Q.GR._T.N.RTF.TVAL.GR2.TB.N.IX",
+          "EA": "Q.I10._T.N._TR.TVAL.4D0.TB.N.IX"
+        },
+        "geo": {
+          "EL": "GR",
+          "EA": "I10"
+        }
+      },
+      "frequency": "Q",
+      "unit": "index, 2025=100",
+      "seasonal_adjustment": "NSA",
+      "calculation": "yoy_pct",
+      "expected_publication_lag_days": 100,
+      "plausible_range": [
+        30,
+        250
+      ],
+      "transformations": [
+        "original",
+        "yoy_pct",
+        "qoq_pct",
+        "index_100"
+      ],
+      "known_gaps": [],
+      "methodological_notes": [
+        "Greece: Bank of Greece index of apartment prices, new and existing, whole country. It is based on valuations by banks, not on prices in contracts.",
+        "Euro area and other countries: Eurostat house price index, all dwellings, transaction prices. Compare the direction and size of the change, not small differences.",
+        "Eurostat publishes no house price index for Greece. The ECB also shows an estimate for Greece under the Eurostat code (status E); it is not used.",
+        "The ECB compilation (4F0) reaches back to 1993 by joining a private source (Property Ltd) before 2006. Only the Bank of Greece part is used.",
+        "The latest quarters are provisional (flag P) and get revised. Greece is published about a month before the euro area, so the latest quarters can differ.",
+        "Nominal: inflation is not taken out. The Q3 2026 yearly change (4.8%) matches the Bank of Greece release of 30 November 2026 as reported in the press."
+      ],
+      "headline": "yoy_pct",
+      "decimals": 1,
+      "change_unit": "pp",
+      "countries": {
+        "views": [
+          "yoy_pct",
+          "index_100"
+        ],
+        "retrieval": {
+          "provider": "eurostat",
+          "dataset": "prc_hpi_q",
+          "params": {
+            "purchase": "TOTAL",
+            "unit": "I25_Q"
+          }
+        }
+      }
+    },
+    {
+      "id": "tourism_nights",
+      "name_el": "Διανυκτερεύσεις τουριστών",
+      "name_en": "Nights spent at tourist accommodation",
+      "category": "tourism",
+      "explanation_el": "Πόσες νύχτες έμειναν Έλληνες και ξένοι επισκέπτες σε ξενοδοχεία, ενοικιαζόμενα δωμάτια και κάμπινγκ.",
+      "why_it_matters_el": "Ο τουρισμός στηρίζει μεγάλο μέρος των εισοδημάτων και των θέσεων εργασίας, κυρίως το καλοκαίρι.",
+      "official_source": "Eurostat (national data: ELSTAT)",
+      "source_label_el": "Eurostat, με στοιχεία της ΕΛΣΤΑΤ",
+      "source_url": "https://ec.europa.eu/eurostat/databrowser/view/tour_occ_nim/default/table?lang=en",
+      "retrieval": {
+        "provider": "eurostat",
+        "dataset": "tour_occ_nim",
+        "params": {
+          "c_resid": "TOTAL",
+          "unit": "NR",
+          "nace_r2": "I551-I553"
+        },
+        "geo": {
+          "EL": "EL"
+        }
+      },
+      "frequency": "M",
+      "unit": "nights",
+      "seasonal_adjustment": "NSA",
+      "calculation": "yoy_pct of the 3-month average",
+      "expected_publication_lag_days": 70,
+      "plausible_range": [
+        10000,
+        50000000
+      ],
+      "transformations": [
+        "original",
+        "yoy_pct",
+        "yoy_pct_avg3",
+        "rolling_sum_12"
+      ],
+      "known_gaps": [
+        "1995-02",
+        "1997-12",
+        "2020-03",
+        "2020-12"
+      ],
+      "methodological_notes": [
+        "Hotels, holiday and other short-stay accommodation, campsites (NACE I55.1 to I55.3), residents and non-residents. Homes let through online platforms such as Airbnb are a separate Eurostat dataset and are not included.",
+        "Nights, not money: travel receipts are a different concept (Bank of Greece, balance of payments).",
+        "Not seasonally adjusted: compare with the same months of the previous year or use the 12-month sum. Never show monthly levels as a trend. Easter moves between March and May.",
+        "The headline uses three months, so that Easter and single months weigh less.",
+        "No Greek value for 2020-03 and 2020-12 (nor 1995-02 and 1997-12). Results that need them are missing: the 12-month sum has none from 2020-03 to 2021-11.",
+        "Growth rates in 2021 and early 2022 are extreme because of the lockdowns. Do not let them set the scale of a chart.",
+        "Eurostat gives no euro area total. The EU total (EU27) is in the country file and must be labelled as EU, not as euro area."
+      ],
+      "headline": "yoy_pct_avg3",
+      "decimals": 1,
+      "change_unit": "pp",
+      "countries": {
+        "views": [
+          "yoy_pct_avg3"
+        ],
+        "pct_range": [
+          -100,
+          20000
+        ]
+      }
     }
   ]
 }

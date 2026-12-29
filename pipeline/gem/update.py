@@ -31,12 +31,15 @@ def fetch(ind):
     """Return (url, raw_text, extension, {series_name: obs}, dataset_updated)."""
     r = ind["retrieval"]
     if r["provider"] == "ecb":
-        raw = ecb.fetch(r["flow"], r["key"])
-        parsed = ecb.parse(raw)
-        if len(parsed) != 1:
-            raise http.FetchError(f"expected one series, got {list(parsed)}")
-        url = f"{ecb.BASE}{r['flow']}/{r['key']}?format=csvdata"
-        return url, raw, "csv", {"EA": next(iter(parsed.values()))["obs"]}, None
+        raws, out, urls = [], {}, []
+        for area, key in r.get("keys", {"EA": r.get("key")}).items():  # "keys": one series per area
+            raws.append(ecb.fetch(r["flow"], key))
+            parsed = ecb.parse(raws[-1])
+            if len(parsed) != 1:
+                raise http.FetchError(f"{area}: expected one series, got {list(parsed)}")
+            out[area] = next(iter(parsed.values()))["obs"]
+            urls.append(f"{ecb.BASE}{r['flow']}/{key}?format=csvdata")
+        return " ".join(urls), "\n".join(raws), "csv", out, None
     adj = r["params"].get("s_adj")
     params = {**r["params"], "geo": sorted(set(r["geo"].values()))}
     if isinstance(adj, dict):  # a different adjustment per area, e.g. {"EL": "SA", "EA": "SCA"}

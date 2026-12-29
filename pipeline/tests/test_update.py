@@ -62,8 +62,16 @@ def test_overdue_depends_on_the_release_schedule(run):
 
 def test_registry_is_consistent():
     inds = json.loads((u.Path(__file__).parents[2] / "registry/indicators.json").read_text(encoding="utf-8"))["indicators"]
-    assert len({i["id"] for i in inds}) == len(inds) == 15
+    assert len({i["id"] for i in inds}) == len(inds) == 18
     for i in inds:
         assert i["headline"] in i["transformations"]
         if "%" in i["unit"]:  # never a growth rate of a rate
             assert not [t for t in i["transformations"] if "pct" in t or t == "index_100"]
+
+
+def test_ecb_series_per_area(monkeypatch):
+    asked = []
+    monkeypatch.setattr(u.ecb, "fetch", lambda flow, key: asked.append(key) or key)
+    monkeypatch.setattr(u.ecb, "parse", lambda raw: {raw: {"obs": [("2026-Q1", 1.0 if raw == "greek" else 2.0, "")]}})
+    out = u.fetch({"retrieval": {"provider": "ecb", "flow": "F", "keys": {"EL": "greek", "EA": "euro"}, "geo": {"EL": "GR", "EA": "I10"}}})[3]
+    assert asked == ["greek", "euro"] and out["EL"][0][1] == 1.0 and out["EA"][0][1] == 2.0

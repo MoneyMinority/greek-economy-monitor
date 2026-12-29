@@ -9,7 +9,7 @@
 | 5 | Country comparison, chart export | Built, waiting for the owner's review |
 | 6 | Automated updates | Done. First run on GitHub on 2026-12-29: all steps passed and the data were committed |
 | 7 | Deployment documentation | Done, first upload on 2026-12-29. New data are published automatically |
-| 8 | Households, tourism, housing | |
+| 8 | Households, tourism, housing | Wages, house prices and tourist nights are on branch `new-indicators`, waiting for the owner's approval |
 | 9 | Recession monitor, after historical backtesting | |
 
 First five: real GDP, unemployment, HICP inflation, industrial production, retail sales volume.
@@ -19,3 +19,4 @@ First five: real GDP, unemployment, HICP inflation, industrial production, retai
 1. Employment: national accounts (from 1995), not the Labour Force Survey (from 2009).
 2. Building permits: number of new dwellings, not the floor area of all buildings.
 3. Youth unemployment: 3-month average next to the monthly value.
+4. Tourism: nights spent, not travel receipts.

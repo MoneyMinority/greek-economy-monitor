@@ -41,6 +41,11 @@ def rolling_average(s, n=3):
     return out
 
 
+def rolling_sum(s, n):
+    """Sum of the last n periods. None of them may be missing."""
+    return [(p, x * n) for p, x in rolling_average(s, n)]
+
+
 def index_100(s, freq):
     """Average of BASE_YEAR = 100. Needs the complete base year."""
     base = [x for p, x in s if p.startswith(BASE_YEAR)]
@@ -67,6 +72,7 @@ def derive(ind, series):
             "change": lambda: step_difference(level) if freq == "IRREGULAR" else difference(level, 1),
             "change_1y": lambda: difference(level, year),
             "rolling_avg_3": lambda: rolling_average(level),
+            "rolling_sum_12": lambda: rolling_sum(level, 12),
             "index_100": lambda: index_100(level, freq),
         }
         for name in ind["transformations"]:

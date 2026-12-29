@@ -1,6 +1,6 @@
 # Last update
 
-Finished 2026-12-29T08:04:25+00:00. 15 of 15 indicators updated.
+Finished 2026-12-29T11:58:26+00:00. 18 of 18 indicators updated.
 
 | Indicator | Status | New periods | Revised values | Overdue | Countries | Notes |
 |---|---|---|---|---|---|---|
@@ -19,3 +19,6 @@ Finished 2026-12-29T08:04:25+00:00. 15 of 15 indicators updated.
 | government_debt | ok | 0 | 0 | - | ok 27 |  |
 | greek_10y_yield | ok | 0 | 0 | - | ok 27 | EL: gap before 2015-08 |
 | ecb_deposit_rate | ok | 0 | 0 | - | -  |  |
+| wages | ok | 0 | 0 | - | ok 27 |  |
+| house_prices | ok | 0 | 0 | - | ok 27 |  |
+| tourism_nights | ok | 0 | 0 | - | ok 27 | EL: gap before 1995-03; EL: gap before 1998-01; EL: gap before 2020-04; EL: gap before 2021-01 |

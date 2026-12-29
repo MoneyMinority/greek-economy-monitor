@@ -53,6 +53,7 @@ An observation is `["2026-Q3", 52212.3, "p"]`: period, value, provider flag. Per
 | `qoq_pct`, `mom_pct` | Change on the previous period | % |
 | `change`, `change_1y` | Difference from the previous period, or a year earlier | pp or points |
 | `rolling_avg_3` | Average of the last three months | as published |
+| `rolling_sum_12` | Sum of the last twelve months | as published |
 | `index_100` | Average of 2021 = 100 | index |
 
 ## `data/status.json`
@@ -72,6 +73,6 @@ An observation is `["2026-Q3", 52212.3, "p"]`: period, value, provider flag. Per
 | `countries` | Per country: `retrieved_at`, `seasonal_adjustment`, `first`, `last`, `notes` |
 | `notes`, `common_notes` | Greek texts: per country, and those valid for all |
 | `unavailable` | Countries without a comparable series |
-| `comparison` | Headline of every country, with `EL` and `EA`, for the newest Greek period |
+| `comparison` | Headline of every country, with `EL` and, where it exists, `EA`, for the newest Greek period that at least half of them have published |
 
-Codes are Eurostat's, plus `EU27`. `EL` and `EA` are in the main file only. Names are in `registry/countries.json`; its `featured` list holds the countries the owner wants offered first, in order. The registry field `countries` sets which transformations are stored; `null` means no file.
+Codes are Eurostat's, plus `EU27`. `EL` and `EA` are in the main file only. Names are in `registry/countries.json`; its `featured` list holds the countries the owner wants offered first, in order. The registry field `countries` sets which transformations are stored; `null` means no file; its `retrieval` names another source for these countries, `pct_range` a wider limit for growth rates. The optional registry field `source_label_el` is the source as visitors should read it.

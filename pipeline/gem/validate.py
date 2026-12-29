@@ -51,8 +51,7 @@ def check(obs, expected_freq, minimum=None, maximum=None):
         issues.append(f"unexpected frequency {sorted({f for f, _ in parsed})}")
     elif expected_freq != "D":
         gaps = [periods[i] for i in range(1, len(parsed)) if parsed[i][1] - parsed[i - 1][1] > 1]
-        if gaps:
-            issues.append(f"gap before {', '.join(gaps[:5])}")
+        issues += [f"gap before {p}" for p in gaps]
     values = [o[1] for o in obs]
     if minimum is not None and min(values) < minimum:
         issues.append(f"value {min(values)} below plausible minimum {minimum}")

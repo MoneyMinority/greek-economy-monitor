@@ -58,3 +58,11 @@ def test_provider_down_leaves_file(run):
     _, before = run(series("DE", "SCA", 1, 2))
     r, after = run(None)
     assert r["status"] == "failed" and before == after
+
+
+def test_comparison_waits_until_most_countries_have_published(run, tmp_path):
+    path = tmp_path / "data/processed/x.json"
+    path.parent.mkdir(parents=True)
+    path.write_text(json.dumps({"series": {"EL": [["2020-01", 7, ""], ["2020-02", 8, ""]]}}))
+    _, d = run({**series("DE", "SCA", 1), **series("FR", "SCA", 4)})
+    assert d["comparison"] == {"view": "original", "period": "2020-01", "values": {"DE": 1, "EL": 7, "FR": 4}, "missing": []}

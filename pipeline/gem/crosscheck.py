@@ -14,7 +14,8 @@ from concurrent.futures import ThreadPoolExecutor
 from . import countries
 from .providers import ecb, eurostat
 from .transform import pct_change
-from .update import ROOT
+from .update import ROOT, load_registry
+from .validate import shift
 
 
 def stored(ind_id, view, area):
@@ -91,16 +92,63 @@ def other_countries(ind_id, unit, adj):
         columns, doc = countries.load(path)
         r = json.loads((ROOT / "data/processed" / f"{ind_id}.json").read_text(encoding="utf-8"))["retrieval"]
         geo = {c: "EU27_2020" if c == "EU27" else c for c in columns}
-        parsed = eurostat.parse(eurostat.fetch(r["dataset"], {**r["params"], "unit": unit, "s_adj": adj, "geo": list(geo.values())}))
+        own = next(i for i in load_registry() if i["id"] == ind_id)["countries"].get("retrieval", {})
+        r = {**r, **own}
+        extra = {"unit": unit, "s_adj": adj} if adj else {"unit": unit}
+        parsed = eurostat.parse(eurostat.fetch(r["dataset"], {**r["params"], **extra, "geo": list(geo.values())}))
         theirs = {}
         for c, g in geo.items():
             used = doc["countries"][c]["seasonal_adjustment"]
-            want = used if used in adj else adj[0]
+            want = None if not adj else used if used in adj else adj[0]
             for s in parsed.values():
-                if s["dims"]["geo"] == g and s["dims"]["s_adj"] == want:
+                if s["dims"]["geo"] == g and s["dims"].get("s_adj") == want:
                     theirs |= {(c, o[0]): o[1] for o in s["obs"]}
         return {(c, p): v for c, views in columns.items() for p, v in views["yoy_pct"]}, theirs
     yield f"{ind_id} yoy_pct other countries", run
+
+
+def wages_other_countries():
+    """Eurostat rounds the wage index to one decimal and calculates its rates before rounding.
+
+    Where the index was very low (Romania in 2000: about 5) that alone moves a growth rate
+    by more than 0.1. Differences that this rounding can explain are taken out; the rest must pass.
+    """
+    name, compare_all = next(other_countries("wages", "PCH_SM", ["CA"]))
+
+    def run():
+        ours, theirs = compare_all()
+        r = next(i for i in load_registry() if i["id"] == "wages")["retrieval"]
+        parsed = eurostat.parse(eurostat.fetch(r["dataset"], {**r["params"], "s_adj": "CA"}))
+        index = {(s["dims"]["geo"][:4], o[0]): o[1] for s in parsed.values() for o in s["obs"] if s["dims"]["geo"] != "EU27_2007"}
+        for key in set(ours) & set(theirs):
+            code, p = key
+            base = index[code, shift(p, -4)]
+            rounding = 100 * (index[code, p] + 0.05) / (base - 0.05) - 100 * index[code, p] / base
+            if abs(ours[key] - theirs[key]) <= rounding + 0.05:
+                theirs[key] = ours[key]
+        return ours, theirs
+    yield name, run
+
+
+def house_prices():
+    yield "house_prices yoy_pct EA", lambda: (
+        stored("house_prices", "yoy_pct", "EA"), from_eurostat("prc_hpi_q", "EA21", purchase="TOTAL", unit="RCH_A"))
+    # The ECB's own compilation of the Greek index. It joins the same Bank of Greece data to an older source.
+    yield from second_source("house_prices", "EL", "RESR", "Q.GR._T.N.RTF.TVAL.4F0.TB.N.IX")
+
+
+def tourism():
+    """Residents plus non-residents, and the three kinds of accommodation, must give the published total."""
+    def total(split):
+        def run():
+            parts = [from_eurostat("tour_occ_nim", "EL", **{"c_resid": "TOTAL", "nace_r2": "I551-I553", "unit": "NR", **p}) for p in split]
+            periods = set.intersection(*map(set, parts))
+            # Both sides in thousands: a gap of a few nights is rounding.
+            ours = stored("tourism_nights", "original", "EL")
+            return {p: ours[p] / 1000 for p in periods if p in ours}, {p: sum(x[p] for x in parts) / 1000 for p in periods}
+        return run
+    yield "tourism_nights residents + non-residents", total([{"c_resid": "DOM"}, {"c_resid": "FOR"}])
+    yield "tourism_nights by type of accommodation", total([{"nace_r2": n} for n in ("I551", "I552", "I553")])
 
 
 CHECKS = [
@@ -110,6 +158,8 @@ CHECKS = [
     *published("employment", "yoy_pct", "PCH_SM_PER", {"EL": "SA", "EA": "SCA"}),
     *published("employment", "qoq_pct", "PCH_PRE_PER", {"EL": "SA", "EA": "SCA"}),
     *inflation("hicp_inflation", "TOTAL"), *inflation("core_hicp_inflation", "TOT_X_NRG_FOOD"), *inflation("food_inflation", "CP01"),
+    *published("wages", "yoy_pct", "PCH_SM", "CA"), *published("wages", "qoq_pct", "PCH_PRE", "SCA"), *house_prices(), *tourism(),
+    *wages_other_countries(), *other_countries("house_prices", "RCH_A", None),
     *permits(), *confidence(), *deposit_rate(),
     *second_source("unemployment_rate", "EL", "LFSI", "M.GR.S.UNEHRT.TOTAL0.15_74.T"),
     *second_source("youth_unemployment_rate", "EL", "LFSI", "M.GR.S.UNEHRT.TOTAL0.15_24.T"),

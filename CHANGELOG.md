@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased, branch `new-indicators`: wages, house prices, tourist nights
+
+- Three new indicators, for the owner to review in a preview. Merge into `main` only after approval: whatever is in the registry and in `data/` on `main` is published.
+- ECB queries with one series per area, another source for the other countries, 12-month sum, one validation message per gap.
+- The country comparison goes back one period when most countries have not published yet.
+
 ## Unreleased, simpler website
 
 - Shorter header, simpler table, charts with their extra controls behind "Περισσότερα", links from the four figures.
