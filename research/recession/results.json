@@ -1,0 +1,5689 @@
+{
+ "main": {
+  "Economic sentiment, level": {
+   "lead12_el": [
+    0.6127270871606451,
+    46,
+    213
+   ],
+   "lead12_eu": [
+    0.4592994947656252,
+    1258,
+    6070
+   ],
+   "lead12_thr": -118.8,
+   "lead12_youden_eu": 0.0003619667734406917,
+   "lead12_score": {
+    "recessions": [
+     {
+      "start": "1996-01",
+      "months_on_in_12_before": 12,
+      "first_signal_in_recession": "1996-01",
+      "delay_months": 0
+     },
+     {
+      "start": "2007-07",
+      "months_on_in_12_before": 12,
+      "first_signal_in_recession": "2007-07",
+      "delay_months": 0
+     },
+     {
+      "start": "2014-10",
+      "months_on_in_12_before": 12,
+      "first_signal_in_recession": "2014-10",
+      "delay_months": 0
+     },
+     {
+      "start": "2019-07",
+      "months_on_in_12_before": 12,
+      "first_signal_in_recession": "2019-07",
+      "delay_months": 0
+     }
+    ],
+    "false_alarm_episodes": [],
+    "false_alarm_month_share": 0.9859154929577465,
+    "since": "1995-03"
+   },
+   "lead6_el": [
+    0.5312932226832642,
+    24,
+    241
+   ],
+   "lead6_eu": [
+    0.5061836365721826,
+    643,
+    6793
+   ],
+   "lead6_thr": -113.0,
+   "lead6_youden_eu": 0.02988118543949847,
+   "lead6_score": {
+    "recessions": [
+     {
+      "start": "1996-01",
+      "months_on_in_12_before": 11,
+      "first_signal_in_recession": "1996-01",
+      "delay_months": 0
+     },
+     {
+      "start": "2007-07",
+      "months_on_in_12_before": 12,
+      "first_signal_in_recession": "2007-07",
+      "delay_months": 0
+     },
+     {
+      "start": "2014-10",
+      "months_on_in_12_before": 12,
+      "first_signal_in_recession": "2014-10",
+      "delay_months": 0
+     },
+     {
+      "start": "2019-07",
+      "months_on_in_12_before": 12,
+      "first_signal_in_recession": "2019-07",
+      "delay_months": 0
+     }
+    ],
+    "false_alarm_episodes": [],
+    "false_alarm_month_share": 0.9107981220657277,
+    "since": "1995-03"
+   },
+   "now_el": [
+    0.8212040453737871,
+    108,
+    271
+   ],
+   "now_eu": [
+    0.7530403586173017,
+    1402,
+    7550
+   ],
+   "now_thr": -97.0,
+   "now_youden_eu": 0.3802121850525739,
+   "now_score": {
+    "recessions": [
+     {
+      "start": "1996-01",
+      "months_on_in_12_before": 0,
+      "first_signal_in_recession": null,
+      "delay_months": null
+     },
+     {
+      "start": "2007-07",
+      "months_on_in_12_before": 0,
+      "first_signal_in_recession": "2008-11",
+      "delay_months": 16
+     },
+     {
+      "start": "2014-10",
+      "months_on_in_12_before": 7,
+      "first_signal_in_recession": "2015-02",
+      "delay_months": 4
+     },
+     {
+      "start": "2019-07",
+      "months_on_in_12_before": 0,
+      "first_signal_in_recession": "2020-05",
+      "delay_months": 10
+     }
+    ],
+    "false_alarm_episodes": [],
+    "false_alarm_month_share": 0.14084507042253522,
+    "since": "1995-03"
+   }
+  },
+  "Economic sentiment, 12-month change": {
+   "lead12_el": [
+    0.3486425801183915,
+    46,
+    213
+   ],
+   "lead12_eu": [
+    0.5506189961916671,
+    1241,
+    6025
+   ],
+   "lead12_thr": 0.9000000000000057,
+   "lead12_youden_eu": 0.12991356856503755,
+   "lead12_score": {
+    "recessions": [
+     {
+      "start": "1996-01",
+      "months_on_in_12_before": 7,
+      "first_signal_in_recession": "1996-03",
+      "delay_months": 2
+     },
+     {
+      "start": "2007-07",
+      "months_on_in_12_before": 0,
+      "first_signal_in_recession": "2008-01",
+      "delay_months": 6
+     },
+     {
+      "start": "2014-10",
+      "months_on_in_12_before": 0,
+      "first_signal_in_recession": "2015-04",
+      "delay_months": 6
+     },
+     {
+      "start": "2019-07",
+      "months_on_in_12_before": 4,
+      "first_signal_in_recession": "2020-05",
+      "delay_months": 10
+     }
+    ],
+    "false_alarm_episodes": [
+     [
+      "1998-10",
+      "1999-08"
+     ],
+     [
+      "2000-11",
+      "2002-10"
+     ],
+     [
+      "2003-02",
+      "2003-07"
+     ],
+     [
+      "2004-09",
+      "2005-11"
+     ],
+     [
+      "2022-07",
+      "2023-04"
+     ],
+     [
+      "2024-03",
+      "2024-03"
+     ],
+     [
+      "2024-08",
+      "2024-09"
+     ],
+     [
+      "2025-05",
+      "2025-07"
+     ]
+    ],
+    "false_alarm_month_share": 0.36619718309859156,
+    "since": "1995-03"
+   },
+   "lead6_el": [
+    0.3915110650069156,
+    24,
+    241
+   ],
+   "lead6_eu": [
+    0.6114064904115584,
+    637,
+    6737
+   ],
+   "lead6_thr": 0.8000000000000114,
+   "lead6_youden_eu": 0.21000454622880876,
+   "lead6_score": {
+    "recessions": [
+     {
+      "start": "1996-01",
+      "months_on_in_12_before": 7,
+      "first_signal_in_recession": "1996-03",
+      "delay_months": 2
+     },
+     {
+      "start": "2007-07",
+      "months_on_in_12_before": 0,
+      "first_signal_in_recession": "2008-01",
+      "delay_months": 6
+     },
+     {
+      "start": "2014-10",
+      "months_on_in_12_before": 0,
+      "first_signal_in_recession": "2015-04",
+      "delay_months": 6
+     },
+     {
+      "start": "2019-07",
+      "months_on_in_12_before": 4,
+      "first_signal_in_recession": "2020-05",
+      "delay_months": 10
+     }
+    ],
+    "false_alarm_episodes": [
+     [
+      "1997-01",
+      "1997-01"
+     ],
+     [
+      "1998-10",
+      "1999-08"
+     ],
+     [
+      "2000-11",
+      "2002-10"
+     ],
+     [
+      "2003-02",
+      "2003-07"
+     ],
+     [
+      "2004-09",
+      "2005-11"
+     ],
+     [
+      "2022-07",
+      "2023-04"
+     ],
+     [
+      "2024-03",
+      "2024-03"
+     ],
+     [
+      "2024-08",
+      "2024-09"
+     ],
+     [
+      "2025-05",
+      "2025-07"
+     ]
+    ],
+    "false_alarm_month_share": 0.37089201877934275,
+    "since": "1995-03"
+   },
+   "now_el": [
+    0.6527094437611043,
+    108,
+    271
+   ],
+   "now_eu": [
+    0.7298785653498989,
+    1391,
+    7488
+   ],
+   "now_thr": 0.7999999999999972,
+   "now_youden_eu": 0.35967454469206805,
+   "now_score": {
+    "recessions": [
+     {
+      "start": "1996-01",
+      "months_on_in_12_before": 7,
+      "first_signal_in_recession": "1996-03",
+      "delay_months": 2
+     },
+     {
+      "start": "2007-07",
+      "months_on_in_12_before": 0,
+      "first_signal_in_recession": "2008-01",
+      "delay_months": 6
+     },
+     {
+      "start": "2014-10",
+      "months_on_in_12_before": 0,
+      "first_signal_in_recession": "2015-04",
+      "delay_months": 6
+     },
+     {
+      "start": "2019-07",
+      "months_on_in_12_before": 4,
+      "first_signal_in_recession": "2020-05",
+      "delay_months": 10
+     }
+    ],
+    "false_alarm_episodes": [
+     [
+      "1996-11",
+      "1997-01"
+     ],
+     [
+      "1998-10",
+      "1999-08"
+     ],
+     [
+      "2000-11",
+      "2002-10"
+     ],
+     [
+      "2003-02",
+      "2003-07"
+     ],
+     [
+      "2004-09",
+      "2005-11"
+     ],
+     [
+      "2022-07",
+      "2023-04"
+     ],
+     [
+      "2024-03",
+      "2024-03"
+     ],
+     [
+      "2024-08",
+      "2024-09"
+     ],
+     [
+      "2025-04",
+      "2025-07"
+     ]
+    ],
+    "false_alarm_month_share": 0.38028169014084506,
+    "since": "1995-03"
+   }
+  },
+  "Consumer confidence, 12-month change": {
+   "lead12_el": [
+    0.28760971626862625,
+    46,
+    213
+   ],
+   "lead12_eu": [
+    0.5897855126109864,
+    1184,
+    5540
+   ],
+   "lead12_thr": 0.5,
+   "lead12_youden_eu": 0.14160100985461999,
+   "lead12_score": {
+    "recessions": [
+     {
+      "start": "1996-01",
+      "months_on_in_12_before": 10,
+      "first_signal_in_recession": null,
+      "delay_months": null
+     },
+     {
+      "start": "2007-07",
+      "months_on_in_12_before": 3,
+      "first_signal_in_recession": "2007-07",
+      "delay_months": 0
+     },
+     {
+      "start": "2014-10",
+      "months_on_in_12_before": 1,
+      "first_signal_in_recession": "2015-08",
+      "delay_months": 10
+     },
+     {
+      "start": "2019-07",
+      "months_on_in_12_before": 0,
+      "first_signal_in_recession": "2020-05",
+      "delay_months": 10
+     }
+    ],
+    "false_alarm_episodes": [
+     [
+      "1997-03",
+      "1997-11"
+     ],
+     [
+      "1998-04",
+      "1998-11"
+     ],
+     [
+      "2000-11",
+      "2001-11"
+     ],
+     [
+      "2002-05",
+      "2002-05"
+     ],
+     [
+      "2002-10",
+      "2004-03"
+     ],
+     [
+      "2017-01",
+      "2017-07"
+     ],
+     [
+      "2021-11",
+      "2023-03"
+     ],
+     [
+      "2024-02",
+      "2025-01"
+     ],
+     [
+      "2025-05",
+      "2025-09"
+     ]
+    ],
+    "false_alarm_month_share": 0.49295774647887325,
+    "since": "1995-03"
+   },
+   "lead6_el": [
+    0.24671507607192256,
+    24,
+    241
+   ],
+   "lead6_eu": [
+    0.6318740530490992,
+    607,
+    6225
+   ],
+   "lead6_thr": -0.7999999999999982,
+   "lead6_youden_eu": 0.20922040716407642,
+   "lead6_score": {
+    "recessions": [
+     {
+      "start": "1996-01",
+      "months_on_in_12_before": 10,
+      "first_signal_in_recession": null,
+      "delay_months": null
+     },
+     {
+      "start": "2007-07",
+      "months_on_in_12_before": 3,
+      "first_signal_in_recession": "2007-07",
+      "delay_months": 0
+     },
+     {
+      "start": "2014-10",
+      "months_on_in_12_before": 1,
+      "first_signal_in_recession": "2015-08",
+      "delay_months": 10
+     },
+     {
+      "start": "2019-07",
+      "months_on_in_12_before": 0,
+      "first_signal_in_recession": "2020-05",
+      "delay_months": 10
+     }
+    ],
+    "false_alarm_episodes": [
+     [
+      "1997-01",
+      "1998-12"
+     ],
+     [
+      "2000-11",
+      "2002-01"
+     ],
+     [
+      "2002-05",
+      "2004-03"
+     ],
+     [
+      "2004-08",
+      "2004-09"
+     ],
+     [
+      "2017-01",
+      "2017-07"
+     ],
+     [
+      "2021-11",
+      "2023-03"
+     ],
+     [
+      "2024-02",
+      "2025-01"
+     ],
+     [
+      "2025-05",
+      "2025-09"
+     ]
+    ],
+    "false_alarm_month_share": 0.5492957746478874,
+    "since": "1995-03"
+   },
+   "now_el": [
+    0.5740569905699058,
+    108,
+    271
+   ],
+   "now_eu": [
+    0.6774153234353166,
+    1334,
+    6946
+   ],
+   "now_thr": 1.8000000000000007,
+   "now_youden_eu": 0.2824498346853064,
+   "now_score": {
+    "recessions": [
+     {
+      "start": "1996-01",
+      "months_on_in_12_before": 10,
+      "first_signal_in_recession": null,
+      "delay_months": null
+     },
+     {
+      "start": "2007-07",
+      "months_on_in_12_before": 1,
+      "first_signal_in_recession": "2007-07",
+      "delay_months": 0
+     },
+     {
+      "start": "2014-10",
+      "months_on_in_12_before": 0,
+      "first_signal_in_recession": "2015-08",
+      "delay_months": 10
+     },
+     {
+      "start": "2019-07",
+      "months_on_in_12_before": 0,
+      "first_signal_in_recession": "2020-05",
+      "delay_months": 10
+     }
+    ],
+    "false_alarm_episodes": [
+     [
+      "1997-03",
+      "1997-03"
+     ],
+     [
+      "1997-09",
+      "1997-11"
+     ],
+     [
+      "1998-04",
+      "1998-11"
+     ],
+     [
+      "2000-11",
+      "2001-11"
+     ],
+     [
+      "2002-05",
+      "2002-05"
+     ],
+     [
+      "2002-10",
+      "2004-03"
+     ],
+     [
+      "2005-04",
+      "2006-06"
+     ],
+     [
+      "2013-08",
+      "2013-09"
+     ],
+     [
+      "2017-03",
+      "2017-07"
+     ],
+     [
+      "2022-04",
+      "2023-03"
+     ],
+     [
+      "2024-02",
+      "2025-01"
+     ],
+     [
+      "2025-05",
+      "2025-08"
+     ]
+    ],
+    "false_alarm_month_share": 0.4413145539906103,
+    "since": "1995-03"
+   }
+  },
+  "Industrial confidence, 12-month change": {
+   "lead12_el": [
+    0.3533374157991427,
+    46,
+    213
+   ],
+   "lead12_eu": [
+    0.5353412765294343,
+    1241,
+    5895
+   ],
+   "lead12_thr": 1.0999999999999996,
+   "lead12_youden_eu": 0.12635600582036294,
+   "lead12_score": {
+    "recessions": [
+     {
+      "start": "1996-01",
+      "months_on_in_12_before": 0,
+      "first_signal_in_recession": "1996-02",
+      "delay_months": 1
+     },
+     {
+      "start": "2007-07",
+      "months_on_in_12_before": 0,
+      "first_signal_in_recession": "2007-07",
+      "delay_months": 0
+     },
+     {
+      "start": "2014-10",
+      "months_on_in_12_before": 0,
+      "first_signal_in_recession": "2015-03",
+      "delay_months": 5
+     },
+     {
+      "start": "2019-07",
+      "months_on_in_12_before": 3,
+      "first_signal_in_recession": "2019-08",
+      "delay_months": 1
+     }
+    ],
+    "false_alarm_episodes": [
+     [
+      "1998-07",
+      "1998-07"
+     ],
+     [
+      "1998-11",
+      "1999-10"
+     ],
+     [
+      "2000-11",
+      "2002-05"
+     ],
+     [
+      "2002-10",
+      "2003-09"
+     ],
+     [
+      "2004-08",
+      "2005-10"
+     ],
+     [
+      "2017-04",
+      "2017-06"
+     ],
+     [
+      "2022-07",
+      "2023-06"
+     ],
+     [
+      "2024-01",
+      "2024-03"
+     ],
+     [
+      "2024-08",
+      "2024-09"
+     ]
+    ],
+    "false_alarm_month_share": 0.41784037558685444,
+    "since": "1995-03"
+   },
+   "lead6_el": [
+    0.40897302904564314,
+    24,
+    241
+   ],
+   "lead6_eu": [
+    0.6002101857147372,
+    637,
+    6607
+   ],
+   "lead6_thr": 1.4,
+   "lead6_youden_eu": 0.21686812830405128,
+   "lead6_score": {
+    "recessions": [
+     {
+      "start": "1996-01",
+      "months_on_in_12_before": 0,
+      "first_signal_in_recession": "1996-02",
+      "delay_months": 1
+     },
+     {
+      "start": "2007-07",
+      "months_on_in_12_before": 0,
+      "first_signal_in_recession": "2007-11",
+      "delay_months": 4
+     },
+     {
+      "start": "2014-10",
+      "months_on_in_12_before": 0,
+      "first_signal_in_recession": "2015-03",
+      "delay_months": 5
+     },
+     {
+      "start": "2019-07",
+      "months_on_in_12_before": 3,
+      "first_signal_in_recession": "2019-08",
+      "delay_months": 1
+     }
+    ],
+    "false_alarm_episodes": [
+     [
+      "1998-11",
+      "1999-10"
+     ],
+     [
+      "2000-11",
+      "2000-11"
+     ],
+     [
+      "2001-03",
+      "2002-05"
+     ],
+     [
+      "2002-10",
+      "2002-10"
+     ],
+     [
+      "2003-02",
+      "2003-09"
+     ],
+     [
+      "2004-08",
+      "2005-09"
+     ],
+     [
+      "2017-06",
+      "2017-06"
+     ],
+     [
+      "2022-07",
+      "2023-06"
+     ],
+     [
+      "2024-01",
+      "2024-03"
+     ],
+     [
+      "2024-08",
+      "2024-09"
+     ]
+    ],
+    "false_alarm_month_share": 0.39436619718309857,
+    "since": "1995-03"
+   },
+   "now_el": [
+    0.6237529041957086,
+    108,
+    271
+   ],
+   "now_eu": [
+    0.7178606539261736,
+    1391,
+    7358
+   ],
+   "now_thr": 1.7,
+   "now_youden_eu": 0.349526105478683,
+   "now_score": {
+    "recessions": [
+     {
+      "start": "1996-01",
+      "months_on_in_12_before": 0,
+      "first_signal_in_recession": "1996-02",
+      "delay_months": 1
+     },
+     {
+      "start": "2007-07",
+      "months_on_in_12_before": 0,
+      "first_signal_in_recession": "2007-11",
+      "delay_months": 4
+     },
+     {
+      "start": "2014-10",
+      "months_on_in_12_before": 0,
+      "first_signal_in_recession": "2015-03",
+      "delay_months": 5
+     },
+     {
+      "start": "2019-07",
+      "months_on_in_12_before": 3,
+      "first_signal_in_recession": "2019-09",
+      "delay_months": 2
+     }
+    ],
+    "false_alarm_episodes": [
+     [
+      "1998-11",
+      "1999-10"
+     ],
+     [
+      "2000-11",
+      "2000-11"
+     ],
+     [
+      "2001-03",
+      "2002-05"
+     ],
+     [
+      "2002-10",
+      "2002-10"
+     ],
+     [
+      "2003-02",
+      "2003-09"
+     ],
+     [
+      "2004-08",
+      "2005-09"
+     ],
+     [
+      "2017-06",
+      "2017-06"
+     ],
+     [
+      "2022-08",
+      "2023-06"
+     ],
+     [
+      "2024-01",
+      "2024-03"
+     ],
+     [
+      "2024-08",
+      "2024-09"
+     ]
+    ],
+    "false_alarm_month_share": 0.38967136150234744,
+    "since": "1995-03"
+   }
+  },
+  "Industrial production, 3-month avg yoy": {
+   "lead12_el": [
+    0.5593189964157707,
+    36,
+    155
+   ],
+   "lead12_eu": [
+    0.46061143325050713,
+    1153,
+    5154
+   ],
+   "lead12_thr": -11.442588772858038,
+   "lead12_youden_eu": 0.004548879759268876,
+   "lead12_score": {
+    "recessions": [
+     {
+      "start": "2007-07",
+      "months_on_in_12_before": 12,
+      "first_signal_in_recession": "2007-07",
+      "delay_months": 0
+     },
+     {
+      "start": "2014-10",
+      "months_on_in_12_before": 12,
+      "first_signal_in_recession": "2014-10",
+      "delay_months": 0
+     },
+     {
+      "start": "2019-07",
+      "months_on_in_12_before": 12,
+      "first_signal_in_recession": "2019-07",
+      "delay_months": 0
+     }
+    ],
+    "false_alarm_episodes": [],
+    "false_alarm_month_share": 0.9741935483870968,
+    "since": "2001-05"
+   },
+   "lead6_el": [
+    0.521725636250776,
+    18,
+    179
+   ],
+   "lead6_eu": [
+    0.48655517567469264,
+    590,
+    5825
+   ],
+   "lead6_thr": -7.92158539327086,
+   "lead6_youden_eu": 0.030715065105113792,
+   "lead6_score": {
+    "recessions": [
+     {
+      "start": "2007-07",
+      "months_on_in_12_before": 12,
+      "first_signal_in_recession": "2007-07",
+      "delay_months": 0
+     },
+     {
+      "start": "2014-10",
+      "months_on_in_12_before": 12,
+      "first_signal_in_recession": "2014-10",
+      "delay_months": 0
+     },
+     {
+      "start": "2019-07",
+      "months_on_in_12_before": 12,
+      "first_signal_in_recession": "2019-07",
+      "delay_months": 0
+     }
+    ],
+    "false_alarm_episodes": [
+     [
+      "2022-03",
+      "2025-09"
+     ]
+    ],
+    "false_alarm_month_share": 0.9290322580645162,
+    "since": "2001-05"
+   },
+   "now_el": [
+    0.806046556553656,
+    102,
+    203
+   ],
+   "now_eu": [
+    0.6900542058162714,
+    1330,
+    6529
+   ],
+   "now_thr": -0.4512416133412085,
+   "now_youden_eu": 0.291877879719977,
+   "now_score": {
+    "recessions": [
+     {
+      "start": "2007-07",
+      "months_on_in_12_before": 4,
+      "first_signal_in_recession": "2007-07",
+      "delay_months": 0
+     },
+     {
+      "start": "2014-10",
+      "months_on_in_12_before": 12,
+      "first_signal_in_recession": "2014-10",
+      "delay_months": 0
+     },
+     {
+      "start": "2019-07",
+      "months_on_in_12_before": 0,
+      "first_signal_in_recession": "2019-09",
+      "delay_months": 2
+     }
+    ],
+    "false_alarm_episodes": [
+     [
+      "2001-05",
+      "2003-01"
+     ],
+     [
+      "2003-05",
+      "2003-10"
+     ],
+     [
+      "2004-03",
+      "2004-03"
+     ],
+     [
+      "2004-10",
+      "2006-05"
+     ],
+     [
+      "2023-01",
+      "2023-03"
+     ],
+     [
+      "2023-09",
+      "2023-11"
+     ],
+     [
+      "2025-07",
+      "2025-08"
+     ]
+    ],
+    "false_alarm_month_share": 0.41935483870967744,
+    "since": "2001-05"
+   }
+  },
+  "Retail sales volume, 3-month avg yoy": {
+   "lead12_el": [
+    0.5048701298701299,
+    36,
+    154
+   ],
+   "lead12_eu": [
+    0.5303466637063464,
+    1114,
+    4690
+   ],
+   "lead12_thr": -4.0000000000000036,
+   "lead12_youden_eu": 0.07259917391753723,
+   "lead12_score": {
+    "recessions": [
+     {
+      "start": "2007-07",
+      "months_on_in_12_before": 0,
+      "first_signal_in_recession": "2007-08",
+      "delay_months": 1
+     },
+     {
+      "start": "2014-10",
+      "months_on_in_12_before": 12,
+      "first_signal_in_recession": "2014-10",
+      "delay_months": 0
+     },
+     {
+      "start": "2019-07",
+      "months_on_in_12_before": 12,
+      "first_signal_in_recession": "2019-07",
+      "delay_months": 0
+     }
+    ],
+    "false_alarm_episodes": [
+     [
+      "2001-08",
+      "2002-07"
+     ],
+     [
+      "2003-10",
+      "2003-10"
+     ],
+     [
+      "2004-11",
+      "2005-09"
+     ],
+     [
+      "2022-09",
+      "2025-09"
+     ]
+    ],
+    "false_alarm_month_share": 0.6623376623376623,
+    "since": "2001-06"
+   },
+   "lead6_el": [
+    0.5221598002496879,
+    18,
+    178
+   ],
+   "lead6_eu": [
+    0.5351011842597884,
+    570,
+    5342
+   ],
+   "lead6_thr": -3.188304644669943,
+   "lead6_youden_eu": 0.07619985943893803,
+   "lead6_score": {
+    "recessions": [
+     {
+      "start": "2007-07",
+      "months_on_in_12_before": 0,
+      "first_signal_in_recession": "2007-09",
+      "delay_months": 2
+     },
+     {
+      "start": "2014-10",
+      "months_on_in_12_before": 12,
+      "first_signal_in_recession": "2014-10",
+      "delay_months": 0
+     },
+     {
+      "start": "2019-07",
+      "months_on_in_12_before": 12,
+      "first_signal_in_recession": "2019-07",
+      "delay_months": 0
+     }
+    ],
+    "false_alarm_episodes": [
+     [
+      "2001-08",
+      "2002-07"
+     ],
+     [
+      "2003-10",
+      "2003-10"
+     ],
+     [
+      "2005-04",
+      "2005-08"
+     ],
+     [
+      "2022-09",
+      "2025-09"
+     ]
+    ],
+    "false_alarm_month_share": 0.5974025974025974,
+    "since": "2001-06"
+   },
+   "now_el": [
+    0.7627645117452923,
+    102,
+    202
+   ],
+   "now_eu": [
+    0.6696838911394302,
+    1289,
+    6026
+   ],
+   "now_thr": -2.301632862067693,
+   "now_youden_eu": 0.2538451813540342,
+   "now_score": {
+    "recessions": [
+     {
+      "start": "2007-07",
+      "months_on_in_12_before": 0,
+      "first_signal_in_recession": "2007-11",
+      "delay_months": 4
+     },
+     {
+      "start": "2014-10",
+      "months_on_in_12_before": 12,
+      "first_signal_in_recession": "2014-10",
+      "delay_months": 0
+     },
+     {
+      "start": "2019-07",
+      "months_on_in_12_before": 8,
+      "first_signal_in_recession": "2019-07",
+      "delay_months": 0
+     }
+    ],
+    "false_alarm_episodes": [
+     [
+      "2002-01",
+      "2002-03"
+     ],
+     [
+      "2005-04",
+      "2005-06"
+     ],
+     [
+      "2022-09",
+      "2024-07"
+     ],
+     [
+      "2024-11",
+      "2025-09"
+     ]
+    ],
+    "false_alarm_month_share": 0.474025974025974,
+    "since": "2001-06"
+   }
+  },
+  "Building permits, 3-month avg yoy": {
+   "lead12_el": [
+    0.6535947712418301,
+    36,
+    153
+   ],
+   "lead12_eu": [
+    0.6524281540255981,
+    585,
+    2191
+   ],
+   "lead12_thr": -2.7569484420985946,
+   "lead12_youden_eu": 0.2553312502194291,
+   "lead12_score": {
+    "recessions": [
+     {
+      "start": "2007-07",
+      "months_on_in_12_before": 12,
+      "first_signal_in_recession": "2007-07",
+      "delay_months": 0
+     },
+     {
+      "start": "2014-10",
+      "months_on_in_12_before": 11,
+      "first_signal_in_recession": "2014-10",
+      "delay_months": 0
+     },
+     {
+      "start": "2019-07",
+      "months_on_in_12_before": 0,
+      "first_signal_in_recession": null,
+      "delay_months": null
+     }
+    ],
+    "false_alarm_episodes": [
+     [
+      "2003-12",
+      "2005-02"
+     ],
+     [
+      "2005-06",
+      "2005-06"
+     ],
+     [
+      "2021-04",
+      "2021-06"
+     ],
+     [
+      "2022-09",
+      "2022-11"
+     ],
+     [
+      "2023-03",
+      "2023-03"
+     ],
+     [
+      "2025-05",
+      "2025-09"
+     ]
+    ],
+    "false_alarm_month_share": 0.2549019607843137,
+    "since": "2001-07"
+   },
+   "lead6_el": [
+    0.6833019460138104,
+    18,
+    177
+   ],
+   "lead6_eu": [
+    0.6740246296146918,
+    294,
+    2530
+   ],
+   "lead6_thr": -2.917370528219049,
+   "lead6_youden_eu": 0.2800543142158049,
+   "lead6_score": {
+    "recessions": [
+     {
+      "start": "2007-07",
+      "months_on_in_12_before": 12,
+      "first_signal_in_recession": "2007-07",
+      "delay_months": 0
+     },
+     {
+      "start": "2014-10",
+      "months_on_in_12_before": 11,
+      "first_signal_in_recession": "2014-10",
+      "delay_months": 0
+     },
+     {
+      "start": "2019-07",
+      "months_on_in_12_before": 0,
+      "first_signal_in_recession": null,
+      "delay_months": null
+     }
+    ],
+    "false_alarm_episodes": [
+     [
+      "2003-12",
+      "2005-02"
+     ],
+     [
+      "2005-06",
+      "2005-06"
+     ],
+     [
+      "2021-04",
+      "2021-06"
+     ],
+     [
+      "2022-09",
+      "2022-11"
+     ],
+     [
+      "2023-03",
+      "2023-03"
+     ],
+     [
+      "2025-05",
+      "2025-09"
+     ]
+    ],
+    "false_alarm_month_share": 0.2549019607843137,
+    "since": "2001-07"
+   },
+   "now_el": [
+    0.7998244073748901,
+    102,
+    201
+   ],
+   "now_eu": [
+    0.6975988889668113,
+    654,
+    2878
+   ],
+   "now_thr": -1.235539191121001,
+   "now_youden_eu": 0.3117767817865363,
+   "now_score": {
+    "recessions": [
+     {
+      "start": "2007-07",
+      "months_on_in_12_before": 10,
+      "first_signal_in_recession": "2007-07",
+      "delay_months": 0
+     },
+     {
+      "start": "2014-10",
+      "months_on_in_12_before": 11,
+      "first_signal_in_recession": "2014-10",
+      "delay_months": 0
+     },
+     {
+      "start": "2019-07",
+      "months_on_in_12_before": 0,
+      "first_signal_in_recession": null,
+      "delay_months": null
+     }
+    ],
+    "false_alarm_episodes": [
+     [
+      "2003-12",
+      "2005-02"
+     ],
+     [
+      "2005-06",
+      "2005-06"
+     ],
+     [
+      "2021-04",
+      "2021-05"
+     ],
+     [
+      "2022-09",
+      "2022-11"
+     ],
+     [
+      "2025-05",
+      "2025-09"
+     ]
+    ],
+    "false_alarm_month_share": 0.24183006535947713,
+    "since": "2001-07"
+   }
+  },
+  "Unemployment, Sahm rule gap": {
+   "lead12_el": [
+    0.4252683080808081,
+    36,
+    176
+   ],
+   "lead12_eu": [
+    0.4977243630246373,
+    1196,
+    5849
+   ],
+   "lead12_thr": -0.13333333333333464,
+   "lead12_youden_eu": 0.04795705866308797,
+   "lead12_score": {
+    "recessions": [
+     {
+      "start": "2007-07",
+      "months_on_in_12_before": 12,
+      "first_signal_in_recession": "2007-07",
+      "delay_months": 0
+     },
+     {
+      "start": "2014-10",
+      "months_on_in_12_before": 9,
+      "first_signal_in_recession": "2014-12",
+      "delay_months": 2
+     },
+     {
+      "start": "2019-07",
+      "months_on_in_12_before": 8,
+      "first_signal_in_recession": "2019-10",
+      "delay_months": 3
+     }
+    ],
+    "false_alarm_episodes": [
+     [
+      "1999-08",
+      "2000-11"
+     ],
+     [
+      "2017-12",
+      "2018-04"
+     ],
+     [
+      "2022-02",
+      "2022-10"
+     ],
+     [
+      "2023-02",
+      "2023-02"
+     ],
+     [
+      "2023-06",
+      "2024-07"
+     ],
+     [
+      "2024-11",
+      "2025-09"
+     ]
+    ],
+    "false_alarm_month_share": 0.7897727272727273,
+    "since": "1999-08"
+   },
+   "lead6_el": [
+    0.37333333333333335,
+    18,
+    200
+   ],
+   "lead6_eu": [
+    0.503943701518726,
+    612,
+    6541
+   ],
+   "lead6_thr": -0.13333333333333375,
+   "lead6_youden_eu": 0.05977379485657586,
+   "lead6_score": {
+    "recessions": [
+     {
+      "start": "2007-07",
+      "months_on_in_12_before": 11,
+      "first_signal_in_recession": "2007-07",
+      "delay_months": 0
+     },
+     {
+      "start": "2014-10",
+      "months_on_in_12_before": 9,
+      "first_signal_in_recession": "2014-12",
+      "delay_months": 2
+     },
+     {
+      "start": "2019-07",
+      "months_on_in_12_before": 8,
+      "first_signal_in_recession": "2019-10",
+      "delay_months": 3
+     }
+    ],
+    "false_alarm_episodes": [
+     [
+      "1999-08",
+      "2000-11"
+     ],
+     [
+      "2017-12",
+      "2018-04"
+     ],
+     [
+      "2022-02",
+      "2022-10"
+     ],
+     [
+      "2023-02",
+      "2023-02"
+     ],
+     [
+      "2023-06",
+      "2024-07"
+     ],
+     [
+      "2024-11",
+      "2025-09"
+     ]
+    ],
+    "false_alarm_month_share": 0.7840909090909091,
+    "since": "1999-08"
+   },
+   "now_el": [
+    0.6447172619047619,
+    102,
+    224
+   ],
+   "now_eu": [
+    0.6765792485367205,
+    1358,
+    7267
+   ],
+   "now_thr": 0.2666666666666657,
+   "now_youden_eu": 0.2835133625019836,
+   "now_score": {
+    "recessions": [
+     {
+      "start": "2007-07",
+      "months_on_in_12_before": 0,
+      "first_signal_in_recession": "2009-02",
+      "delay_months": 19
+     },
+     {
+      "start": "2014-10",
+      "months_on_in_12_before": 7,
+      "first_signal_in_recession": null,
+      "delay_months": null
+     },
+     {
+      "start": "2019-07",
+      "months_on_in_12_before": 0,
+      "first_signal_in_recession": "2020-06",
+      "delay_months": 11
+     }
+    ],
+    "false_alarm_episodes": [
+     [
+      "1999-08",
+      "2000-04"
+     ],
+     [
+      "2002-01",
+      "2002-03"
+     ],
+     [
+      "2004-03",
+      "2005-02"
+     ],
+     [
+      "2005-10",
+      "2005-12"
+     ],
+     [
+      "2023-06",
+      "2023-11"
+     ],
+     [
+      "2024-03",
+      "2024-06"
+     ],
+     [
+      "2025-01",
+      "2025-01"
+     ]
+    ],
+    "false_alarm_month_share": 0.3125,
+    "since": "1999-08"
+   }
+  },
+  "Yield curve, 3-month minus 10-year": {
+   "lead12_el": [
+    0.3721870604781997,
+    36,
+    158
+   ],
+   "lead12_eu": [
+    0.605812959217634,
+    737,
+    2650
+   ],
+   "lead12_thr": -1.0189545,
+   "lead12_youden_eu": 0.22088374593584392,
+   "lead12_score": {
+    "recessions": [
+     {
+      "start": "2007-07",
+      "months_on_in_12_before": 10,
+      "first_signal_in_recession": "2007-07",
+      "delay_months": 0
+     },
+     {
+      "start": "2014-10",
+      "months_on_in_12_before": 0,
+      "first_signal_in_recession": null,
+      "delay_months": null
+     },
+     {
+      "start": "2019-07",
+      "months_on_in_12_before": 0,
+      "first_signal_in_recession": null,
+      "delay_months": null
+     }
+    ],
+    "false_alarm_episodes": [
+     [
+      "2001-02",
+      "2001-09"
+     ],
+     [
+      "2023-06",
+      "2025-03"
+     ]
+    ],
+    "false_alarm_month_share": 0.17721518987341772,
+    "since": "2001-02"
+   },
+   "lead6_el": [
+    0.42002442002442003,
+    18,
+    182
+   ],
+   "lead6_eu": [
+    0.6136686324500185,
+    377,
+    3090
+   ],
+   "lead6_thr": -0.7780372700000001,
+   "lead6_youden_eu": 0.23211008386770016,
+   "lead6_score": {
+    "recessions": [
+     {
+      "start": "2007-07",
+      "months_on_in_12_before": 9,
+      "first_signal_in_recession": "2007-07",
+      "delay_months": 0
+     },
+     {
+      "start": "2014-10",
+      "months_on_in_12_before": 0,
+      "first_signal_in_recession": null,
+      "delay_months": null
+     },
+     {
+      "start": "2019-07",
+      "months_on_in_12_before": 0,
+      "first_signal_in_recession": null,
+      "delay_months": null
+     }
+    ],
+    "false_alarm_episodes": [
+     [
+      "2001-02",
+      "2001-05"
+     ],
+     [
+      "2023-06",
+      "2025-03"
+     ]
+    ],
+    "false_alarm_month_share": 0.16455696202531644,
+    "since": "2001-02"
+   },
+   "now_el": [
+    0.2667980390272037,
+    101,
+    206
+   ],
+   "now_eu": [
+    0.49602805324425725,
+    867,
+    3551
+   ],
+   "now_thr": -0.16849784499999965,
+   "now_youden_eu": 0.10890478079017979,
+   "now_score": {
+    "recessions": [
+     {
+      "start": "2007-07",
+      "months_on_in_12_before": 0,
+      "first_signal_in_recession": "2007-09",
+      "delay_months": 2
+     },
+     {
+      "start": "2014-10",
+      "months_on_in_12_before": 0,
+      "first_signal_in_recession": null,
+      "delay_months": null
+     },
+     {
+      "start": "2019-07",
+      "months_on_in_12_before": 0,
+      "first_signal_in_recession": null,
+      "delay_months": null
+     }
+    ],
+    "false_alarm_episodes": [
+     [
+      "2023-09",
+      "2024-11"
+     ]
+    ],
+    "false_alarm_month_share": 0.08227848101265822,
+    "since": "2001-02"
+   }
+  },
+  "Spread to Germany, 12-month change": {
+   "lead12_el": [
+    0.3860746513535685,
+    46,
+    212
+   ],
+   "lead12_eu": [
+    0.6181233669835998,
+    1052,
+    4974
+   ],
+   "lead12_thr": 0.02999999999999936,
+   "lead12_youden_eu": 0.19718047153181334,
+   "lead12_score": {
+    "recessions": [
+     {
+      "start": "1996-01",
+      "months_on_in_12_before": 0,
+      "first_signal_in_recession": null,
+      "delay_months": null
+     },
+     {
+      "start": "2007-07",
+      "months_on_in_12_before": 7,
+      "first_signal_in_recession": "2007-10",
+      "delay_months": 3
+     },
+     {
+      "start": "2014-10",
+      "months_on_in_12_before": 0,
+      "first_signal_in_recession": "2014-12",
+      "delay_months": 2
+     },
+     {
+      "start": "2019-07",
+      "months_on_in_12_before": 2,
+      "first_signal_in_recession": null,
+      "delay_months": null
+     }
+    ],
+    "false_alarm_episodes": [
+     [
+      "1998-03",
+      "1998-04"
+     ],
+     [
+      "1998-10",
+      "1998-11"
+     ],
+     [
+      "2004-06",
+      "2005-01"
+     ],
+     [
+      "2016-10",
+      "2016-12"
+     ],
+     [
+      "2021-12",
+      "2023-02"
+     ]
+    ],
+    "false_alarm_month_share": 0.2028301886792453,
+    "since": "1995-03"
+   },
+   "lead6_el": [
+    0.43211805555555555,
+    24,
+    240
+   ],
+   "lead6_eu": [
+    0.6247425037779368,
+    540,
+    5588
+   ],
+   "lead6_thr": 0.040000000000000036,
+   "lead6_youden_eu": 0.20264853256979248,
+   "lead6_score": {
+    "recessions": [
+     {
+      "start": "1996-01",
+      "months_on_in_12_before": 0,
+      "first_signal_in_recession": null,
+      "delay_months": null
+     },
+     {
+      "start": "2007-07",
+      "months_on_in_12_before": 6,
+      "first_signal_in_recession": "2007-12",
+      "delay_months": 5
+     },
+     {
+      "start": "2014-10",
+      "months_on_in_12_before": 0,
+      "first_signal_in_recession": "2014-12",
+      "delay_months": 2
+     },
+     {
+      "start": "2019-07",
+      "months_on_in_12_before": 2,
+      "first_signal_in_recession": null,
+      "delay_months": null
+     }
+    ],
+    "false_alarm_episodes": [
+     [
+      "1998-03",
+      "1998-04"
+     ],
+     [
+      "1998-10",
+      "1998-11"
+     ],
+     [
+      "2004-06",
+      "2004-11"
+     ],
+     [
+      "2005-06",
+      "2005-09"
+     ],
+     [
+      "2016-10",
+      "2016-12"
+     ],
+     [
+      "2021-12",
+      "2023-02"
+     ]
+    ],
+    "false_alarm_month_share": 0.17452830188679244,
+    "since": "1995-03"
+   },
+   "now_el": [
+    0.7678608515057113,
+    107,
+    270
+   ],
+   "now_eu": [
+    0.6200011308412923,
+    1194,
+    6236
+   ],
+   "now_thr": 0.17460000000000025,
+   "now_youden_eu": 0.22405189299071798,
+   "now_score": {
+    "recessions": [
+     {
+      "start": "1996-01",
+      "months_on_in_12_before": 0,
+      "first_signal_in_recession": null,
+      "delay_months": null
+     },
+     {
+      "start": "2007-07",
+      "months_on_in_12_before": 0,
+      "first_signal_in_recession": "2008-04",
+      "delay_months": 9
+     },
+     {
+      "start": "2014-10",
+      "months_on_in_12_before": 0,
+      "first_signal_in_recession": "2014-12",
+      "delay_months": 2
+     },
+     {
+      "start": "2019-07",
+      "months_on_in_12_before": 2,
+      "first_signal_in_recession": null,
+      "delay_months": null
+     }
+    ],
+    "false_alarm_episodes": [
+     [
+      "1998-03",
+      "1998-04"
+     ],
+     [
+      "1998-10",
+      "1998-11"
+     ],
+     [
+      "2016-10",
+      "2016-12"
+     ],
+     [
+      "2022-01",
+      "2023-02"
+     ]
+    ],
+    "false_alarm_month_share": 0.09905660377358491,
+    "since": "1995-03"
+   }
+  },
+  "Bank loans to the private sector, annual rate": {
+   "lead12_el": [
+    0.6861111111111111,
+    36,
+    180
+   ],
+   "lead6_el": [
+    0.6849128540305012,
+    18,
+    204
+   ],
+   "now_el": [
+    0.7098813209494323,
+    102,
+    228
+   ]
+  },
+  "Bank lending standards for firms (net tightening)": {
+   "lead12_el": [
+    0.4685114503816794,
+    36,
+    131
+   ],
+   "lead6_el": [
+    0.48028673835125446,
+    18,
+    155
+   ],
+   "now_el": [
+    0.7062657465220725,
+    102,
+    179
+   ]
+  },
+  "Employment, yoy": {
+   "lead12_el": [
+    0.2895148669796557,
+    36,
+    213
+   ],
+   "lead6_el": [
+    0.22573839662447256,
+    18,
+    237
+   ],
+   "now_el": [
+    0.7169214745378121,
+    103,
+    261
+   ]
+  }
+ },
+ "no_covid": {
+  "Economic sentiment, level": {
+   "lead12_el": [
+    0.5644159072079536,
+    34,
+    213
+   ],
+   "lead12_eu": [
+    0.4840636575931561,
+    1006,
+    6070
+   ],
+   "lead12_thr": -96.1,
+   "lead12_youden_eu": 0.03600964231087933,
+   "lead12_score": {
+    "recessions": [
+     {
+      "start": "1996-01",
+      "months_on_in_12_before": 0,
+      "first_signal_in_recession": null,
+      "delay_months": null
+     },
+     {
+      "start": "2007-07",
+      "months_on_in_12_before": 0,
+      "first_signal_in_recession": "2008-11",
+      "delay_months": 16
+     },
+     {
+      "start": "2014-10",
+      "months_on_in_12_before": 7,
+      "first_signal_in_recession": "2015-02",
+      "delay_months": 4
+     }
+    ],
+    "false_alarm_episodes": [
+     [
+      "2020-07",
+      "2021-03"
+     ]
+    ],
+    "false_alarm_month_share": 0.1267605633802817,
+    "since": "1995-03"
+   },
+   "lead6_el": [
+    0.46205673758865246,
+    18,
+    235
+   ],
+   "lead6_eu": [
+    0.5245250793553166,
+    517,
+    6667
+   ],
+   "lead6_thr": -96.1,
+   "lead6_youden_eu": 0.07694470208791299,
+   "lead6_score": {
+    "recessions": [
+     {
+      "start": "1996-01",
+      "months_on_in_12_before": 0,
+      "first_signal_in_recession": null,
+      "delay_months": null
+     },
+     {
+      "start": "2007-07",
+      "months_on_in_12_before": 0,
+      "first_signal_in_recession": "2008-11",
+      "delay_months": 16
+     },
+     {
+      "start": "2014-10",
+      "months_on_in_12_before": 7,
+      "first_signal_in_recession": "2015-02",
+      "delay_months": 4
+     }
+    ],
+    "false_alarm_episodes": [
+     [
+      "2020-07",
+      "2021-03"
+     ]
+    ],
+    "false_alarm_month_share": 0.1267605633802817,
+    "since": "1995-03"
+   },
+   "now_el": [
+    0.8712596525096525,
+    96,
+    259
+   ],
+   "now_eu": [
+    0.7669012410571016,
+    1244,
+    7298
+   ],
+   "now_thr": -97.0,
+   "now_youden_eu": 0.41495886200597615,
+   "now_score": {
+    "recessions": [
+     {
+      "start": "1996-01",
+      "months_on_in_12_before": 0,
+      "first_signal_in_recession": null,
+      "delay_months": null
+     },
+     {
+      "start": "2007-07",
+      "months_on_in_12_before": 0,
+      "first_signal_in_recession": "2008-11",
+      "delay_months": 16
+     },
+     {
+      "start": "2014-10",
+      "months_on_in_12_before": 7,
+      "first_signal_in_recession": "2015-02",
+      "delay_months": 4
+     }
+    ],
+    "false_alarm_episodes": [
+     [
+      "2020-07",
+      "2021-05"
+     ]
+    ],
+    "false_alarm_month_share": 0.14084507042253522,
+    "since": "1995-03"
+   }
+  },
+  "Economic sentiment, 12-month change": {
+   "lead12_el": [
+    0.3075807787903894,
+    34,
+    213
+   ],
+   "lead12_eu": [
+    0.5018131395558614,
+    989,
+    6025
+   ],
+   "lead12_thr": 2.1000000000000085,
+   "lead12_youden_eu": 0.0525258339661589,
+   "lead12_score": {
+    "recessions": [
+     {
+      "start": "1996-01",
+      "months_on_in_12_before": 3,
+      "first_signal_in_recession": "1996-04",
+      "delay_months": 3
+     },
+     {
+      "start": "2007-07",
+      "months_on_in_12_before": 0,
+      "first_signal_in_recession": "2008-04",
+      "delay_months": 9
+     },
+     {
+      "start": "2014-10",
+      "months_on_in_12_before": 0,
+      "first_signal_in_recession": "2015-05",
+      "delay_months": 7
+     }
+    ],
+    "false_alarm_episodes": [
+     [
+      "1998-11",
+      "1999-01"
+     ],
+     [
+      "2000-11",
+      "2002-10"
+     ],
+     [
+      "2003-03",
+      "2003-06"
+     ],
+     [
+      "2004-09",
+      "2005-09"
+     ],
+     [
+      "2020-07",
+      "2021-04"
+     ],
+     [
+      "2022-07",
+      "2023-04"
+     ],
+     [
+      "2024-03",
+      "2024-03"
+     ],
+     [
+      "2024-08",
+      "2024-09"
+     ],
+     [
+      "2025-06",
+      "2025-07"
+     ]
+    ],
+    "false_alarm_month_share": 0.3192488262910798,
+    "since": "1995-03"
+   },
+   "lead6_el": [
+    0.3177304964539007,
+    18,
+    235
+   ],
+   "lead6_eu": [
+    0.5782632338144841,
+    511,
+    6611
+   ],
+   "lead6_thr": 2.0999999999999943,
+   "lead6_youden_eu": 0.15621269301209123,
+   "lead6_score": {
+    "recessions": [
+     {
+      "start": "1996-01",
+      "months_on_in_12_before": 3,
+      "first_signal_in_recession": "1996-04",
+      "delay_months": 3
+     },
+     {
+      "start": "2007-07",
+      "months_on_in_12_before": 0,
+      "first_signal_in_recession": "2008-01",
+      "delay_months": 6
+     },
+     {
+      "start": "2014-10",
+      "months_on_in_12_before": 0,
+      "first_signal_in_recession": "2015-05",
+      "delay_months": 7
+     }
+    ],
+    "false_alarm_episodes": [
+     [
+      "1998-11",
+      "1999-01"
+     ],
+     [
+      "2000-11",
+      "2002-10"
+     ],
+     [
+      "2003-03",
+      "2003-06"
+     ],
+     [
+      "2004-09",
+      "2005-09"
+     ],
+     [
+      "2020-07",
+      "2021-04"
+     ],
+     [
+      "2022-07",
+      "2023-04"
+     ],
+     [
+      "2024-03",
+      "2024-03"
+     ],
+     [
+      "2024-08",
+      "2024-09"
+     ],
+     [
+      "2025-06",
+      "2025-07"
+     ]
+    ],
+    "false_alarm_month_share": 0.3192488262910798,
+    "since": "1995-03"
+   },
+   "now_el": [
+    0.6848656692406693,
+    96,
+    259
+   ],
+   "now_eu": [
+    0.7256102563688721,
+    1233,
+    7236
+   ],
+   "now_thr": 1.8999999999999915,
+   "now_youden_eu": 0.36038380683766896,
+   "now_score": {
+    "recessions": [
+     {
+      "start": "1996-01",
+      "months_on_in_12_before": 4,
+      "first_signal_in_recession": "1996-04",
+      "delay_months": 3
+     },
+     {
+      "start": "2007-07",
+      "months_on_in_12_before": 0,
+      "first_signal_in_recession": "2008-01",
+      "delay_months": 6
+     },
+     {
+      "start": "2014-10",
+      "months_on_in_12_before": 0,
+      "first_signal_in_recession": "2015-05",
+      "delay_months": 7
+     }
+    ],
+    "false_alarm_episodes": [
+     [
+      "1998-11",
+      "1999-01"
+     ],
+     [
+      "2000-11",
+      "2002-10"
+     ],
+     [
+      "2003-03",
+      "2003-06"
+     ],
+     [
+      "2004-09",
+      "2005-09"
+     ],
+     [
+      "2020-07",
+      "2021-04"
+     ],
+     [
+      "2022-07",
+      "2023-04"
+     ],
+     [
+      "2024-03",
+      "2024-03"
+     ],
+     [
+      "2024-08",
+      "2024-09"
+     ],
+     [
+      "2025-06",
+      "2025-07"
+     ]
+    ],
+    "false_alarm_month_share": 0.3192488262910798,
+    "since": "1995-03"
+   }
+  },
+  "Consumer confidence, 12-month change": {
+   "lead12_el": [
+    0.3640568903617785,
+    34,
+    213
+   ],
+   "lead12_eu": [
+    0.5736241303977316,
+    932,
+    5540
+   ],
+   "lead12_thr": 3.2,
+   "lead12_youden_eu": 0.11684355680885017,
+   "lead12_score": {
+    "recessions": [
+     {
+      "start": "1996-01",
+      "months_on_in_12_before": 9,
+      "first_signal_in_recession": null,
+      "delay_months": null
+     },
+     {
+      "start": "2007-07",
+      "months_on_in_12_before": 0,
+      "first_signal_in_recession": "2008-03",
+      "delay_months": 8
+     },
+     {
+      "start": "2014-10",
+      "months_on_in_12_before": 0,
+      "first_signal_in_recession": "2015-08",
+      "delay_months": 10
+     }
+    ],
+    "false_alarm_episodes": [
+     [
+      "1997-03",
+      "1997-03"
+     ],
+     [
+      "1997-09",
+      "1997-09"
+     ],
+     [
+      "1998-04",
+      "1998-07"
+     ],
+     [
+      "1998-11",
+      "1998-11"
+     ],
+     [
+      "2000-11",
+      "2001-11"
+     ],
+     [
+      "2002-05",
+      "2002-05"
+     ],
+     [
+      "2002-10",
+      "2004-03"
+     ],
+     [
+      "2005-04",
+      "2006-06"
+     ],
+     [
+      "2013-09",
+      "2013-09"
+     ],
+     [
+      "2017-03",
+      "2017-07"
+     ],
+     [
+      "2020-07",
+      "2021-04"
+     ],
+     [
+      "2022-04",
+      "2023-03"
+     ],
+     [
+      "2024-02",
+      "2025-01"
+     ],
+     [
+      "2025-05",
+      "2025-08"
+     ]
+    ],
+    "false_alarm_month_share": 0.4131455399061033,
+    "since": "1995-03"
+   },
+   "lead6_el": [
+    0.3108747044917258,
+    18,
+    235
+   ],
+   "lead6_eu": [
+    0.6318163674287629,
+    481,
+    6099
+   ],
+   "lead6_thr": 0.5,
+   "lead6_youden_eu": 0.20407183073193896,
+   "lead6_score": {
+    "recessions": [
+     {
+      "start": "1996-01",
+      "months_on_in_12_before": 10,
+      "first_signal_in_recession": null,
+      "delay_months": null
+     },
+     {
+      "start": "2007-07",
+      "months_on_in_12_before": 3,
+      "first_signal_in_recession": "2007-07",
+      "delay_months": 0
+     },
+     {
+      "start": "2014-10",
+      "months_on_in_12_before": 1,
+      "first_signal_in_recession": "2015-08",
+      "delay_months": 10
+     }
+    ],
+    "false_alarm_episodes": [
+     [
+      "1997-03",
+      "1997-11"
+     ],
+     [
+      "1998-04",
+      "1998-11"
+     ],
+     [
+      "2000-11",
+      "2001-11"
+     ],
+     [
+      "2002-05",
+      "2002-05"
+     ],
+     [
+      "2002-10",
+      "2004-03"
+     ],
+     [
+      "2017-01",
+      "2017-07"
+     ],
+     [
+      "2020-07",
+      "2021-04"
+     ],
+     [
+      "2021-11",
+      "2023-03"
+     ],
+     [
+      "2024-02",
+      "2025-01"
+     ],
+     [
+      "2025-05",
+      "2025-09"
+     ]
+    ],
+    "false_alarm_month_share": 0.49295774647887325,
+    "since": "1995-03"
+   },
+   "now_el": [
+    0.6128740347490348,
+    96,
+    259
+   ],
+   "now_eu": [
+    0.6759156717661668,
+    1176,
+    6694
+   ],
+   "now_thr": 3.099999999999998,
+   "now_youden_eu": 0.28987985992126164,
+   "now_score": {
+    "recessions": [
+     {
+      "start": "1996-01",
+      "months_on_in_12_before": 10,
+      "first_signal_in_recession": null,
+      "delay_months": null
+     },
+     {
+      "start": "2007-07",
+      "months_on_in_12_before": 0,
+      "first_signal_in_recession": "2008-03",
+      "delay_months": 8
+     },
+     {
+      "start": "2014-10",
+      "months_on_in_12_before": 0,
+      "first_signal_in_recession": "2015-08",
+      "delay_months": 10
+     }
+    ],
+    "false_alarm_episodes": [
+     [
+      "1997-03",
+      "1997-03"
+     ],
+     [
+      "1997-09",
+      "1997-09"
+     ],
+     [
+      "1998-04",
+      "1998-07"
+     ],
+     [
+      "1998-11",
+      "1998-11"
+     ],
+     [
+      "2000-11",
+      "2001-11"
+     ],
+     [
+      "2002-05",
+      "2002-05"
+     ],
+     [
+      "2002-10",
+      "2004-03"
+     ],
+     [
+      "2005-04",
+      "2006-06"
+     ],
+     [
+      "2013-08",
+      "2013-09"
+     ],
+     [
+      "2017-03",
+      "2017-07"
+     ],
+     [
+      "2020-07",
+      "2021-04"
+     ],
+     [
+      "2022-04",
+      "2023-03"
+     ],
+     [
+      "2024-02",
+      "2025-01"
+     ],
+     [
+      "2025-05",
+      "2025-08"
+     ]
+    ],
+    "false_alarm_month_share": 0.4225352112676056,
+    "since": "1995-03"
+   }
+  },
+  "Industrial confidence, 12-month change": {
+   "lead12_el": [
+    0.3024716929025131,
+    34,
+    213
+   ],
+   "lead12_eu": [
+    0.478077169474911,
+    989,
+    5895
+   ],
+   "lead12_thr": 2.8000000000000007,
+   "lead12_youden_eu": 0.044033649191145,
+   "lead12_score": {
+    "recessions": [
+     {
+      "start": "1996-01",
+      "months_on_in_12_before": 0,
+      "first_signal_in_recession": "1996-02",
+      "delay_months": 1
+     },
+     {
+      "start": "2007-07",
+      "months_on_in_12_before": 0,
+      "first_signal_in_recession": "2008-03",
+      "delay_months": 8
+     },
+     {
+      "start": "2014-10",
+      "months_on_in_12_before": 0,
+      "first_signal_in_recession": "2015-03",
+      "delay_months": 5
+     }
+    ],
+    "false_alarm_episodes": [
+     [
+      "1998-11",
+      "1999-10"
+     ],
+     [
+      "2000-11",
+      "2000-11"
+     ],
+     [
+      "2001-03",
+      "2002-04"
+     ],
+     [
+      "2002-10",
+      "2002-10"
+     ],
+     [
+      "2003-02",
+      "2003-07"
+     ],
+     [
+      "2004-09",
+      "2005-09"
+     ],
+     [
+      "2020-07",
+      "2021-04"
+     ],
+     [
+      "2022-08",
+      "2023-06"
+     ],
+     [
+      "2024-01",
+      "2024-03"
+     ],
+     [
+      "2024-08",
+      "2024-09"
+     ]
+    ],
+    "false_alarm_month_share": 0.3615023474178404,
+    "since": "1995-03"
+   },
+   "lead6_el": [
+    0.3288416075650118,
+    18,
+    235
+   ],
+   "lead6_eu": [
+    0.5555805000979832,
+    511,
+    6481
+   ],
+   "lead6_thr": 2.8,
+   "lead6_youden_eu": 0.1430500898154503,
+   "lead6_score": {
+    "recessions": [
+     {
+      "start": "1996-01",
+      "months_on_in_12_before": 0,
+      "first_signal_in_recession": "1996-02",
+      "delay_months": 1
+     },
+     {
+      "start": "2007-07",
+      "months_on_in_12_before": 0,
+      "first_signal_in_recession": "2008-03",
+      "delay_months": 8
+     },
+     {
+      "start": "2014-10",
+      "months_on_in_12_before": 0,
+      "first_signal_in_recession": "2015-03",
+      "delay_months": 5
+     }
+    ],
+    "false_alarm_episodes": [
+     [
+      "1998-11",
+      "1999-10"
+     ],
+     [
+      "2000-11",
+      "2000-11"
+     ],
+     [
+      "2001-03",
+      "2002-04"
+     ],
+     [
+      "2002-10",
+      "2002-10"
+     ],
+     [
+      "2003-02",
+      "2003-08"
+     ],
+     [
+      "2004-09",
+      "2005-09"
+     ],
+     [
+      "2020-07",
+      "2021-04"
+     ],
+     [
+      "2022-08",
+      "2023-06"
+     ],
+     [
+      "2024-01",
+      "2024-03"
+     ],
+     [
+      "2024-08",
+      "2024-09"
+     ]
+    ],
+    "false_alarm_month_share": 0.37089201877934275,
+    "since": "1995-03"
+   },
+   "now_el": [
+    0.6416505791505791,
+    96,
+    259
+   ],
+   "now_eu": [
+    0.7111783012836096,
+    1233,
+    7106
+   ],
+   "now_thr": 1.7,
+   "now_youden_eu": 0.3433038892689522,
+   "now_score": {
+    "recessions": [
+     {
+      "start": "1996-01",
+      "months_on_in_12_before": 0,
+      "first_signal_in_recession": "1996-02",
+      "delay_months": 1
+     },
+     {
+      "start": "2007-07",
+      "months_on_in_12_before": 0,
+      "first_signal_in_recession": "2007-11",
+      "delay_months": 4
+     },
+     {
+      "start": "2014-10",
+      "months_on_in_12_before": 0,
+      "first_signal_in_recession": "2015-03",
+      "delay_months": 5
+     }
+    ],
+    "false_alarm_episodes": [
+     [
+      "1998-11",
+      "1999-10"
+     ],
+     [
+      "2000-11",
+      "2000-11"
+     ],
+     [
+      "2001-03",
+      "2002-05"
+     ],
+     [
+      "2002-10",
+      "2002-10"
+     ],
+     [
+      "2003-02",
+      "2003-09"
+     ],
+     [
+      "2004-08",
+      "2005-09"
+     ],
+     [
+      "2017-06",
+      "2017-06"
+     ],
+     [
+      "2020-07",
+      "2021-04"
+     ],
+     [
+      "2022-08",
+      "2023-06"
+     ],
+     [
+      "2024-01",
+      "2024-03"
+     ],
+     [
+      "2024-08",
+      "2024-09"
+     ]
+    ],
+    "false_alarm_month_share": 0.38967136150234744,
+    "since": "1995-03"
+   }
+  },
+  "Industrial production, 3-month avg yoy": {
+   "lead12_el": [
+    0.6352150537634408,
+    24,
+    155
+   ],
+   "lead12_eu": [
+    0.4242685982073986,
+    901,
+    5154
+   ],
+   "lead12_thr": -13.208320808132914,
+   "lead12_youden_eu": -0.006312134535981007,
+   "lead12_score": {
+    "recessions": [
+     {
+      "start": "2007-07",
+      "months_on_in_12_before": 12,
+      "first_signal_in_recession": "2007-07",
+      "delay_months": 0
+     },
+     {
+      "start": "2014-10",
+      "months_on_in_12_before": 12,
+      "first_signal_in_recession": "2014-10",
+      "delay_months": 0
+     }
+    ],
+    "false_alarm_episodes": [
+     [
+      "2020-07",
+      "2025-09"
+     ]
+    ],
+    "false_alarm_month_share": 0.9935483870967742,
+    "since": "2001-05"
+   },
+   "lead6_el": [
+    0.586223506743738,
+    12,
+    173
+   ],
+   "lead6_eu": [
+    0.4547665274004514,
+    464,
+    5699
+   ],
+   "lead6_thr": -8.747913945108126,
+   "lead6_youden_eu": 0.007879860955642637,
+   "lead6_score": {
+    "recessions": [
+     {
+      "start": "2007-07",
+      "months_on_in_12_before": 12,
+      "first_signal_in_recession": "2007-07",
+      "delay_months": 0
+     },
+     {
+      "start": "2014-10",
+      "months_on_in_12_before": 12,
+      "first_signal_in_recession": "2014-10",
+      "delay_months": 0
+     }
+    ],
+    "false_alarm_episodes": [
+     [
+      "2020-07",
+      "2021-05"
+     ],
+     [
+      "2022-03",
+      "2025-09"
+     ]
+    ],
+    "false_alarm_month_share": 0.9290322580645162,
+    "since": "2001-05"
+   },
+   "now_el": [
+    0.8090750436300175,
+    90,
+    191
+   ],
+   "now_eu": [
+    0.6815352213025554,
+    1171,
+    6277
+   ],
+   "now_thr": -0.4659639208867639,
+   "now_youden_eu": 0.2732745181295029,
+   "now_score": {
+    "recessions": [
+     {
+      "start": "2007-07",
+      "months_on_in_12_before": 4,
+      "first_signal_in_recession": "2007-07",
+      "delay_months": 0
+     },
+     {
+      "start": "2014-10",
+      "months_on_in_12_before": 12,
+      "first_signal_in_recession": "2014-10",
+      "delay_months": 0
+     }
+    ],
+    "false_alarm_episodes": [
+     [
+      "2001-05",
+      "2003-01"
+     ],
+     [
+      "2003-05",
+      "2003-10"
+     ],
+     [
+      "2004-03",
+      "2004-03"
+     ],
+     [
+      "2004-10",
+      "2006-05"
+     ],
+     [
+      "2020-07",
+      "2020-12"
+     ],
+     [
+      "2023-01",
+      "2023-03"
+     ],
+     [
+      "2023-09",
+      "2023-11"
+     ],
+     [
+      "2025-07",
+      "2025-08"
+     ]
+    ],
+    "false_alarm_month_share": 0.41935483870967744,
+    "since": "2001-05"
+   }
+  },
+  "Retail sales volume, 3-month avg yoy": {
+   "lead12_el": [
+    0.44805194805194803,
+    24,
+    154
+   ],
+   "lead12_eu": [
+    0.5489084244010309,
+    862,
+    4690
+   ],
+   "lead12_thr": -2.8828835434805224,
+   "lead12_youden_eu": 0.09169086618613931,
+   "lead12_score": {
+    "recessions": [
+     {
+      "start": "2007-07",
+      "months_on_in_12_before": 0,
+      "first_signal_in_recession": "2007-09",
+      "delay_months": 2
+     },
+     {
+      "start": "2014-10",
+      "months_on_in_12_before": 12,
+      "first_signal_in_recession": "2014-10",
+      "delay_months": 0
+     }
+    ],
+    "false_alarm_episodes": [
+     [
+      "2001-11",
+      "2002-05"
+     ],
+     [
+      "2005-04",
+      "2005-07"
+     ],
+     [
+      "2017-08",
+      "2018-06"
+     ],
+     [
+      "2020-07",
+      "2021-06"
+     ],
+     [
+      "2022-09",
+      "2025-09"
+     ]
+    ],
+    "false_alarm_month_share": 0.5454545454545454,
+    "since": "2001-06"
+   },
+   "lead6_el": [
+    0.42877906976744184,
+    12,
+    172
+   ],
+   "lead6_eu": [
+    0.556293568299895,
+    444,
+    5216
+   ],
+   "lead6_thr": -3.168768482782821,
+   "lead6_youden_eu": 0.1155298319792184,
+   "lead6_score": {
+    "recessions": [
+     {
+      "start": "2007-07",
+      "months_on_in_12_before": 0,
+      "first_signal_in_recession": "2007-09",
+      "delay_months": 2
+     },
+     {
+      "start": "2014-10",
+      "months_on_in_12_before": 12,
+      "first_signal_in_recession": "2014-10",
+      "delay_months": 0
+     }
+    ],
+    "false_alarm_episodes": [
+     [
+      "2001-08",
+      "2002-07"
+     ],
+     [
+      "2003-10",
+      "2003-10"
+     ],
+     [
+      "2005-04",
+      "2005-08"
+     ],
+     [
+      "2020-07",
+      "2021-06"
+     ],
+     [
+      "2022-09",
+      "2025-09"
+     ]
+    ],
+    "false_alarm_month_share": 0.5974025974025974,
+    "since": "2001-06"
+   },
+   "now_el": [
+    0.7933333333333332,
+    90,
+    190
+   ],
+   "now_eu": [
+    0.6885102887217953,
+    1130,
+    5774
+   ],
+   "now_thr": -0.24704440886917164,
+   "now_youden_eu": 0.2932676539016832,
+   "now_score": {
+    "recessions": [
+     {
+      "start": "2007-07",
+      "months_on_in_12_before": 0,
+      "first_signal_in_recession": "2007-12",
+      "delay_months": 5
+     },
+     {
+      "start": "2014-10",
+      "months_on_in_12_before": 12,
+      "first_signal_in_recession": "2014-10",
+      "delay_months": 0
+     }
+    ],
+    "false_alarm_episodes": [
+     [
+      "2017-12",
+      "2018-03"
+     ],
+     [
+      "2020-07",
+      "2021-06"
+     ],
+     [
+      "2022-10",
+      "2022-10"
+     ],
+     [
+      "2023-02",
+      "2024-07"
+     ],
+     [
+      "2024-11",
+      "2025-04"
+     ],
+     [
+      "2025-08",
+      "2025-08"
+     ]
+    ],
+    "false_alarm_month_share": 0.33116883116883117,
+    "since": "2001-06"
+   }
+  },
+  "Building permits, 3-month avg yoy": {
+   "lead12_el": [
+    0.8935185185185186,
+    24,
+    153
+   ],
+   "lead12_eu": [
+    0.6670357228741234,
+    465,
+    2191
+   ],
+   "lead12_thr": 3.629670061359247,
+   "lead12_youden_eu": 0.2794128472784559,
+   "lead12_score": {
+    "recessions": [
+     {
+      "start": "2007-07",
+      "months_on_in_12_before": 8,
+      "first_signal_in_recession": "2007-07",
+      "delay_months": 0
+     },
+     {
+      "start": "2014-10",
+      "months_on_in_12_before": 11,
+      "first_signal_in_recession": "2014-10",
+      "delay_months": 0
+     }
+    ],
+    "false_alarm_episodes": [
+     [
+      "2004-01",
+      "2005-01"
+     ],
+     [
+      "2021-04",
+      "2021-04"
+     ],
+     [
+      "2022-09",
+      "2022-11"
+     ],
+     [
+      "2025-06",
+      "2025-09"
+     ]
+    ],
+    "false_alarm_month_share": 0.20915032679738563,
+    "since": "2001-07"
+   },
+   "lead6_el": [
+    0.9191033138401559,
+    12,
+    171
+   ],
+   "lead6_eu": [
+    0.680383404270044,
+    234,
+    2470
+   ],
+   "lead6_thr": -2.7267150409112944,
+   "lead6_youden_eu": 0.2885739991003149,
+   "lead6_score": {
+    "recessions": [
+     {
+      "start": "2007-07",
+      "months_on_in_12_before": 12,
+      "first_signal_in_recession": "2007-07",
+      "delay_months": 0
+     },
+     {
+      "start": "2014-10",
+      "months_on_in_12_before": 11,
+      "first_signal_in_recession": "2014-10",
+      "delay_months": 0
+     }
+    ],
+    "false_alarm_episodes": [
+     [
+      "2003-12",
+      "2005-02"
+     ],
+     [
+      "2005-06",
+      "2005-06"
+     ],
+     [
+      "2021-04",
+      "2021-06"
+     ],
+     [
+      "2022-09",
+      "2022-11"
+     ],
+     [
+      "2023-03",
+      "2023-03"
+     ],
+     [
+      "2025-05",
+      "2025-09"
+     ]
+    ],
+    "false_alarm_month_share": 0.2549019607843137,
+    "since": "2001-07"
+   },
+   "now_el": [
+    0.8663139329805996,
+    90,
+    189
+   ],
+   "now_eu": [
+    0.7097791661243438,
+    585,
+    2758
+   ],
+   "now_thr": -2.540473225404738,
+   "now_youden_eu": 0.33237202729588516,
+   "now_score": {
+    "recessions": [
+     {
+      "start": "2007-07",
+      "months_on_in_12_before": 12,
+      "first_signal_in_recession": "2007-07",
+      "delay_months": 0
+     },
+     {
+      "start": "2014-10",
+      "months_on_in_12_before": 11,
+      "first_signal_in_recession": "2014-10",
+      "delay_months": 0
+     }
+    ],
+    "false_alarm_episodes": [
+     [
+      "2003-12",
+      "2005-02"
+     ],
+     [
+      "2005-06",
+      "2005-06"
+     ],
+     [
+      "2021-04",
+      "2021-06"
+     ],
+     [
+      "2022-09",
+      "2022-11"
+     ],
+     [
+      "2023-03",
+      "2023-03"
+     ],
+     [
+      "2025-05",
+      "2025-09"
+     ]
+    ],
+    "false_alarm_month_share": 0.2549019607843137,
+    "since": "2001-07"
+   }
+  },
+  "Unemployment, Sahm rule gap": {
+   "lead12_el": [
+    0.508996212121212,
+    24,
+    176
+   ],
+   "lead12_eu": [
+    0.5278471837863057,
+    944,
+    5849
+   ],
+   "lead12_thr": -0.16666666666666696,
+   "lead12_youden_eu": 0.05317238786291145,
+   "lead12_score": {
+    "recessions": [
+     {
+      "start": "2007-07",
+      "months_on_in_12_before": 12,
+      "first_signal_in_recession": "2007-07",
+      "delay_months": 0
+     },
+     {
+      "start": "2014-10",
+      "months_on_in_12_before": 10,
+      "first_signal_in_recession": "2014-11",
+      "delay_months": 1
+     }
+    ],
+    "false_alarm_episodes": [
+     [
+      "2017-12",
+      "2018-04"
+     ],
+     [
+      "2020-07",
+      "2021-08"
+     ],
+     [
+      "2022-02",
+      "2024-07"
+     ],
+     [
+      "2024-11",
+      "2025-09"
+     ]
+    ],
+    "false_alarm_month_share": 0.8238636363636364,
+    "since": "1999-08"
+   },
+   "lead6_el": [
+    0.3803694158075602,
+    12,
+    194
+   ],
+   "lead6_eu": [
+    0.5201496941645898,
+    486,
+    6415
+   ],
+   "lead6_thr": -0.13333333333333464,
+   "lead6_youden_eu": 0.0527538016929201,
+   "lead6_score": {
+    "recessions": [
+     {
+      "start": "2007-07",
+      "months_on_in_12_before": 12,
+      "first_signal_in_recession": "2007-07",
+      "delay_months": 0
+     },
+     {
+      "start": "2014-10",
+      "months_on_in_12_before": 9,
+      "first_signal_in_recession": "2014-12",
+      "delay_months": 2
+     }
+    ],
+    "false_alarm_episodes": [
+     [
+      "1999-08",
+      "2000-11"
+     ],
+     [
+      "2017-12",
+      "2018-04"
+     ],
+     [
+      "2020-07",
+      "2021-08"
+     ],
+     [
+      "2022-02",
+      "2022-10"
+     ],
+     [
+      "2023-02",
+      "2023-02"
+     ],
+     [
+      "2023-06",
+      "2024-07"
+     ],
+     [
+      "2024-11",
+      "2025-09"
+     ]
+    ],
+    "false_alarm_month_share": 0.7897727272727273,
+    "since": "1999-08"
+   },
+   "now_el": [
+    0.6894392033542976,
+    90,
+    212
+   ],
+   "now_eu": [
+    0.6960244846471609,
+    1199,
+    7015
+   ],
+   "now_thr": 0.26666666666666705,
+   "now_youden_eu": 0.3231113835062124,
+   "now_score": {
+    "recessions": [
+     {
+      "start": "2007-07",
+      "months_on_in_12_before": 0,
+      "first_signal_in_recession": "2009-02",
+      "delay_months": 19
+     },
+     {
+      "start": "2014-10",
+      "months_on_in_12_before": 7,
+      "first_signal_in_recession": null,
+      "delay_months": null
+     }
+    ],
+    "false_alarm_episodes": [
+     [
+      "1999-08",
+      "2000-04"
+     ],
+     [
+      "2002-01",
+      "2002-03"
+     ],
+     [
+      "2004-03",
+      "2005-02"
+     ],
+     [
+      "2005-10",
+      "2005-12"
+     ],
+     [
+      "2020-07",
+      "2021-07"
+     ],
+     [
+      "2023-06",
+      "2023-11"
+     ],
+     [
+      "2024-03",
+      "2024-06"
+     ]
+    ],
+    "false_alarm_month_share": 0.3068181818181818,
+    "since": "1999-08"
+   }
+  },
+  "Yield curve, 3-month minus 10-year": {
+   "lead12_el": [
+    0.469409282700422,
+    24,
+    158
+   ],
+   "lead12_eu": [
+    0.5921994893391253,
+    569,
+    2650
+   ],
+   "lead12_thr": -0.7913376799999994,
+   "lead12_youden_eu": 0.20449116291408298,
+   "lead12_score": {
+    "recessions": [
+     {
+      "start": "2007-07",
+      "months_on_in_12_before": 9,
+      "first_signal_in_recession": "2007-07",
+      "delay_months": 0
+     },
+     {
+      "start": "2014-10",
+      "months_on_in_12_before": 0,
+      "first_signal_in_recession": null,
+      "delay_months": null
+     }
+    ],
+    "false_alarm_episodes": [
+     [
+      "2001-02",
+      "2001-05"
+     ],
+     [
+      "2023-06",
+      "2025-03"
+     ]
+    ],
+    "false_alarm_month_share": 0.16455696202531644,
+    "since": "2001-02"
+   },
+   "lead6_el": [
+    0.5184659090909091,
+    12,
+    176
+   ],
+   "lead6_eu": [
+    0.5784812627305117,
+    293,
+    3006
+   ],
+   "lead6_thr": -0.07801638999999987,
+   "lead6_youden_eu": 0.1751468621346613,
+   "lead6_score": {
+    "recessions": [
+     {
+      "start": "2007-07",
+      "months_on_in_12_before": 0,
+      "first_signal_in_recession": "2007-09",
+      "delay_months": 2
+     },
+     {
+      "start": "2014-10",
+      "months_on_in_12_before": 0,
+      "first_signal_in_recession": null,
+      "delay_months": null
+     }
+    ],
+    "false_alarm_episodes": [
+     [
+      "2023-12",
+      "2024-11"
+     ]
+    ],
+    "false_alarm_month_share": 0.0759493670886076,
+    "since": "2001-02"
+   },
+   "now_el": [
+    0.2449901540600023,
+    89,
+    194
+   ],
+   "now_eu": [
+    0.4651077907433213,
+    756,
+    3383
+   ],
+   "now_thr": -0.08569031400000028,
+   "now_youden_eu": 0.11770688174767395,
+   "now_score": {
+    "recessions": [
+     {
+      "start": "2007-07",
+      "months_on_in_12_before": 0,
+      "first_signal_in_recession": "2007-09",
+      "delay_months": 2
+     },
+     {
+      "start": "2014-10",
+      "months_on_in_12_before": 0,
+      "first_signal_in_recession": null,
+      "delay_months": null
+     }
+    ],
+    "false_alarm_episodes": [
+     [
+      "2023-12",
+      "2024-11"
+     ]
+    ],
+    "false_alarm_month_share": 0.0759493670886076,
+    "since": "2001-02"
+   }
+  },
+  "Spread to Germany, 12-month change": {
+   "lead12_el": [
+    0.33525249722530526,
+    34,
+    212
+   ],
+   "lead12_eu": [
+    0.6029477067156983,
+    824,
+    4974
+   ],
+   "lead12_thr": 0.020000000000000018,
+   "lead12_youden_eu": 0.17293957706286284,
+   "lead12_score": {
+    "recessions": [
+     {
+      "start": "1996-01",
+      "months_on_in_12_before": 0,
+      "first_signal_in_recession": null,
+      "delay_months": null
+     },
+     {
+      "start": "2007-07",
+      "months_on_in_12_before": 7,
+      "first_signal_in_recession": "2007-10",
+      "delay_months": 3
+     },
+     {
+      "start": "2014-10",
+      "months_on_in_12_before": 0,
+      "first_signal_in_recession": "2014-12",
+      "delay_months": 2
+     }
+    ],
+    "false_alarm_episodes": [
+     [
+      "1998-03",
+      "1998-04"
+     ],
+     [
+      "1998-10",
+      "1998-11"
+     ],
+     [
+      "2004-05",
+      "2005-01"
+     ],
+     [
+      "2016-10",
+      "2016-12"
+     ],
+     [
+      "2021-12",
+      "2023-02"
+     ]
+    ],
+    "false_alarm_month_share": 0.20754716981132076,
+    "since": "1995-03"
+   },
+   "lead6_el": [
+    0.31303418803418803,
+    18,
+    234
+   ],
+   "lead6_eu": [
+    0.6399040020172184,
+    426,
+    5474
+   ],
+   "lead6_thr": 0.04999999999999999,
+   "lead6_youden_eu": 0.23750345208505935,
+   "lead6_score": {
+    "recessions": [
+     {
+      "start": "1996-01",
+      "months_on_in_12_before": 0,
+      "first_signal_in_recession": null,
+      "delay_months": null
+     },
+     {
+      "start": "2007-07",
+      "months_on_in_12_before": 5,
+      "first_signal_in_recession": "2007-12",
+      "delay_months": 5
+     },
+     {
+      "start": "2014-10",
+      "months_on_in_12_before": 0,
+      "first_signal_in_recession": "2014-12",
+      "delay_months": 2
+     }
+    ],
+    "false_alarm_episodes": [
+     [
+      "1998-03",
+      "1998-04"
+     ],
+     [
+      "1998-10",
+      "1998-11"
+     ],
+     [
+      "2004-07",
+      "2004-11"
+     ],
+     [
+      "2005-06",
+      "2005-08"
+     ],
+     [
+      "2016-10",
+      "2016-12"
+     ],
+     [
+      "2021-12",
+      "2023-02"
+     ]
+    ],
+    "false_alarm_month_share": 0.1509433962264151,
+    "since": "1995-03"
+   },
+   "now_el": [
+    0.8308241534067728,
+    95,
+    258
+   ],
+   "now_eu": [
+    0.6448588390083064,
+    1050,
+    6008
+   ],
+   "now_thr": 0.17000000000000082,
+   "now_youden_eu": 0.2726738951239617,
+   "now_score": {
+    "recessions": [
+     {
+      "start": "1996-01",
+      "months_on_in_12_before": 0,
+      "first_signal_in_recession": null,
+      "delay_months": null
+     },
+     {
+      "start": "2007-07",
+      "months_on_in_12_before": 0,
+      "first_signal_in_recession": "2008-04",
+      "delay_months": 9
+     },
+     {
+      "start": "2014-10",
+      "months_on_in_12_before": 0,
+      "first_signal_in_recession": "2014-12",
+      "delay_months": 2
+     }
+    ],
+    "false_alarm_episodes": [
+     [
+      "1998-03",
+      "1998-04"
+     ],
+     [
+      "1998-10",
+      "1998-11"
+     ],
+     [
+      "2016-10",
+      "2016-12"
+     ],
+     [
+      "2022-01",
+      "2023-02"
+     ]
+    ],
+    "false_alarm_month_share": 0.09905660377358491,
+    "since": "1995-03"
+   }
+  },
+  "Bank loans to the private sector, annual rate": {
+   "lead12_el": [
+    0.6011574074074074,
+    24,
+    180
+   ],
+   "lead6_el": [
+    0.6304713804713804,
+    12,
+    198
+   ],
+   "now_el": [
+    0.7120884773662551,
+    90,
+    216
+   ]
+  },
+  "Bank lending standards for firms (net tightening)": {
+   "lead12_el": [
+    0.5023854961832062,
+    24,
+    131
+   ],
+   "lead6_el": [
+    0.47651006711409394,
+    12,
+    149
+   ],
+   "now_el": [
+    0.7044910179640719,
+    90,
+    167
+   ]
+  },
+  "Employment, yoy": {
+   "lead12_el": [
+    0.3898669796557121,
+    24,
+    213
+   ],
+   "lead6_el": [
+    0.288961038961039,
+    12,
+    231
+   ],
+   "now_el": [
+    0.7432808155699722,
+    91,
+    249
+   ]
+  }
+ },
+ "depth1": {
+  "Economic sentiment, level": {
+   "lead12_el": [
+    0.6308830664725862,
+    36,
+    229
+   ],
+   "lead12_eu": [
+    0.4267708215737187,
+    946,
+    6592
+   ],
+   "lead12_thr": -118.7,
+   "lead12_youden_eu": -0.0029329548020279317,
+   "lead12_score": {
+    "recessions": [
+     {
+      "start": "2007-07",
+      "months_on_in_12_before": 12,
+      "first_signal_in_recession": "2007-07",
+      "delay_months": 0
+     },
+     {
+      "start": "2014-10",
+      "months_on_in_12_before": 12,
+      "first_signal_in_recession": "2014-10",
+      "delay_months": 0
+     },
+     {
+      "start": "2019-07",
+      "months_on_in_12_before": 12,
+      "first_signal_in_recession": "2019-07",
+      "delay_months": 0
+     }
+    ],
+    "false_alarm_episodes": [],
+    "false_alarm_month_share": 0.9868995633187773,
+    "since": "1995-03"
+   },
+   "lead6_el": [
+    0.5741106719367589,
+    18,
+    253
+   ],
+   "lead6_eu": [
+    0.4772823874283221,
+    481,
+    7195
+   ],
+   "lead6_thr": -113.7,
+   "lead6_youden_eu": 0.025839438626096056,
+   "lead6_score": {
+    "recessions": [
+     {
+      "start": "2007-07",
+      "months_on_in_12_before": 12,
+      "first_signal_in_recession": "2007-07",
+      "delay_months": 0
+     },
+     {
+      "start": "2014-10",
+      "months_on_in_12_before": 12,
+      "first_signal_in_recession": "2014-10",
+      "delay_months": 0
+     },
+     {
+      "start": "2019-07",
+      "months_on_in_12_before": 12,
+      "first_signal_in_recession": "2019-07",
+      "delay_months": 0
+     }
+    ],
+    "false_alarm_episodes": [
+     [
+      "1995-03",
+      "1999-10"
+     ]
+    ],
+    "false_alarm_month_share": 0.9301310043668122,
+    "since": "1995-03"
+   },
+   "now_el": [
+    0.827546542082537,
+    102,
+    277
+   ],
+   "now_eu": [
+    0.7805404587195641,
+    1136,
+    7816
+   ],
+   "now_thr": -95.5,
+   "now_youden_eu": 0.4312308085977482,
+   "now_score": {
+    "recessions": [
+     {
+      "start": "2007-07",
+      "months_on_in_12_before": 0,
+      "first_signal_in_recession": "2008-11",
+      "delay_months": 16
+     },
+     {
+      "start": "2014-10",
+      "months_on_in_12_before": 5,
+      "first_signal_in_recession": "2015-02",
+      "delay_months": 4
+     },
+     {
+      "start": "2019-07",
+      "months_on_in_12_before": 0,
+      "first_signal_in_recession": "2020-06",
+      "delay_months": 11
+     }
+    ],
+    "false_alarm_episodes": [],
+    "false_alarm_month_share": 0.10480349344978165,
+    "since": "1995-03"
+   }
+  },
+  "Economic sentiment, 12-month change": {
+   "lead12_el": [
+    0.2813561377971858,
+    36,
+    229
+   ],
+   "lead12_eu": [
+    0.5613225097716059,
+    929,
+    6547
+   ],
+   "lead12_thr": 0.7999999999999972,
+   "lead12_youden_eu": 0.14969773088948785,
+   "lead12_score": {
+    "recessions": [
+     {
+      "start": "2007-07",
+      "months_on_in_12_before": 0,
+      "first_signal_in_recession": "2008-01",
+      "delay_months": 6
+     },
+     {
+      "start": "2014-10",
+      "months_on_in_12_before": 0,
+      "first_signal_in_recession": "2015-04",
+      "delay_months": 6
+     },
+     {
+      "start": "2019-07",
+      "months_on_in_12_before": 4,
+      "first_signal_in_recession": "2020-05",
+      "delay_months": 10
+     }
+    ],
+    "false_alarm_episodes": [
+     [
+      "1995-03",
+      "1995-09"
+     ],
+     [
+      "1996-03",
+      "1996-07"
+     ],
+     [
+      "1996-11",
+      "1997-01"
+     ],
+     [
+      "1998-10",
+      "1999-08"
+     ],
+     [
+      "2000-11",
+      "2002-10"
+     ],
+     [
+      "2003-02",
+      "2003-07"
+     ],
+     [
+      "2004-09",
+      "2005-11"
+     ],
+     [
+      "2022-07",
+      "2023-04"
+     ],
+     [
+      "2024-03",
+      "2024-03"
+     ],
+     [
+      "2024-08",
+      "2024-09"
+     ],
+     [
+      "2025-04",
+      "2025-07"
+     ]
+    ],
+    "false_alarm_month_share": 0.39737991266375544,
+    "since": "1995-03"
+   },
+   "lead6_el": [
+    0.3494729907773386,
+    18,
+    253
+   ],
+   "lead6_eu": [
+    0.6408927979003399,
+    475,
+    7139
+   ],
+   "lead6_thr": 0.7000000000000028,
+   "lead6_youden_eu": 0.27157629330364713,
+   "lead6_score": {
+    "recessions": [
+     {
+      "start": "2007-07",
+      "months_on_in_12_before": 0,
+      "first_signal_in_recession": "2008-01",
+      "delay_months": 6
+     },
+     {
+      "start": "2014-10",
+      "months_on_in_12_before": 0,
+      "first_signal_in_recession": "2015-04",
+      "delay_months": 6
+     },
+     {
+      "start": "2019-07",
+      "months_on_in_12_before": 4,
+      "first_signal_in_recession": "2020-05",
+      "delay_months": 10
+     }
+    ],
+    "false_alarm_episodes": [
+     [
+      "1995-03",
+      "1995-09"
+     ],
+     [
+      "1996-03",
+      "1996-07"
+     ],
+     [
+      "1996-11",
+      "1997-01"
+     ],
+     [
+      "1998-07",
+      "1999-08"
+     ],
+     [
+      "2000-11",
+      "2002-10"
+     ],
+     [
+      "2003-02",
+      "2003-07"
+     ],
+     [
+      "2004-09",
+      "2005-11"
+     ],
+     [
+      "2022-07",
+      "2023-04"
+     ],
+     [
+      "2024-03",
+      "2024-03"
+     ],
+     [
+      "2024-08",
+      "2024-09"
+     ],
+     [
+      "2025-04",
+      "2025-07"
+     ]
+    ],
+    "false_alarm_month_share": 0.4017467248908297,
+    "since": "1995-03"
+   },
+   "now_el": [
+    0.651836908048418,
+    102,
+    277
+   ],
+   "now_eu": [
+    0.7639943828275012,
+    1125,
+    7754
+   ],
+   "now_thr": 1.7999999999999972,
+   "now_youden_eu": 0.4196096638294214,
+   "now_score": {
+    "recessions": [
+     {
+      "start": "2007-07",
+      "months_on_in_12_before": 0,
+      "first_signal_in_recession": "2008-01",
+      "delay_months": 6
+     },
+     {
+      "start": "2014-10",
+      "months_on_in_12_before": 0,
+      "first_signal_in_recession": "2015-05",
+      "delay_months": 7
+     },
+     {
+      "start": "2019-07",
+      "months_on_in_12_before": 0,
+      "first_signal_in_recession": "2020-05",
+      "delay_months": 10
+     }
+    ],
+    "false_alarm_episodes": [
+     [
+      "1995-05",
+      "1995-08"
+     ],
+     [
+      "1996-04",
+      "1996-07"
+     ],
+     [
+      "1998-11",
+      "1999-01"
+     ],
+     [
+      "2000-11",
+      "2002-10"
+     ],
+     [
+      "2003-03",
+      "2003-06"
+     ],
+     [
+      "2004-09",
+      "2005-09"
+     ],
+     [
+      "2022-07",
+      "2023-04"
+     ],
+     [
+      "2024-03",
+      "2024-03"
+     ],
+     [
+      "2024-08",
+      "2024-09"
+     ],
+     [
+      "2025-06",
+      "2025-07"
+     ]
+    ],
+    "false_alarm_month_share": 0.3318777292576419,
+    "since": "1995-03"
+   }
+  },
+  "Consumer confidence, 12-month change": {
+   "lead12_el": [
+    0.18389131489568172,
+    36,
+    229
+   ],
+   "lead12_eu": [
+    0.6134499978315376,
+    908,
+    5993
+   ],
+   "lead12_thr": 0.5,
+   "lead12_youden_eu": 0.17235250964598192,
+   "lead12_score": {
+    "recessions": [
+     {
+      "start": "2007-07",
+      "months_on_in_12_before": 3,
+      "first_signal_in_recession": "2007-07",
+      "delay_months": 0
+     },
+     {
+      "start": "2014-10",
+      "months_on_in_12_before": 1,
+      "first_signal_in_recession": "2015-08",
+      "delay_months": 10
+     },
+     {
+      "start": "2019-07",
+      "months_on_in_12_before": 0,
+      "first_signal_in_recession": "2020-05",
+      "delay_months": 10
+     }
+    ],
+    "false_alarm_episodes": [
+     [
+      "1995-03",
+      "1995-10"
+     ],
+     [
+      "1997-03",
+      "1997-11"
+     ],
+     [
+      "1998-04",
+      "1998-11"
+     ],
+     [
+      "2000-11",
+      "2001-11"
+     ],
+     [
+      "2002-05",
+      "2002-05"
+     ],
+     [
+      "2002-10",
+      "2004-03"
+     ],
+     [
+      "2017-01",
+      "2017-07"
+     ],
+     [
+      "2021-11",
+      "2023-03"
+     ],
+     [
+      "2024-02",
+      "2025-01"
+     ],
+     [
+      "2025-05",
+      "2025-09"
+     ]
+    ],
+    "false_alarm_month_share": 0.49344978165938863,
+    "since": "1995-03"
+   },
+   "lead6_el": [
+    0.13899868247694333,
+    18,
+    253
+   ],
+   "lead6_eu": [
+    0.6782289351158477,
+    463,
+    6576
+   ],
+   "lead6_thr": 0.5,
+   "lead6_youden_eu": 0.2726440278938269,
+   "lead6_score": {
+    "recessions": [
+     {
+      "start": "2007-07",
+      "months_on_in_12_before": 3,
+      "first_signal_in_recession": "2007-07",
+      "delay_months": 0
+     },
+     {
+      "start": "2014-10",
+      "months_on_in_12_before": 1,
+      "first_signal_in_recession": "2015-08",
+      "delay_months": 10
+     },
+     {
+      "start": "2019-07",
+      "months_on_in_12_before": 0,
+      "first_signal_in_recession": "2020-05",
+      "delay_months": 10
+     }
+    ],
+    "false_alarm_episodes": [
+     [
+      "1995-03",
+      "1995-10"
+     ],
+     [
+      "1997-03",
+      "1997-11"
+     ],
+     [
+      "1998-04",
+      "1998-11"
+     ],
+     [
+      "2000-11",
+      "2001-11"
+     ],
+     [
+      "2002-05",
+      "2002-05"
+     ],
+     [
+      "2002-10",
+      "2004-03"
+     ],
+     [
+      "2017-01",
+      "2017-07"
+     ],
+     [
+      "2021-11",
+      "2023-03"
+     ],
+     [
+      "2024-02",
+      "2025-01"
+     ],
+     [
+      "2025-05",
+      "2025-09"
+     ]
+    ],
+    "false_alarm_month_share": 0.49344978165938863,
+    "since": "1995-03"
+   },
+   "now_el": [
+    0.5988001698874496,
+    102,
+    277
+   ],
+   "now_eu": [
+    0.7173958923321307,
+    1097,
+    7183
+   ],
+   "now_thr": 2.0,
+   "now_youden_eu": 0.3459927858126482,
+   "now_score": {
+    "recessions": [
+     {
+      "start": "2007-07",
+      "months_on_in_12_before": 0,
+      "first_signal_in_recession": "2008-01",
+      "delay_months": 6
+     },
+     {
+      "start": "2014-10",
+      "months_on_in_12_before": 0,
+      "first_signal_in_recession": "2015-08",
+      "delay_months": 10
+     },
+     {
+      "start": "2019-07",
+      "months_on_in_12_before": 0,
+      "first_signal_in_recession": "2020-05",
+      "delay_months": 10
+     }
+    ],
+    "false_alarm_episodes": [
+     [
+      "1995-03",
+      "1995-10"
+     ],
+     [
+      "1997-03",
+      "1997-03"
+     ],
+     [
+      "1997-09",
+      "1997-11"
+     ],
+     [
+      "1998-04",
+      "1998-11"
+     ],
+     [
+      "2000-11",
+      "2001-11"
+     ],
+     [
+      "2002-05",
+      "2002-05"
+     ],
+     [
+      "2002-10",
+      "2004-03"
+     ],
+     [
+      "2005-04",
+      "2006-06"
+     ],
+     [
+      "2013-08",
+      "2013-09"
+     ],
+     [
+      "2017-03",
+      "2017-07"
+     ],
+     [
+      "2022-04",
+      "2023-03"
+     ],
+     [
+      "2024-02",
+      "2025-01"
+     ],
+     [
+      "2025-05",
+      "2025-08"
+     ]
+    ],
+    "false_alarm_month_share": 0.44541484716157204,
+    "since": "1995-03"
+   }
+  },
+  "Industrial confidence, 12-month change": {
+   "lead12_el": [
+    0.35116448326055316,
+    36,
+    229
+   ],
+   "lead12_eu": [
+    0.5342002280339511,
+    929,
+    6417
+   ],
+   "lead12_thr": 1.1,
+   "lead12_youden_eu": 0.13247071615644196,
+   "lead12_score": {
+    "recessions": [
+     {
+      "start": "2007-07",
+      "months_on_in_12_before": 0,
+      "first_signal_in_recession": "2007-07",
+      "delay_months": 0
+     },
+     {
+      "start": "2014-10",
+      "months_on_in_12_before": 0,
+      "first_signal_in_recession": "2015-03",
+      "delay_months": 5
+     },
+     {
+      "start": "2019-07",
+      "months_on_in_12_before": 3,
+      "first_signal_in_recession": "2019-08",
+      "delay_months": 1
+     }
+    ],
+    "false_alarm_episodes": [
+     [
+      "1996-02",
+      "1997-01"
+     ],
+     [
+      "1998-07",
+      "1998-07"
+     ],
+     [
+      "1998-11",
+      "1999-10"
+     ],
+     [
+      "2000-11",
+      "2002-05"
+     ],
+     [
+      "2002-10",
+      "2003-09"
+     ],
+     [
+      "2004-08",
+      "2005-10"
+     ],
+     [
+      "2017-04",
+      "2017-06"
+     ],
+     [
+      "2022-07",
+      "2023-06"
+     ],
+     [
+      "2024-01",
+      "2024-03"
+     ],
+     [
+      "2024-08",
+      "2024-09"
+     ]
+    ],
+    "false_alarm_month_share": 0.4104803493449782,
+    "since": "1995-03"
+   },
+   "lead6_el": [
+    0.4314888010540185,
+    18,
+    253
+   ],
+   "lead6_eu": [
+    0.6094872006668118,
+    475,
+    7009
+   ],
+   "lead6_thr": 1.200000000000001,
+   "lead6_youden_eu": 0.23535424379181652,
+   "lead6_score": {
+    "recessions": [
+     {
+      "start": "2007-07",
+      "months_on_in_12_before": 0,
+      "first_signal_in_recession": "2007-07",
+      "delay_months": 0
+     },
+     {
+      "start": "2014-10",
+      "months_on_in_12_before": 0,
+      "first_signal_in_recession": "2015-03",
+      "delay_months": 5
+     },
+     {
+      "start": "2019-07",
+      "months_on_in_12_before": 3,
+      "first_signal_in_recession": "2019-08",
+      "delay_months": 1
+     }
+    ],
+    "false_alarm_episodes": [
+     [
+      "1996-02",
+      "1997-01"
+     ],
+     [
+      "1998-11",
+      "1999-10"
+     ],
+     [
+      "2000-11",
+      "2002-05"
+     ],
+     [
+      "2002-10",
+      "2003-09"
+     ],
+     [
+      "2004-08",
+      "2005-09"
+     ],
+     [
+      "2017-06",
+      "2017-06"
+     ],
+     [
+      "2022-07",
+      "2023-06"
+     ],
+     [
+      "2024-01",
+      "2024-03"
+     ],
+     [
+      "2024-08",
+      "2024-09"
+     ]
+    ],
+    "false_alarm_month_share": 0.39737991266375544,
+    "since": "1995-03"
+   },
+   "now_el": [
+    0.6093296524385927,
+    102,
+    277
+   ],
+   "now_eu": [
+    0.7485988690684388,
+    1125,
+    7624
+   ],
+   "now_thr": 1.7,
+   "now_youden_eu": 0.39858575259414714,
+   "now_score": {
+    "recessions": [
+     {
+      "start": "2007-07",
+      "months_on_in_12_before": 0,
+      "first_signal_in_recession": "2007-11",
+      "delay_months": 4
+     },
+     {
+      "start": "2014-10",
+      "months_on_in_12_before": 0,
+      "first_signal_in_recession": "2015-03",
+      "delay_months": 5
+     },
+     {
+      "start": "2019-07",
+      "months_on_in_12_before": 3,
+      "first_signal_in_recession": "2019-09",
+      "delay_months": 2
+     }
+    ],
+    "false_alarm_episodes": [
+     [
+      "1996-02",
+      "1997-01"
+     ],
+     [
+      "1998-11",
+      "1999-10"
+     ],
+     [
+      "2000-11",
+      "2000-11"
+     ],
+     [
+      "2001-03",
+      "2002-05"
+     ],
+     [
+      "2002-10",
+      "2002-10"
+     ],
+     [
+      "2003-02",
+      "2003-09"
+     ],
+     [
+      "2004-08",
+      "2005-09"
+     ],
+     [
+      "2017-06",
+      "2017-06"
+     ],
+     [
+      "2022-08",
+      "2023-06"
+     ],
+     [
+      "2024-01",
+      "2024-03"
+     ],
+     [
+      "2024-08",
+      "2024-09"
+     ]
+    ],
+    "false_alarm_month_share": 0.38427947598253276,
+    "since": "1995-03"
+   }
+  },
+  "Industrial production, 3-month avg yoy": {
+   "lead12_el": [
+    0.5593189964157707,
+    36,
+    155
+   ],
+   "lead12_eu": [
+    0.430621082118731,
+    887,
+    5601
+   ],
+   "lead12_thr": -14.503110919857413,
+   "lead12_youden_eu": -0.0017509757780006519,
+   "lead12_score": {
+    "recessions": [
+     {
+      "start": "2007-07",
+      "months_on_in_12_before": 12,
+      "first_signal_in_recession": "2007-07",
+      "delay_months": 0
+     },
+     {
+      "start": "2014-10",
+      "months_on_in_12_before": 12,
+      "first_signal_in_recession": "2014-10",
+      "delay_months": 0
+     },
+     {
+      "start": "2019-07",
+      "months_on_in_12_before": 12,
+      "first_signal_in_recession": "2019-07",
+      "delay_months": 0
+     }
+    ],
+    "false_alarm_episodes": [],
+    "false_alarm_month_share": 0.9935483870967742,
+    "since": "2001-05"
+   },
+   "lead6_el": [
+    0.521725636250776,
+    18,
+    179
+   ],
+   "lead6_eu": [
+    0.4638347366148532,
+    450,
+    6176
+   ],
+   "lead6_thr": -8.847624249044216,
+   "lead6_youden_eu": 0.014285405872193402,
+   "lead6_score": {
+    "recessions": [
+     {
+      "start": "2007-07",
+      "months_on_in_12_before": 12,
+      "first_signal_in_recession": "2007-07",
+      "delay_months": 0
+     },
+     {
+      "start": "2014-10",
+      "months_on_in_12_before": 12,
+      "first_signal_in_recession": "2014-10",
+      "delay_months": 0
+     },
+     {
+      "start": "2019-07",
+      "months_on_in_12_before": 12,
+      "first_signal_in_recession": "2019-07",
+      "delay_months": 0
+     }
+    ],
+    "false_alarm_episodes": [
+     [
+      "2022-03",
+      "2025-09"
+     ]
+    ],
+    "false_alarm_month_share": 0.9354838709677419,
+    "since": "2001-05"
+   },
+   "now_el": [
+    0.806046556553656,
+    102,
+    203
+   ],
+   "now_eu": [
+    0.7099714751923696,
+    1089,
+    6770
+   ],
+   "now_thr": -0.4512416133412085,
+   "now_youden_eu": 0.3284293180224428,
+   "now_score": {
+    "recessions": [
+     {
+      "start": "2007-07",
+      "months_on_in_12_before": 4,
+      "first_signal_in_recession": "2007-07",
+      "delay_months": 0
+     },
+     {
+      "start": "2014-10",
+      "months_on_in_12_before": 12,
+      "first_signal_in_recession": "2014-10",
+      "delay_months": 0
+     },
+     {
+      "start": "2019-07",
+      "months_on_in_12_before": 0,
+      "first_signal_in_recession": "2019-09",
+      "delay_months": 2
+     }
+    ],
+    "false_alarm_episodes": [
+     [
+      "2001-05",
+      "2003-01"
+     ],
+     [
+      "2003-05",
+      "2003-10"
+     ],
+     [
+      "2004-03",
+      "2004-03"
+     ],
+     [
+      "2004-10",
+      "2006-05"
+     ],
+     [
+      "2023-01",
+      "2023-03"
+     ],
+     [
+      "2023-09",
+      "2023-11"
+     ],
+     [
+      "2025-07",
+      "2025-08"
+     ]
+    ],
+    "false_alarm_month_share": 0.41935483870967744,
+    "since": "2001-05"
+   }
+  },
+  "Retail sales volume, 3-month avg yoy": {
+   "lead12_el": [
+    0.5048701298701299,
+    36,
+    154
+   ],
+   "lead12_eu": [
+    0.4990438023162482,
+    850,
+    5130
+   ],
+   "lead12_thr": -4.406667695322975,
+   "lead12_youden_eu": 0.029485150785460434,
+   "lead12_score": {
+    "recessions": [
+     {
+      "start": "2007-07",
+      "months_on_in_12_before": 0,
+      "first_signal_in_recession": "2007-07",
+      "delay_months": 0
+     },
+     {
+      "start": "2014-10",
+      "months_on_in_12_before": 12,
+      "first_signal_in_recession": "2014-10",
+      "delay_months": 0
+     },
+     {
+      "start": "2019-07",
+      "months_on_in_12_before": 12,
+      "first_signal_in_recession": "2019-07",
+      "delay_months": 0
+     }
+    ],
+    "false_alarm_episodes": [
+     [
+      "2001-08",
+      "2002-07"
+     ],
+     [
+      "2003-09",
+      "2003-11"
+     ],
+     [
+      "2004-10",
+      "2005-09"
+     ],
+     [
+      "2022-09",
+      "2025-09"
+     ]
+    ],
+    "false_alarm_month_share": 0.6883116883116883,
+    "since": "2001-06"
+   },
+   "lead6_el": [
+    0.5221598002496879,
+    18,
+    178
+   ],
+   "lead6_eu": [
+    0.49813320729276583,
+    432,
+    5686
+   ],
+   "lead6_thr": -2.6556376874957155,
+   "lead6_youden_eu": 0.029888224488998305,
+   "lead6_score": {
+    "recessions": [
+     {
+      "start": "2007-07",
+      "months_on_in_12_before": 0,
+      "first_signal_in_recession": "2007-11",
+      "delay_months": 4
+     },
+     {
+      "start": "2014-10",
+      "months_on_in_12_before": 12,
+      "first_signal_in_recession": "2014-10",
+      "delay_months": 0
+     },
+     {
+      "start": "2019-07",
+      "months_on_in_12_before": 12,
+      "first_signal_in_recession": "2019-07",
+      "delay_months": 0
+     }
+    ],
+    "false_alarm_episodes": [
+     [
+      "2002-01",
+      "2002-05"
+     ],
+     [
+      "2005-04",
+      "2005-06"
+     ],
+     [
+      "2022-09",
+      "2025-09"
+     ]
+    ],
+    "false_alarm_month_share": 0.5194805194805194,
+    "since": "2001-06"
+   },
+   "now_el": [
+    0.7627645117452923,
+    102,
+    202
+   ],
+   "now_eu": [
+    0.6912025776605784,
+    1053,
+    6262
+   ],
+   "now_thr": -0.17379288181890726,
+   "now_youden_eu": 0.2823541383639329,
+   "now_score": {
+    "recessions": [
+     {
+      "start": "2007-07",
+      "months_on_in_12_before": 0,
+      "first_signal_in_recession": "2007-12",
+      "delay_months": 5
+     },
+     {
+      "start": "2014-10",
+      "months_on_in_12_before": 12,
+      "first_signal_in_recession": "2014-10",
+      "delay_months": 0
+     },
+     {
+      "start": "2019-07",
+      "months_on_in_12_before": 5,
+      "first_signal_in_recession": "2019-07",
+      "delay_months": 0
+     }
+    ],
+    "false_alarm_episodes": [
+     [
+      "2018-01",
+      "2018-03"
+     ],
+     [
+      "2020-07",
+      "2021-06"
+     ],
+     [
+      "2022-10",
+      "2022-10"
+     ],
+     [
+      "2023-02",
+      "2024-07"
+     ],
+     [
+      "2024-11",
+      "2025-04"
+     ],
+     [
+      "2025-08",
+      "2025-08"
+     ]
+    ],
+    "false_alarm_month_share": 0.3181818181818182,
+    "since": "2001-06"
+   }
+  },
+  "Building permits, 3-month avg yoy": {
+   "lead12_el": [
+    0.6535947712418301,
+    36,
+    153
+   ],
+   "lead12_eu": [
+    0.6496496036943518,
+    465,
+    2389
+   ],
+   "lead12_thr": -2.599186416650062,
+   "lead12_youden_eu": 0.25453309748533826,
+   "lead12_score": {
+    "recessions": [
+     {
+      "start": "2007-07",
+      "months_on_in_12_before": 12,
+      "first_signal_in_recession": "2007-07",
+      "delay_months": 0
+     },
+     {
+      "start": "2014-10",
+      "months_on_in_12_before": 11,
+      "first_signal_in_recession": "2014-10",
+      "delay_months": 0
+     },
+     {
+      "start": "2019-07",
+      "months_on_in_12_before": 0,
+      "first_signal_in_recession": null,
+      "delay_months": null
+     }
+    ],
+    "false_alarm_episodes": [
+     [
+      "2003-12",
+      "2005-02"
+     ],
+     [
+      "2005-06",
+      "2005-06"
+     ],
+     [
+      "2021-04",
+      "2021-06"
+     ],
+     [
+      "2022-09",
+      "2022-11"
+     ],
+     [
+      "2023-03",
+      "2023-03"
+     ],
+     [
+      "2025-05",
+      "2025-09"
+     ]
+    ],
+    "false_alarm_month_share": 0.2549019607843137,
+    "since": "2001-07"
+   },
+   "lead6_el": [
+    0.6833019460138104,
+    18,
+    177
+   ],
+   "lead6_eu": [
+    0.6782210741165965,
+    234,
+    2680
+   ],
+   "lead6_thr": -8.916913576170401,
+   "lead6_youden_eu": 0.2924926648807247,
+   "lead6_score": {
+    "recessions": [
+     {
+      "start": "2007-07",
+      "months_on_in_12_before": 12,
+      "first_signal_in_recession": "2007-07",
+      "delay_months": 0
+     },
+     {
+      "start": "2014-10",
+      "months_on_in_12_before": 12,
+      "first_signal_in_recession": "2014-10",
+      "delay_months": 0
+     },
+     {
+      "start": "2019-07",
+      "months_on_in_12_before": 0,
+      "first_signal_in_recession": "2019-07",
+      "delay_months": 0
+     }
+    ],
+    "false_alarm_episodes": [
+     [
+      "2002-11",
+      "2002-11"
+     ],
+     [
+      "2003-08",
+      "2005-07"
+     ],
+     [
+      "2017-12",
+      "2017-12"
+     ],
+     [
+      "2021-03",
+      "2021-06"
+     ],
+     [
+      "2022-08",
+      "2023-03"
+     ],
+     [
+      "2024-11",
+      "2024-11"
+     ],
+     [
+      "2025-03",
+      "2025-09"
+     ]
+    ],
+    "false_alarm_month_share": 0.3660130718954248,
+    "since": "2001-07"
+   },
+   "now_el": [
+    0.7998244073748901,
+    102,
+    201
+   ],
+   "now_eu": [
+    0.7217281879194631,
+    552,
+    2980
+   ],
+   "now_thr": -1.235539191121001,
+   "now_youden_eu": 0.3544888629510748,
+   "now_score": {
+    "recessions": [
+     {
+      "start": "2007-07",
+      "months_on_in_12_before": 10,
+      "first_signal_in_recession": "2007-07",
+      "delay_months": 0
+     },
+     {
+      "start": "2014-10",
+      "months_on_in_12_before": 11,
+      "first_signal_in_recession": "2014-10",
+      "delay_months": 0
+     },
+     {
+      "start": "2019-07",
+      "months_on_in_12_before": 0,
+      "first_signal_in_recession": null,
+      "delay_months": null
+     }
+    ],
+    "false_alarm_episodes": [
+     [
+      "2003-12",
+      "2005-02"
+     ],
+     [
+      "2005-06",
+      "2005-06"
+     ],
+     [
+      "2021-04",
+      "2021-05"
+     ],
+     [
+      "2022-09",
+      "2022-11"
+     ],
+     [
+      "2025-05",
+      "2025-09"
+     ]
+    ],
+    "false_alarm_month_share": 0.24183006535947713,
+    "since": "2001-07"
+   }
+  },
+  "Unemployment, Sahm rule gap": {
+   "lead12_el": [
+    0.4252683080808081,
+    36,
+    176
+   ],
+   "lead12_eu": [
+    0.47547597474224484,
+    896,
+    6346
+   ],
+   "lead12_thr": -0.16666666666666963,
+   "lead12_youden_eu": 0.03986024661203913,
+   "lead12_score": {
+    "recessions": [
+     {
+      "start": "2007-07",
+      "months_on_in_12_before": 12,
+      "first_signal_in_recession": "2007-07",
+      "delay_months": 0
+     },
+     {
+      "start": "2014-10",
+      "months_on_in_12_before": 11,
+      "first_signal_in_recession": "2014-11",
+      "delay_months": 1
+     },
+     {
+      "start": "2019-07",
+      "months_on_in_12_before": 8,
+      "first_signal_in_recession": "2019-10",
+      "delay_months": 3
+     }
+    ],
+    "false_alarm_episodes": [
+     [
+      "2017-11",
+      "2018-04"
+     ],
+     [
+      "2022-02",
+      "2024-07"
+     ],
+     [
+      "2024-11",
+      "2025-09"
+     ]
+    ],
+    "false_alarm_month_share": 0.8409090909090909,
+    "since": "1999-08"
+   },
+   "lead6_el": [
+    0.37333333333333335,
+    18,
+    200
+   ],
+   "lead6_eu": [
+    0.4848038414566167,
+    456,
+    6924
+   ],
+   "lead6_thr": -0.13333333333333464,
+   "lead6_youden_eu": 0.05077305482076078,
+   "lead6_score": {
+    "recessions": [
+     {
+      "start": "2007-07",
+      "months_on_in_12_before": 12,
+      "first_signal_in_recession": "2007-07",
+      "delay_months": 0
+     },
+     {
+      "start": "2014-10",
+      "months_on_in_12_before": 9,
+      "first_signal_in_recession": "2014-12",
+      "delay_months": 2
+     },
+     {
+      "start": "2019-07",
+      "months_on_in_12_before": 8,
+      "first_signal_in_recession": "2019-10",
+      "delay_months": 3
+     }
+    ],
+    "false_alarm_episodes": [
+     [
+      "1999-08",
+      "2000-11"
+     ],
+     [
+      "2017-12",
+      "2018-04"
+     ],
+     [
+      "2022-02",
+      "2022-10"
+     ],
+     [
+      "2023-02",
+      "2023-02"
+     ],
+     [
+      "2023-06",
+      "2024-07"
+     ],
+     [
+      "2024-11",
+      "2025-09"
+     ]
+    ],
+    "false_alarm_month_share": 0.7897727272727273,
+    "since": "1999-08"
+   },
+   "now_el": [
+    0.6447172619047619,
+    102,
+    224
+   ],
+   "now_eu": [
+    0.6873769604839445,
+    1101,
+    7524
+   ],
+   "now_thr": 0.33333333333333304,
+   "now_youden_eu": 0.2896916968335296,
+   "now_score": {
+    "recessions": [
+     {
+      "start": "2007-07",
+      "months_on_in_12_before": 0,
+      "first_signal_in_recession": "2009-02",
+      "delay_months": 19
+     },
+     {
+      "start": "2014-10",
+      "months_on_in_12_before": 7,
+      "first_signal_in_recession": null,
+      "delay_months": null
+     },
+     {
+      "start": "2019-07",
+      "months_on_in_12_before": 0,
+      "first_signal_in_recession": "2020-06",
+      "delay_months": 11
+     }
+    ],
+    "false_alarm_episodes": [
+     [
+      "1999-08",
+      "2000-04"
+     ],
+     [
+      "2002-02",
+      "2002-02"
+     ],
+     [
+      "2004-03",
+      "2005-02"
+     ],
+     [
+      "2005-11",
+      "2005-12"
+     ],
+     [
+      "2023-07",
+      "2023-10"
+     ],
+     [
+      "2024-04",
+      "2024-06"
+     ]
+    ],
+    "false_alarm_month_share": 0.2727272727272727,
+    "since": "1999-08"
+   }
+  },
+  "Yield curve, 3-month minus 10-year": {
+   "lead12_el": [
+    0.3721870604781997,
+    36,
+    158
+   ],
+   "lead12_eu": [
+    0.5963679904720769,
+    521,
+    3004
+   ],
+   "lead12_thr": -0.7767047999999998,
+   "lead12_youden_eu": 0.24237421122444547,
+   "lead12_score": {
+    "recessions": [
+     {
+      "start": "2007-07",
+      "months_on_in_12_before": 9,
+      "first_signal_in_recession": "2007-07",
+      "delay_months": 0
+     },
+     {
+      "start": "2014-10",
+      "months_on_in_12_before": 0,
+      "first_signal_in_recession": null,
+      "delay_months": null
+     },
+     {
+      "start": "2019-07",
+      "months_on_in_12_before": 0,
+      "first_signal_in_recession": null,
+      "delay_months": null
+     }
+    ],
+    "false_alarm_episodes": [
+     [
+      "2001-02",
+      "2001-05"
+     ],
+     [
+      "2023-06",
+      "2025-03"
+     ]
+    ],
+    "false_alarm_month_share": 0.16455696202531644,
+    "since": "2001-02"
+   },
+   "lead6_el": [
+    0.42002442002442003,
+    18,
+    182
+   ],
+   "lead6_eu": [
+    0.6330195210839433,
+    263,
+    3372
+   ],
+   "lead6_thr": -0.775147308,
+   "lead6_youden_eu": 0.3056619262186019,
+   "lead6_score": {
+    "recessions": [
+     {
+      "start": "2007-07",
+      "months_on_in_12_before": 9,
+      "first_signal_in_recession": "2007-07",
+      "delay_months": 0
+     },
+     {
+      "start": "2014-10",
+      "months_on_in_12_before": 0,
+      "first_signal_in_recession": null,
+      "delay_months": null
+     },
+     {
+      "start": "2019-07",
+      "months_on_in_12_before": 0,
+      "first_signal_in_recession": null,
+      "delay_months": null
+     }
+    ],
+    "false_alarm_episodes": [
+     [
+      "2001-02",
+      "2001-05"
+     ],
+     [
+      "2023-06",
+      "2025-03"
+     ]
+    ],
+    "false_alarm_month_share": 0.16455696202531644,
+    "since": "2001-02"
+   },
+   "now_el": [
+    0.2667980390272037,
+    101,
+    206
+   ],
+   "now_eu": [
+    0.5133964971625717,
+    669,
+    3749
+   ],
+   "now_thr": -0.5688258300000001,
+   "now_youden_eu": 0.1802880369493649,
+   "now_score": {
+    "recessions": [
+     {
+      "start": "2007-07",
+      "months_on_in_12_before": 7,
+      "first_signal_in_recession": "2007-09",
+      "delay_months": 2
+     },
+     {
+      "start": "2014-10",
+      "months_on_in_12_before": 0,
+      "first_signal_in_recession": null,
+      "delay_months": null
+     },
+     {
+      "start": "2019-07",
+      "months_on_in_12_before": 0,
+      "first_signal_in_recession": null,
+      "delay_months": null
+     }
+    ],
+    "false_alarm_episodes": [
+     [
+      "2023-07",
+      "2025-01"
+     ]
+    ],
+    "false_alarm_month_share": 0.12025316455696203,
+    "since": "2001-02"
+   }
+  },
+  "Spread to Germany, 12-month change": {
+   "lead12_el": [
+    0.4894005847953216,
+    36,
+    228
+   ],
+   "lead12_eu": [
+    0.6573959279338782,
+    812,
+    5370
+   ],
+   "lead12_thr": 0.019999999999999952,
+   "lead12_youden_eu": 0.2554407353386356,
+   "lead12_score": {
+    "recessions": [
+     {
+      "start": "2007-07",
+      "months_on_in_12_before": 7,
+      "first_signal_in_recession": "2007-10",
+      "delay_months": 3
+     },
+     {
+      "start": "2014-10",
+      "months_on_in_12_before": 0,
+      "first_signal_in_recession": "2014-12",
+      "delay_months": 2
+     },
+     {
+      "start": "2019-07",
+      "months_on_in_12_before": 2,
+      "first_signal_in_recession": null,
+      "delay_months": null
+     }
+    ],
+    "false_alarm_episodes": [
+     [
+      "1998-03",
+      "1998-04"
+     ],
+     [
+      "1998-10",
+      "1998-11"
+     ],
+     [
+      "2004-05",
+      "2005-01"
+     ],
+     [
+      "2016-10",
+      "2016-12"
+     ],
+     [
+      "2021-12",
+      "2023-02"
+     ]
+    ],
+    "false_alarm_month_share": 0.19298245614035087,
+    "since": "1995-03"
+   },
+   "lead6_el": [
+    0.5615079365079365,
+    18,
+    252
+   ],
+   "lead6_eu": [
+    0.6679071481208548,
+    414,
+    5900
+   ],
+   "lead6_thr": 0.020000000000000018,
+   "lead6_youden_eu": 0.2593334970932613,
+   "lead6_score": {
+    "recessions": [
+     {
+      "start": "2007-07",
+      "months_on_in_12_before": 7,
+      "first_signal_in_recession": "2007-10",
+      "delay_months": 3
+     },
+     {
+      "start": "2014-10",
+      "months_on_in_12_before": 0,
+      "first_signal_in_recession": "2014-12",
+      "delay_months": 2
+     },
+     {
+      "start": "2019-07",
+      "months_on_in_12_before": 2,
+      "first_signal_in_recession": null,
+      "delay_months": null
+     }
+    ],
+    "false_alarm_episodes": [
+     [
+      "1998-03",
+      "1998-04"
+     ],
+     [
+      "1998-10",
+      "1998-11"
+     ],
+     [
+      "2004-05",
+      "2005-01"
+     ],
+     [
+      "2016-10",
+      "2016-12"
+     ],
+     [
+      "2021-12",
+      "2023-02"
+     ]
+    ],
+    "false_alarm_month_share": 0.19298245614035087,
+    "since": "1995-03"
+   },
+   "now_el": [
+    0.8031819486296455,
+    101,
+    276
+   ],
+   "now_eu": [
+    0.6578740347153813,
+    978,
+    6452
+   ],
+   "now_thr": 0.17460000000000025,
+   "now_youden_eu": 0.286945789387606,
+   "now_score": {
+    "recessions": [
+     {
+      "start": "2007-07",
+      "months_on_in_12_before": 0,
+      "first_signal_in_recession": "2008-04",
+      "delay_months": 9
+     },
+     {
+      "start": "2014-10",
+      "months_on_in_12_before": 0,
+      "first_signal_in_recession": "2014-12",
+      "delay_months": 2
+     },
+     {
+      "start": "2019-07",
+      "months_on_in_12_before": 2,
+      "first_signal_in_recession": null,
+      "delay_months": null
+     }
+    ],
+    "false_alarm_episodes": [
+     [
+      "1998-03",
+      "1998-04"
+     ],
+     [
+      "1998-10",
+      "1998-11"
+     ],
+     [
+      "2016-10",
+      "2016-12"
+     ],
+     [
+      "2022-01",
+      "2023-02"
+     ]
+    ],
+    "false_alarm_month_share": 0.09210526315789473,
+    "since": "1995-03"
+   }
+  },
+  "Bank loans to the private sector, annual rate": {
+   "lead12_el": [
+    0.6861111111111111,
+    36,
+    180
+   ],
+   "lead6_el": [
+    0.6849128540305012,
+    18,
+    204
+   ],
+   "now_el": [
+    0.7098813209494323,
+    102,
+    228
+   ]
+  },
+  "Bank lending standards for firms (net tightening)": {
+   "lead12_el": [
+    0.4685114503816794,
+    36,
+    131
+   ],
+   "lead6_el": [
+    0.48028673835125446,
+    18,
+    155
+   ],
+   "now_el": [
+    0.7062657465220725,
+    102,
+    179
+   ]
+  },
+  "Employment, yoy": {
+   "lead12_el": [
+    0.28842159916926274,
+    36,
+    214
+   ],
+   "lead6_el": [
+    0.22478991596638656,
+    18,
+    238
+   ],
+   "now_el": [
+    0.7148256249064511,
+    102,
+    262
+   ]
+  }
+ },
+ "greek_recessions": [
+  [
+   "1995-Q4",
+   "1996-Q2",
+   -0.2245258178306675
+  ],
+  [
+   "2007-Q2",
+   "2013-Q1",
+   -28.16709073507785
+  ],
+  [
+   "2014-Q3",
+   "2016-Q2",
+   -1.283989117118256
+  ],
+  [
+   "2019-Q2",
+   "2020-Q2",
+   -15.973916256317288
+  ]
+ ],
+ "n_recessions_eu": 113
+}
