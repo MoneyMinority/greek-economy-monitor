@@ -1,7 +1,8 @@
-/** Small figures used in the KPI strip and the table: change, sparkline, range strip. */
+/** Small figures: change with its explanation, sparkline, position in 20 years. */
 import { clip, historicRange, info, series, type Geo } from "../lib/data";
-import { num, signed, value } from "../lib/format";
+import { figure, num, period, signed, value } from "../lib/format";
 import type { Indicator } from "../lib/indicators";
+import { Tip } from "./Tip";
 
 /** Headline figure. Values and change come rounded from the pipeline, so they always add up. */
 export function headline(ind: Indicator) {
@@ -10,24 +11,39 @@ export function headline(ind: Indicator) {
   return { geo, spec, pts: series(ind.id, geo, spec.view),
     last: h && { p: h.period, v: h.value }, prev: h?.previous != null && h.previous_period ? { p: h.previous_period, v: h.previous } : undefined, diff: h?.change ?? null };
 }
+export const longUnit = (ind: Indicator, n: number) => (Math.abs(n) === 1 ? (ind.change === "pp" ? "ποσοστιαία μονάδα" : "μονάδα") : ind.change === "pp" ? "ποσοστιαίες μονάδες" : "μονάδες");
 
+/** What the change of a rate means, so that a slower rise is not read as a fall. */
+export function pace(ind: Indicator, now: number, before: number): string {
+  if (!ind.views[0].growth || now === before || now === 0 || before === 0) return "";
+  const prices = ind.group === "prices", slower = Math.abs(now) < Math.abs(before);
+  if (now > 0 !== before > 0) return prices ? `Οι τιμές πέρασαν ${now > 0 ? "από μείωση σε αύξηση" : "από αύξηση σε μείωση"}.` : now > 0 ? "Πέρασε από μείωση σε αύξηση." : "Πέρασε από αύξηση σε μείωση.";
+  if (prices) return `Οι τιμές συνεχίζουν να ${now > 0 ? "ανεβαίνουν" : "πέφτουν"}, με πιο ${slower ? "αργό" : "γρήγορο"} ρυθμό.`;
+  return `Η ${now > 0 ? "αύξηση" : "μείωση"} συνεχίζεται, με πιο ${slower ? "αργό" : "γρήγορο"} ρυθμό.`;
+}
+
+/** The change since the previous observation. The two values behind it open on hover, focus or tap. */
 export function Delta({ ind }: { ind: Indicator }) {
-  const { diff, spec } = headline(ind);
-  if (diff == null) return <span className="muted">–</span>;
+  const { diff, spec, last, prev } = headline(ind);
+  if (diff == null || !last || !prev) return <span className="muted">–</span>;
   const good = ind.polarity === "neutral" || diff === 0 ? "neutral" : (diff > 0) === (ind.polarity === "up") ? "good" : "bad";
-  const unit = ind.change === "pp" ? "π.μ." : "μον.";
-  const words = { good: "βελτίωση", bad: "επιδείνωση", neutral: "" }[good];
+  const words = { good: "συνήθως θετική αλλαγή", bad: "συνήθως αρνητική αλλαγή", neutral: "" }[good];
+  const what = spec.growth ? "ετήσια μεταβολή" : "μέτρηση", note = pace(ind, last.v, prev.v);
   return (
-    <span className={`delta delta-${good}`}>
+    <Tip className={`delta delta-${good}`} tip={<>
+      <span className="tip-row"><span>Τρέχουσα {what}<small>{period(last.p, true)}</small></span><b>{figure(last.v, spec)}</b></span>
+      <span className="tip-row"><span>Προηγούμενη {what}<small>{period(prev.p, true)}</small></span><b>{figure(prev.v, spec)}</b></span>
+      <span className="tip-row"><span>Διαφορά</span><b>{signed(diff, spec.decimals)} {longUnit(ind, diff)}</b></span>
+      {note && <span className="tip-note">{note}</span>}
+    </>}>
       <span aria-hidden="true" className="delta-mark">{diff > 0 ? "▲" : diff < 0 ? "▼" : "■"}</span>
-      <span className="num">{signed(diff, spec.decimals)}</span>{" "}
-      <abbr title={ind.change === "pp" ? "ποσοστιαίες μονάδες" : "μονάδες"}>{unit}</abbr>
+      <span className="num">{signed(diff, spec.decimals)}</span> <span className="delta-unit">{ind.change === "pp" ? "π.μ." : "μον."}</span>
       {words && <span className="sr-only">, {words}</span>}
-    </span>
+    </Tip>
   );
 }
 
-export function Sparkline({ ind, years = 10, w = 132, h = 32 }: { ind: Indicator; years?: number; w?: number; h?: number }) {
+export function Sparkline({ ind, years = 10, w = 156, h = 40 }: { ind: Indicator; years?: number; w?: number; h?: number }) {
   const { pts } = headline(ind);
   const s = clip(pts, years, ind.step);
   const ok = s.filter((x) => x.v != null);
@@ -57,19 +73,25 @@ export function Sparkline({ ind, years = 10, w = 132, h = 32 }: { ind: Indicator
   );
 }
 
-/** The line-and-dot of the MoneyMinority logo, used as a figure: line = 20-year range, dot = now. */
+/** The line-and-dot of the MoneyMinority logo, used as a figure: line = lowest to highest, dot = now. */
 export function RangeStrip({ ind }: { ind: Indicator }) {
-  const { pts, spec } = headline(ind);
+  const { pts, spec, geo } = headline(ind);
   const r = historicRange(pts, ind.step);
-  if (!r) return <span className="muted">–</span>;
-  const f = (v: number) => value(v, spec.unit, spec.decimals);
+  if (!r) return null;
+  const f = (v: number) => value(v, spec.unit, spec.decimals), span = r.since ? `από το ${r.since}` : "της τελευταίας 20ετίας";
   return (
-    <span className={`range range-${headline(ind).geo}`} role="img" aria-label={`Εύρος 20 ετών από ${f(r.min)} έως ${f(r.max)}. Οι μισές τιμές είναι μεταξύ ${f(r.q1)} και ${f(r.q3)}.`}
-      title={`20 έτη: ${f(r.min)} έως ${f(r.max)}. Οι μισές τιμές: ${f(r.q1)} έως ${f(r.q3)}`}>
-      <span className="range-track">
-        <span className="range-band" style={{ left: `${r.band[0]}%`, width: `${Math.max(r.band[1] - r.band[0], 1)}%` }} />
-        <span className="range-dot" style={{ left: `${r.pos}%` }} />
+    <div className="position">
+      <p className="position-name">{r.since ? `Θέση από το ${r.since}` : "Θέση στην 20ετία"} <Tip label="Πώς υπολογίζεται η θέση;" tip={<>
+        <span>Η γραμμή πηγαίνει από τη χαμηλότερη ως την υψηλότερη τιμή {span}. Η τελεία είναι η τρέχουσα τιμή και το έντονο τμήμα περιέχει τις μισές παρατηρήσεις.</span>
+        <span className="tip-note">Η τρέχουσα τιμή είναι υψηλότερη από το {r.above}% των προηγούμενων παρατηρήσεων {span}. Υψηλότερη δεν σημαίνει καλύτερη.</span>
+      </>} /></p>
+      <span className={`range range-${geo}`} aria-hidden="true">
+        <span className="range-track">
+          <span className="range-band" style={{ left: `${r.band[0]}%`, width: `${Math.max(r.band[1] - r.band[0], 1)}%` }} />
+          <span className="range-dot" style={{ left: `${r.pos}%` }} />
+        </span>
       </span>
-    </span>
+      <p className="position-ends"><span><span className="sr-only">Χαμηλότερη τιμή </span>{f(r.min)}</span><span><span className="sr-only">Υψηλότερη τιμή </span>{f(r.max)}</span></p>
+    </div>
   );
 }

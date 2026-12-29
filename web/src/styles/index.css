@@ -2,6 +2,5 @@
 @import "./fonts.css";
 @import "./tokens.css" layer(components);
 @import "./components.css" layer(components);
-@import "./data-lab.css" layer(components);
-@import "./layout.css" layer(components);
 @import "./views.css" layer(components);
+@import "./site.css" layer(components);

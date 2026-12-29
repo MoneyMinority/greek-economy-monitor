@@ -1,63 +1,92 @@
-/* The views added to the approved overview: topic page, indicator page, and states. */
+/* Table, charts and collection pages. Loaded after components.css. */
+.page h1 { font: 600 var(--fs-title)/1.04 var(--font-serif); letter-spacing: -.024em; text-wrap: balance; }
+.page .spark-line { stroke-width: 1.75; }
+.page .indicators { padding-top: 60px; }
+.page .indicators-head { margin-bottom: 6px; }
+.page .itable thead th { box-shadow: inset 0 -1px 0 var(--ink); }
+.page .g-row th { font: 600 19px/1.3 var(--font-serif); padding: 20px 0 5px; }
+.page .i-row > .c-name { white-space: nowrap; }
+.page .c-name:is(th) { width: 30%; }
+.page .i-name { display: inline; }
+.page .i-note { display: inline; margin-left: 10px; }
+.page .c-open button { height: 36px; }
+.page .i-row:hover { --range-ring: var(--tint); background: var(--tint); }
+.page .x-row > td { padding: 22px 0 32px; }
+.page .seg button:hover { background: #e2ebf0; }
+.page .seg button[aria-pressed="true"] { box-shadow: inset 0 -2px 0 var(--dot); }
+.page .end-note { grid-column: 1 / -1; font-size: 13px; color: #b9c2c7; }
+
+@container page (max-width: 1240px) { .page .i-note { display: none; } }
+@container page (max-width: 1100px) { .page h1 { font-size: 44px; } }
+@container page (max-width: 700px) {
+.page h1 { font-size: 36px; }
+.page { --fs-section: 28px; }
+.page .c-open button { height: 44px; }
+.page .x-row > td { margin-inline: -16px; padding: 18px 16px; }
+}
+
+.page { --row: 17px; --fs-title: 60px; --fs-section: 36px; --fs-kpi: 48px; --fs-table: 16px; --gap: 112px; }
+.page .wrap { max-width: 1200px; }
+.page .indicators { padding-top: var(--gap); }
+.page .indicators-head { margin-bottom: 28px; }
+.page .g-row th { font-size: 22px; padding: 48px 0 10px; }
+.page tbody:first-of-type .g-row th { padding-top: 32px; }
+.page .c-name:is(th) { width: 36%; }
+.page .c-spark { width: 190px; }
+.page .x-row > td { padding: 28px 0 48px; }
+.page .chart-controls { margin-block: 22px 12px; }
+.page .chart-foot { margin-top: 24px; padding-top: 24px; }
+.page .chart-meta { margin-top: 18px; }
+
+@container page (max-width: 1100px) { .page h1 { font-size: 48px; } }
+@container page (max-width: 700px) {
+.page h1 { font-size: 38px; }
+.page .indicators { padding-top: 76px; }
+.page .i-row.is-open { margin-inline: -16px; padding-inline: 16px; }
+.page .itable .i-row { padding-block: 17px; }
+.page .x-row > td { padding: 24px 16px 28px; }
+.page .g-row th { padding-top: 40px; }
+}
+
 body { margin: 0; background: #fff; }
-.page .mast-name { text-decoration: none; }
-.tabs .tab-soon { flex: none; padding: 10px 0 19px; font-size: 15px; color: var(--ink-2); white-space: nowrap; } .tab-soon small { font-size: 12px; margin-left: 3px; }
-.page .tabs a { text-decoration: none; } .page .tabs a:hover { color: var(--ink); }
-
-.economy, .detail { padding-top: 64px; border-top: 1px solid var(--line); max-width: none; }
-.economy > *, .detail > * { max-width: 1136px; margin-inline: auto; }
-.economy .band-sub { max-width: 1136px; margin-bottom: 20px; }
-.eco-group { padding-top: 88px; } .eco-group > h2, .related h2 { font: 600 var(--fs-section)/1.12 var(--font-serif); letter-spacing: -.018em; }
+.eco-group { padding-top: 88px; }
+.eco-group > h2 { font: 600 var(--fs-section)/1.12 var(--font-serif); letter-spacing: -.018em; }
 .eco-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 64px 56px; margin-top: 32px; }
-.tile h3 { font: 600 22px/1.25 var(--font-serif); letter-spacing: -.01em; text-wrap: balance; } .page .tile h3 a { text-decoration: none; } .page .tile h3 a:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
-.tile > p { font-size: 14px; color: var(--ink-2); margin-top: 2px; } .tile-canvas { margin-top: 8px; } .tile .tile-last strong { color: var(--ink); font-size: 16px; }
-
-.page .back { display: block; width: fit-content; margin-left: max(0px, calc((100% - 1136px) / 2)); font-size: 14px; color: var(--ink-2); text-underline-offset: 4px; padding-block: 8px; }
-.detail-now { display: flex; flex-wrap: wrap; align-items: center; gap: 20px 40px; padding-block: 24px 56px; font-size: 15px; line-height: 1.6; }
-.detail-value { font: 600 76px/1 var(--font-serif); letter-spacing: -.03em; } .detail-value small { font-size: .5em; color: var(--ink-2); margin-left: .05em; }
-.detail-range { width: 220px; margin-left: auto; font-size: 13px; }
-.sheet { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px 48px; padding-top: 56px; } .sheet dt { font-size: 13px; color: var(--ink-2); } .sheet dd { margin: 4px 0 0; font-size: 15px; }
-.related { padding-top: 88px; } .page .related a { display: block; padding-block: 16px; border-bottom: 1px solid var(--line); text-decoration: none; font-weight: 600; } .page .related h2 { margin-bottom: 14px; } .page .related a:hover { color: var(--geo-el); }
-
-.page .back, .page .band-src a, .page .chart-meta a { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; text-decoration-color: var(--axis); }
-.late { font-size: 14px; margin-top: 10px; padding-left: 12px; border-left: 3px solid var(--geo-ea); } .late-mark { display: block; font-size: 12.5px; color: var(--ink); }
-.own { display: flex; gap: 12px; font-size: 14px; } .own select { height: 36px; border: 1px solid var(--axis); border-radius: var(--radius); background: var(--surface); padding-inline: 8px; }
+.tile h3 { font: 600 22px/1.25 var(--font-serif); letter-spacing: -.01em; text-wrap: balance; }
+.page .tile h3 a { text-decoration: none; }
+.page .tile h3 a:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+.tile > p { font-size: 14px; color: var(--ink-2); margin-top: 2px; }
+.tile-canvas { margin-top: 8px; }
+.tile .tile-last strong { color: var(--ink); font-size: 16px; }
+.page .chart-meta a { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; text-decoration-color: var(--axis); }
+.late { font-size: 14px; margin-top: 10px; padding-left: 12px; border-left: 3px solid var(--geo-ea); }
+.late-mark { display: block; font-size: 12.5px; color: var(--ink); }
+.own { display: flex; gap: 12px; font-size: 14px; }
+.own select { height: 36px; border: 1px solid var(--axis); border-radius: var(--radius); background: var(--surface); padding-inline: 8px; }
 .page button:disabled { opacity: .5; cursor: default; }
-.chart:fullscreen { background: var(--page); padding: 32px 48px; overflow: auto; } .chart:fullscreen .chart-canvas { height: calc(100vh - 380px) !important; min-height: 320px; }
+.chart:fullscreen { background: var(--page); padding: 32px 48px; overflow: auto; }
+.chart:fullscreen .chart-canvas { height: calc(100vh - 380px) !important; min-height: 320px; }
 
 @container page (max-width: 700px) {
-  .economy, .detail { padding-top: 32px; } .eco-group { padding-top: 64px; } .eco-grid { grid-template-columns: 1fr; gap: 52px; }
-  .detail-value { font-size: 60px; } .detail-now { padding-block: 16px 40px; gap: 16px 28px; } .detail-range { margin-left: 0; } .sheet { grid-template-columns: 1fr; padding-top: 40px; } .related { padding-top: 64px; }
-  .full { display: none; } .own select { height: 44px; font-size: 16px; } .page .back { padding-block: 12px; }
+.eco-group { padding-top: 64px; }
+.eco-grid { grid-template-columns: 1fr; gap: 52px; }
+.full { display: none; }
+.own select { height: 44px; font-size: 16px; }
 }
 @container page (max-width: 380px) { .seg button { min-width: 38px; padding-inline: 5px; } }
 
-/* The three statements are tabs: the chosen one is white and opens into the chart below. */
-.page .band-in { padding-bottom: 0; }
-.page .says { gap: 16px; }
-.page .says button { padding: 26px 24px 24px; border: 1px solid #9dbac8; border-bottom: 0; border-radius: var(--radius) var(--radius) 0 0; cursor: pointer; }
-.page .says button:hover { background: #eaf4f9; }
-.page .says button[aria-pressed="true"] { background: var(--page); border-color: var(--page); }
-.page .says button[aria-pressed="true"]::before { content: ""; position: absolute; left: 0; right: 5px; top: -1px; height: 3px; background: var(--dot); }
-.page .says button[aria-pressed="true"]::after { content: ""; position: absolute; right: 0; top: -5px; width: 11px; height: 11px; border-radius: 50%; background: var(--dot); }
-.page .say-go { margin-top: auto; font-size: 14px; font-weight: 600; color: var(--geo-el); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
-.page .says button:hover .say-go { text-decoration-thickness: 2px; }
-.page [aria-pressed="true"] .say-go { color: var(--ink-2); font-weight: 400; text-decoration: none; }
-.lead-chart { padding-top: 52px; scroll-margin-block: 16px; }
-@container page (max-width: 700px) {
-  .page .band-in { padding-bottom: 28px; }
-  .page .says { gap: 12px; }
-  .page .says button { padding: 18px 16px 16px; border-bottom: 1px solid #9dbac8; border-radius: var(--radius); }
-  .page .says button[aria-pressed="true"] { border-color: var(--page); }
-  .page .say-go { grid-column: 2; }
-  .lead-chart { padding-top: 32px; }
-}
 
-/* Comparison with other countries */
-.key-C1 { background: var(--geo-c1); } .key-C2 { background: var(--geo-c2); } .key-C3 { background: var(--geo-c3); } .key-C4 { background: var(--geo-c4); }
+.key-C1 { background: var(--geo-c1); }
+.key-C2 { background: var(--geo-c2); }
+.key-C3 { background: var(--geo-c3); }
+.key-C4 { background: var(--geo-c4); }
 .add-country { height: 36px; align-self: center; border: 1px solid var(--axis); border-radius: var(--radius); background: var(--surface); padding-inline: 8px; font-size: 14px; }
 @container page (max-width: 700px) { .add-country { width: 100%; height: 44px; margin-top: 8px; font-size: 16px; } }
 .compare-missing { align-self: center; }
-@container page (max-width: 700px) { .export-foot > .muted { display: none; } .export-foot > .export-check { width: 100%; } .export-foot > button { flex: 1; padding-inline: 8px !important; white-space: nowrap; font-size: 14px; } }
+@container page (max-width: 700px) { .export-foot > .muted { display: none; }
+.export-foot > .export-check { width: 100%; }
+.export-foot > button { flex: 1; padding-inline: 8px !important; white-space: nowrap; font-size: 14px; } }
 .country-notes { max-width: 78ch; margin-top: 12px; font-size: 14px; color: var(--ink-2); }
-.country-notes summary { cursor: pointer; width: fit-content; padding-block: 8px; } .country-notes ul { margin: 4px 0 0; padding: 0; list-style: none; } .country-notes li { padding-block: 4px; }
+.country-notes summary { cursor: pointer; width: fit-content; padding-block: 8px; }
+.country-notes ul { margin: 4px 0 0; padding: 0; list-style: none; }
+.country-notes li { padding-block: 4px; }

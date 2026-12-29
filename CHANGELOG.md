@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased, simpler website
+
+- White ground, shorter header, three figures instead of statements, no strip of four, one range for the main chart and one for the collection.
+- Comparison with another EU country, explanations on demand, a section per indicator on what it means, a methodology view.
+- Fixed: charts failed to load in a page that was open while an update was published. Data now has stable addresses.
+- Fixed: going back lost the scroll position and the filters.
+- Fixed: late releases of industrial production and retail sales were never flagged on the site.
+
 ## 2026-12-29, Phase 7
 
 - First upload to https://moneyminority.com/greek-economy/.

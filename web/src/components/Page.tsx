@@ -1,70 +1,64 @@
 /** Site frame: masthead, tabs, footer, and the view for the current address. */
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useRef } from "react";
 import logo from "../assets/moneyminority-logo.webp?inline";
-import { updatedAt } from "../lib/data";
-import { period } from "../lib/format";
-import { setCountries } from "../lib/countries";
 import { bySlug } from "../lib/indicators";
+import { savedScroll, useAddress } from "../lib/navigation";
+import { Charts } from "./Charts";
 import { Detail } from "./Detail";
-import { Economy } from "./Economy";
-import { Method } from "./Method";
+import { MethodNote, MethodView } from "./Method";
 import { Overview } from "./Overview";
 
-const SITE = "MoneyMinority Data Lab";
+const SITE = "MoneyMinority Data Lab", HOME = "Η ελληνική οικονομία με μια ματιά", NEWSLETTER = "https://moneyminority.com/newsletter/";
+/** A tab without an address is planned and not shown yet. */
 const TABS: { name: string; hash: string | null }[] = [
-  { name: "Επισκόπηση", hash: "" }, { name: "Ελληνική οικονομία", hash: "economy" },
+  { name: "Επισκόπηση", hash: "" }, { name: "Διαγράμματα", hash: "charts" },
   { name: "Νοικοκυριά", hash: null }, { name: "Κίνδυνος ύφεσης", hash: null },
 ];
 
-/** Addresses are hashes, because WordPress must not have to route anything below the folder. */
-function useAddress() {
-  const read = () => {
-    const [view, countries] = location.hash.slice(1).split("/");
-    if (countries) setCountries(countries.split("-"));
-    return view;
-  };
-  const [address, set] = useState(read);
-  useEffect(() => {
-    const show = () => { set(read()); scrollTo(0, 0); };
-    // Inside an embedded frame "#x" can resolve against the host page, so set the hash directly.
-    const follow = (e: MouseEvent) => {
-      const href = (e.target as Element).closest?.("a")?.getAttribute("href");
-      if (e.defaultPrevented || !href?.startsWith("#") || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-      e.preventDefault();
-      if (location.hash.slice(1) === href.slice(1)) scrollTo(0, 0); else location.hash = href;
-    };
-    addEventListener("hashchange", show);
-    addEventListener("click", follow);
-    return () => { removeEventListener("hashchange", show); removeEventListener("click", follow); };
-  }, []);
-  return address;
+/** Puts the reader back where this history entry was left, also while charts are still taking their space. */
+function useScroll(address: string) {
+  const first = useRef(true);
+  useLayoutEffect(() => {
+    const target = savedScroll();
+    if (target == null) {
+      if (address === "indicators") document.getElementById("indicators")!.scrollIntoView();
+      else if (!first.current) scrollTo(0, 0);
+    }
+    if (!first.current) document.querySelector("main")!.focus({ preventScroll: true });
+    first.current = false;
+    if (!target) { if (target === 0) scrollTo(0, 0); return; }
+    const go = () => scrollTo(0, target);
+    go();
+    const watch = new ResizeObserver(go), stop = () => watch.disconnect();
+    watch.observe(document.body);
+    const user = ["wheel", "touchstart", "pointerdown", "keydown"], timer = setTimeout(stop, 1500);
+    user.forEach((e) => addEventListener(e, stop, { once: true, passive: true }));
+    return () => { stop(); clearTimeout(timer); user.forEach((e) => removeEventListener(e, stop)); };
+  }, [address]);
 }
 
 export function Page() {
   const address = useAddress();
-  const ind = bySlug(address), economy = address === "economy";
-  useEffect(() => { document.title = `${ind ? ind.name : economy ? "Ελληνική οικονομία" : "Η ελληνική οικονομία με μια ματιά"} | ${SITE}`; }, [address]);
-  const toMethod = (e: React.MouseEvent) => { e.preventDefault(); document.getElementById("method")!.scrollIntoView(); };
+  const ind = bySlug(address), tab = ind || address === "methodology" ? null : address === "charts" ? "charts" : "";
+  useScroll(address);
+  useEffect(() => { document.title = `${ind ? ind.name : tab === "charts" ? "Διαγράμματα" : tab == null ? "Μεθοδολογία" : HOME} | ${SITE}`; }, [address]);
   return (
     <div className="page">
       <header className="mast wrap">
         <a className="brand" href="https://moneyminority.com/"><img src={logo} width={120} height={60} alt="The Money Minority" /></a>
         <a className="mast-name" href="#">Data Lab</a>
-        <nav className="mast-nav" aria-label="Σύνδεσμοι ιστοτόπου"><a href="https://moneyminority.com/newsletter/">MarketShots</a><a href="#method" onClick={toMethod}>Μεθοδολογία</a></nav>
+        <nav className="mast-nav" aria-label="Σύνδεσμοι ιστοτόπου"><a href={NEWSLETTER}>MarketShots</a><a href="#methodology" aria-current={address === "methodology" ? "page" : undefined}>Μεθοδολογία</a></nav>
       </header>
-      <nav className="tabs wrap" aria-label="Ενότητες">
-        {TABS.map((t) => t.hash == null
-          ? <span key={t.name} className="tab-soon">{t.name} <small>σύντομα</small></span>
-          : <a key={t.name} href={`#${t.hash}`} aria-current={!ind && economy === (t.hash === "economy") ? "page" : undefined}>{t.name}</a>)}
-      </nav>
-      <main>
-        {ind ? <Detail key={ind.id} ind={ind} /> : economy ? <Economy /> : <Overview />}
-        <div className="wrap"><Method /></div>
+      <nav className="tabs" aria-label="Ενότητες"><div className="wrap">
+        {TABS.map((t) => t.hash != null && <a key={t.name} href={`#${t.hash}`} aria-current={tab === t.hash ? "page" : undefined}>{t.name}</a>)}
+      </div></nav>
+      <main tabIndex={-1}>
+        {ind ? <Detail key={ind.id} ind={ind} /> : tab === "charts" ? <Charts /> : tab == null ? <MethodView /> : <Overview />}
+        {tab != null && <div className="wrap"><MethodNote /></div>}
       </main>
       <footer className="end"><div className="wrap">
-        <p className="end-lead">Η οικονομία κάθε εβδομάδα στο email σου.</p>
-        <a href="https://moneyminority.com/newsletter/">Εγγραφή στο MarketShots</a>
-        <p className="end-note">Ενημέρωση {period(updatedAt, true)}. Greek Economy Monitor, MoneyMinority Data Lab. Δεν αποτελεί επενδυτική συμβουλή.</p>
+        <p>Η οικονομία κάθε εβδομάδα στο email σου. <a href={NEWSLETTER}>Εγγραφή στο MarketShots →</a></p>
+        <p className="end-note">Greek Economy Monitor, MoneyMinority Data Lab. Δεν αποτελεί επενδυτική συμβουλή. <a href="#methodology">Μεθοδολογία</a></p>
       </div></footer>
     </div>
   );

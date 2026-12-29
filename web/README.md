@@ -23,9 +23,13 @@ Another folder on the server: `BASE_PATH=/other/ npm run build`. New data needs 
 | Address | View |
 |---|---|
 | `/greek-economy/` | Overview |
-| `/greek-economy/#economy` | All charts by topic |
+| `/greek-economy/#charts` | All charts by topic. `#economy`, the first address, still works |
+| `/greek-economy/#indicators` | Overview, at the table |
+| `/greek-economy/#methodology` | Sources and rules |
 | `/greek-economy/#real-gdp` | One indicator: the ID with hyphens |
 | `/greek-economy/#real-gdp/DE-IT` | The same, compared with Germany and Italy |
+
+A data update changes only `index.html` and `data/`. The scripts keep their names, so a page that is open during an update keeps working.
 
 They are hashes so that WordPress does not have to route anything below the folder.
 
@@ -33,14 +37,16 @@ They are hashes so that WordPress does not have to route anything below the fold
 
 | File | Content |
 |---|---|
-| `data-summary.ts` | Build step. Picks headline values and recent history for the first screen. Calculates nothing |
+| `data-summary.ts` | Build step. Puts headline values and recent history into `index.html` and the full series into `dist/data/`. Calculates nothing |
 | `src/lib/data.ts` | Reads the summary, loads a full series when an indicator opens, detects late releases |
+| `src/lib/navigation.ts` | Addresses, back links, scroll position, and choices that survive a visit to another view |
+| `src/lib/about.ts` | "Τι σημαίνει αυτός ο δείκτης;", 60 to 100 words per indicator |
 | `src/lib/countries.ts` | Countries the reader adds: names, order, colours. Data in `../data/processed/countries` |
 | `src/lib/indicators.ts` | Greek names, titles, views, good or bad direction |
 | `src/lib/export-pen.ts` | Draws the exported image as PNG or SVG |
 | `src/lib/chart-data.ts`, `chart.ts` | What a chart shows, and how it is drawn |
-| `src/components/` | `Page` frame, `Overview`, `Economy`, `Detail`, `ChartPanel`, `ExportDialog` |
-| `src/styles/` | Loaded in this order: `tokens`, `components`, `data-lab`, `layout`, `views` |
+| `src/components/` | `Page` frame, `Overview`, `Charts`, `Detail`, `Method`, `ChartPanel`, `Tip`, `ExportDialog` |
+| `src/styles/` | Loaded in this order: `tokens`, `components`, `views`, `site` |
 | `prerender.mjs` | Last step of the build. Writes the overview as text into `dist/index.html` |
 | `public/` | Copied as is: share image, `.htaccess` |
 | `tests/` | Run on the real data files |

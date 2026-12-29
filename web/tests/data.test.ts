@@ -8,7 +8,9 @@ import { num, period, signed, value } from "../src/lib/format";
 import { bySlug, INDICATORS, slug } from "../src/lib/indicators";
 import type { Transformation } from "../src/lib/types";
 import { headline } from "../src/components/Figures";
-import { statement } from "../src/components/Overview";
+import { comparable, LEADS, pair } from "../src/components/Overview";
+import { pace } from "../src/components/Figures";
+import { ABOUT } from "../src/lib/about";
 
 const GEOS: Geo[] = ["EL", "EA"];
 
@@ -27,7 +29,11 @@ describe("summary, before the full file loads", () => {
       if (h.previous != null) expect(h.value - h.previous).toBeCloseTo(h.change!, 6);
     }
   });
-  it("writes the three statements", () => { for (const id of ["real_gdp", "unemployment_rate", "hicp_inflation"]) expect(statement(id)?.body).toMatch(/\d%\.$/); });
+  // These run with new data every day, so they check rules and no particular values.
+  it("compares two countries at a period both have", () => {
+    for (const l of LEADS) { const x = pair(l.id)!; for (const g of GEOS) expect(series(l.id, g, x.spec.view).find((p) => p.p === x.p)?.v).toBeCloseTo(g === "EL" ? x.el : x.ea, 1); }
+    for (const g of comparable()) { const c = info("hicp_inflation")!.comparison!; if (c.values[g] != null) expect(pair("hicp_inflation", g)).toMatchObject({ p: c.period, ea: Number(c.values[g].toFixed(1)) }); }
+  });
 });
 
 describe("full files", () => {
@@ -46,7 +52,22 @@ describe("full files", () => {
   });
 });
 
+describe("explanations", () => {
+  it.each(INDICATORS.map((i) => [i.id] as const))("%s: 60 to 100 words", (id) => {
+    const words = Object.values(ABOUT[id]).join(" ").split(/\s+/).length;
+    expect(words).toBeGreaterThanOrEqual(60); expect(words).toBeLessThanOrEqual(100);
+  });
+  it("does not call a slower rise a fall", () => {
+    const permits = INDICATORS.find((i) => i.id === "building_permits")!, prices = INDICATORS.find((i) => i.id === "hicp_inflation")!, rate = INDICATORS.find((i) => i.id === "unemployment_rate")!;
+    expect(pace(permits, 10.8, 19.4)).toBe("Η αύξηση συνεχίζεται, με πιο αργό ρυθμό.");
+    expect(pace(prices, 4.4, 5.7)).toBe("Οι τιμές συνεχίζουν να ανεβαίνουν, με πιο αργό ρυθμό.");
+    expect(pace(permits, -2, 1)).toBe("Πέρασε από αύξηση σε μείωση.");
+    expect(pace(rate, 7.7, 8)).toBe("");
+  });
+});
+
 describe("rules", () => {
+  it("knows the next release of series with one date per adjustment", () => expect(isOverdue("industrial_production", "EL", "2099-01-01")).toBe(true));
   it("does not fill missing periods", () => expect(toPoints([["2020-11", 1], ["2021-02", 2]], false).map((x) => x.v)).toEqual([1, null, null, 2]));
   it("flags a series only after its release is due", () => {
     const due = info("real_gdp")!.next_release_by.EL!;
@@ -61,7 +82,7 @@ describe("rules", () => {
     expect(value(-1.5, "percent")).toBe("−1,5%");
     expect(value(null, "percent")).toBe("–");
     expect(signed(0.04)).toBe("0,0");
-    expect(period("2026-Q3", true)).toBe("3ο τρίμηνο 2026");
+    expect(period("2026-Q3", true)).toBe("Γ΄ τρίμηνο 2026");
     expect(period("2026-12-23", true)).toBe("23 Δεκεμβρίου 2026");
   });
 });

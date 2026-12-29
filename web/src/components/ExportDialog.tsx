@@ -7,6 +7,7 @@ import { draw, echarts, readTheme } from "../lib/chart";
 import { info } from "../lib/data";
 import { period } from "../lib/format";
 import { geoName } from "../lib/countries";
+import { titleOf } from "../lib/indicators";
 import { saveBlob } from "../lib/save";
 
 const SIZES = [
@@ -70,12 +71,12 @@ async function compose(make: typeof canvasPen | typeof svgPen, input: ChartInput
 export function ExportDialog({ input, onClose }: { input: ChartInput; onClose: () => void }) {
   const ref = useRef<HTMLDialogElement>(null);
   const [size, setSize] = useState(SIZES[0]);
-  const [title, setTitle] = useState(input.ind.title);
+  const [title, setTitle] = useState(titleOf(input.ind, input.spec));
   const [subtitle, setSubtitle] = useState(`${input.ind.name}, ${input.spec.note}`);
   const hasNotes = Boolean(input.ind.notes?.length) && input.spec === input.ind.views[0] && input.geos.includes("EL");
   const [notes, setNotes] = useState(!input.window && (input.years === 0 || input.years === 20));
   const [src, setSrc] = useState("");
-  const texts: Texts = { title: title || input.ind.title, subtitle, notes: notes && hasNotes };
+  const texts: Texts = { title: title || titleOf(input.ind, input.spec), subtitle, notes: notes && hasNotes };
   useEffect(() => { const d = ref.current!; if (!d.open) d.showModal(); }, []);
   useEffect(() => {
     let live = true, url = "";

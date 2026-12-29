@@ -1,6 +1,9 @@
 /**
- * Build step: what the first screen needs from the pipeline's files, so that visitors do not
- * download every full series. It selects values and never calculates any.
+ * Build step for the pipeline's files. It selects values and never calculates any.
+ *
+ * - The summary for the first screen goes into index.html as JSON. The scripts therefore keep their
+ *   names when only the data change, and a page that is already open does not lose its files.
+ * - The full series go to data/<id>.json, an address that stays the same after every update.
  */
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -19,7 +22,7 @@ export function summarize(f: DataFile, other?: CountryFile): Summary {
   const recent = Object.fromEntries(Object.entries(source).map(([geo, obs]) =>
     [geo, obs.filter(([p]) => whole || p >= from).map(([p, v]) => [p, v] as [string, number | null])]));
   const { id, name_el, explanation_el, why_it_matters_el, source_url, retrieval, frequency, seasonal_adjustment, headline, headline_values, transformations, next_release_by, retrieved_at } = meta;
-  return { id, name_el, explanation_el, why_it_matters_el, source_url, retrieval, frequency, seasonal_adjustment, headline, headline_values, transformations, next_release_by, retrieved_at, recent, countries: Object.keys(other?.values[f.headline] ?? {}).sort() };
+  return { id, name_el, explanation_el, why_it_matters_el, source_url, retrieval, frequency, seasonal_adjustment, headline, headline_values, transformations, next_release_by, retrieved_at, recent, countries: Object.keys(other?.values[f.headline] ?? {}).sort(), comparison: other?.comparison };
 }
 
 export function readSummary(dataDir: string): { updated: string; indicators: Record<string, Summary> } {
@@ -32,11 +35,41 @@ export function readSummary(dataDir: string): { updated: string; indicators: Rec
   })) };
 }
 
-export function dataSummary(dataDir: string): Plugin {
-  const id = "virtual:data-summary";
+const SUMMARY = "virtual:data-summary", FILES = "virtual:data-files";
+
+export function dataFiles(dataDir: string, single: boolean): Plugin {
+  const dir = join(dataDir, "processed");
+  const names = () => [...readdirSync(dir), ...(existsSync(join(dir, "countries")) ? readdirSync(join(dir, "countries")).map((n) => `countries/${n}`) : [])].filter((n) => n.endsWith(".json"));
+  const small = (name: string) => JSON.stringify(JSON.parse(readFileSync(join(dir, name), "utf8")));
+  let inline = single;
   return {
-    name: "data-summary",
-    resolveId: (x) => (x === id ? `\0${id}` : undefined),
-    load(x) { if (x === `\0${id}`) return `export default JSON.parse(${JSON.stringify(JSON.stringify(readSummary(dataDir)))})`; },
+    name: "data-files",
+    configResolved(c) { inline = single || c.mode === "test"; },
+    resolveId: (x) => (x === SUMMARY || x === FILES ? `\0${x}` : undefined),
+    load(x, options) {
+      const here = inline || options?.ssr; // no page and no server to read from: the one-file version, tests, prerender
+      if (x === `\0${SUMMARY}`) return `export default JSON.parse(${here ? JSON.stringify(JSON.stringify(readSummary(dataDir))) : 'document.getElementById("data-summary").textContent'})`;
+      if (x !== `\0${FILES}`) return;
+      return here
+        ? `const files = {${names().map((n) => `${JSON.stringify(n)}: () => import(${JSON.stringify(join(dir, n))})`).join(",")}};\nexport const loadFile = async (name) => (await files[name]()).default;`
+        : `export async function loadFile(name, version) {
+  const r = await fetch(import.meta.env.BASE_URL + "data/" + name + "?v=" + version);
+  if (!r.ok) throw new Error(name + ": " + r.status);
+  return r.json();
+}`;
+    },
+    transformIndexHtml() {
+      return inline ? [] : [{ tag: "script", attrs: { type: "application/json", id: "data-summary" }, children: JSON.stringify(readSummary(dataDir)).replaceAll("<", "\\u003c"), injectTo: "body" }];
+    },
+    generateBundle() {
+      if (!inline) for (const n of names()) this.emitFile({ type: "asset", fileName: `data/${n}`, source: small(n) });
+    },
+    configureServer(server) {
+      server.middlewares.use((req, res, next) => {
+        const n = req.url?.match(/^\/data\/([\w/]+\.json)/)?.[1];
+        if (!n || !names().includes(n)) return next();
+        res.setHeader("Content-Type", "application/json").end(small(n));
+      });
+    },
   };
 }

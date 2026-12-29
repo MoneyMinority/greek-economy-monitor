@@ -1,15 +1,16 @@
-import { lazy, Suspense, useEffect, useId, useMemo, useRef, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { chartSeries, spikeLimit, type ChartInput } from "../lib/chart-data";
 import { countriesLoaded, countryNotes, info, isLoaded, isOverdue, lastPoint, load, loadCountries, series, type Geo } from "../lib/data";
 import { saveBlob } from "../lib/save";
-import { period, value } from "../lib/format";
+import { figure, period, value } from "../lib/format";
 import { addCountry, chosen, colourKey, FIRST, geoName, MAX_EXTRA, removeCountry, useSlots } from "../lib/countries";
-import { slug, type Indicator } from "../lib/indicators";
+import { slug, titleOf, type Indicator } from "../lib/indicators";
+import { useStored } from "../lib/navigation";
 import { ChartCanvas, LoadFailed } from "./ChartCanvas";
 import { headline, RangeStrip } from "./Figures";
+import { Ranges } from "./Ranges";
 
-const ExportDialog = lazy(() => import("./ExportDialog").then((m) => ({ default: m.ExportDialog })));
-const RANGES: [number, string, string][] = [[1, "1Ε", "1 έτος"], [3, "3Ε", "3 έτη"], [5, "5Ε", "5 έτη"], [10, "10Ε", "10 έτη"], [20, "20Ε", "20 έτη"], [0, "Όλα", "Όλα τα έτη"]];
+type Dialog = typeof import("./ExportDialog").ExportDialog;
 interface Props { ind: Indicator; height: number; heading?: "h2" | "h3"; /** The indicator's own view already shows these facts. */ plain?: boolean }
 
 /** Loads the full series first. The space is reserved, so nothing jumps. */
@@ -21,31 +22,32 @@ export function ChartPanel(props: Props) {
     let live = true;
     load(ind.id).then(() => live && setState("ready"), () => live && setState("failed"));
     return () => { live = false; };
-  }, [ind.id]);
+  }, [ind.id, state]);
   if (!info(ind.id)) return <div className="state" role="status"><strong>Ο δείκτης δεν είναι διαθέσιμος.</strong> Δεν υπάρχουν επιβεβαιωμένα στοιχεία από την πηγή.</div>;
-  if (state === "failed") return <LoadFailed />;
+  if (state === "failed") return <LoadFailed retry={() => setState("loading")} height={height} />;
   if (state === "loading") return <div className="chart-wait" style={{ minHeight: height + 260 }} role="status"><span className="sr-only">Φόρτωση διαγράμματος</span></div>;
   return <Panel {...props} />;
 }
 
 function Panel({ ind, height, heading: Title = "h3", plain }: Props) {
-  const [years, setYears] = useState(10);
-  const [own, setOwn] = useState<[number, number] | null>(null);
-  const [viewIx, setViewIx] = useState(0);
+  const [years, setYears] = useStored(`years:${ind.id}`, 10);
+  const [own, setOwn] = useStored<[number, number] | null>(`own:${ind.id}`, null);
+  const [viewIx, setViewIx] = useStored(`view:${ind.id}`, 0);
   const [mode, setMode] = useState<"chart" | "table">("chart");
-  const [exporting, setExporting] = useState(false);
+  const [Export, setExport] = useState<Dialog | null>(null), [exportFailed, setExportFailed] = useState(false);
+  const openExport = () => { setExportFailed(false); import("./ExportDialog").then((m) => setExport(() => m.ExportDialog), () => setExportFailed(true)); };
   const [copied, setCopied] = useState(false);
-  const spec = ind.views[viewIx];
+  const spec = ind.views[viewIx] ?? ind.views[0];
   const slots = useSlots();
   const [extraState, setExtraState] = useState<"ready" | "failed" | null>(countriesLoaded(ind.id) ? "ready" : null);
   const offered = info(ind.id)!.countries;
   const extras = chosen().filter((c) => offered.includes(c));
   useEffect(() => {
-    if (!extras.length || countriesLoaded(ind.id)) return;
+    if (!extras.length || countriesLoaded(ind.id) || extraState === "failed") return;
     let live = true;
     loadCountries(ind.id).then(() => live && setExtraState("ready"), () => live && setExtraState("failed"));
     return () => { live = false; };
-  }, [ind.id, slots]);
+  }, [ind.id, slots, extraState]);
   const available = ["EL", "EA", ...extras].filter((g) => series(ind.id, g, spec.view).length);
   const [hidden, setHidden] = useState<Geo[]>([]);
   const visible = available.filter((g) => !hidden.includes(g)), geos = visible.length ? visible : available;
@@ -92,10 +94,10 @@ function Panel({ ind, height, heading: Title = "h3", plain }: Props) {
         </select>
       )}
       {missing.length > 0 && <span className="muted compare-missing">Χωρίς στοιχεία εδώ: {missing.map(geoName).join(", ")}</span>}
-      {extraState === "failed" && <span className="muted" role="alert">Τα στοιχεία των άλλων χωρών δεν φορτώθηκαν.</span>}
+      {extraState === "failed" && <span className="muted" role="alert">Τα στοιχεία των άλλων χωρών δεν φορτώθηκαν. <button type="button" className="link" onClick={() => setExtraState(null)}>Δοκίμασε ξανά</button></span>}
     </fieldset>
   );
-  const setYear = (i: 0 | 1, y: number) => setOwn((o) => { const [a, b] = o ?? [y0, y1]; return i === 0 ? [y, Math.max(y, b)] : [Math.min(a, y), y]; });
+  const setYear = (i: 0 | 1, y: number) => { const [a, b] = own ?? [y0, y1]; setOwn(i === 0 ? [y, Math.max(y, b)] : [Math.min(a, y), y]); };
   // With more countries the names need the room.
   const facts = !extras.length && rows.filter((r) => r.geo === available[0]).map((r) => {
     const ok = r.pts.filter((p) => p.v != null);
@@ -103,8 +105,8 @@ function Panel({ ind, height, heading: Title = "h3", plain }: Props) {
     const hi = ok.reduce((a, b) => (b.v! > a.v! ? b : a)), lo = ok.reduce((a, b) => (b.v! < a.v! ? b : a));
     return (
       <dl className="facts" key={r.geo}>
-        <div><dt>Υψηλότερο</dt><dd><span className="num">{value(hi.v, spec.unit, spec.decimals)}</span> <span className="muted">{period(hi.p)}</span></dd></div>
-        <div><dt>Χαμηλότερο</dt><dd><span className="num">{value(lo.v, spec.unit, spec.decimals)}</span> <span className="muted">{period(lo.p)}</span></dd></div>
+        <div><dt>Υψηλότερη τιμή περιόδου</dt><dd><span className="num">{value(hi.v, spec.unit, spec.decimals)}</span> <span className="muted">{period(hi.p)}</span></dd></div>
+        <div><dt>Χαμηλότερη τιμή περιόδου</dt><dd><span className="num">{value(lo.v, spec.unit, spec.decimals)}</span> <span className="muted">{period(lo.p)}</span></dd></div>
       </dl>
     );
   });
@@ -112,22 +114,21 @@ function Panel({ ind, height, heading: Title = "h3", plain }: Props) {
   return (
     <figure ref={root} className="chart" aria-labelledby={`${uid}-t`}>
       <figcaption className="chart-head">
-        <Title id={`${uid}-t`} className="chart-title">{ind.title}</Title>
+        <Title id={`${uid}-t`} className="chart-title">{titleOf(ind, spec)}</Title>
         <p className="chart-sub">{ind.name}, {spec.note}</p>
       </figcaption>
       <div className="chart-controls">
-        <div className="seg" role="group" aria-label="Χρονικό διάστημα">
-          {RANGES.map(([y, l, full]) => <button key={y} type="button" aria-label={full} aria-pressed={!own && years === y} onClick={() => { setYears(y); setOwn(null); }}>{l}</button>)}
+        <Ranges years={[1, 3, 5, 10, 20, 0]} value={own ? null : years} onChange={(y) => { setYears(y); setOwn(null); }}>
           <button type="button" aria-pressed={own != null} onClick={() => setOwn(own ? null : [Math.max(y0, y1 - 10), y1])}>Διάστημα</button>
-        </div>
+        </Ranges>
         {own && (
           <div className="own" role="group" aria-label="Δικό σου διάστημα">
             {([0, 1] as const).map((i) => <label key={i}>{i ? "έως" : "από"} <select value={own[i]} onChange={(e) => setYear(i, Number(e.target.value))}>{yearList.map((y) => <option key={y}>{y}</option>)}</select></label>)}
           </div>
         )}
         {ind.views.length > 1 && (
-          <label className="unit"><span className="sr-only">Μονάδα</span>
-            <select value={viewIx} onChange={(e) => setViewIx(Number(e.target.value))}>
+          <label className="unit"><span>Τρόπος προβολής</span>
+            <select value={ind.views.indexOf(spec)} onChange={(e) => setViewIx(Number(e.target.value))}>
               {ind.views.map((v, i) => <option key={v.view} value={i}>{v.label}</option>)}
             </select>
           </label>
@@ -150,7 +151,7 @@ function Panel({ ind, height, heading: Title = "h3", plain }: Props) {
       </div>
       <div className="chart-foot">
         {!plain && <Context ind={ind} />}
-        <p className="chart-explain">{file.explanation_el} {file.why_it_matters_el}</p>
+        {!plain && <p className="chart-explain">{file.explanation_el} <a href={`#${slug(ind.id)}`}>Όλα για τον δείκτη →</a></p>}
         {notes.length > 0 && <details className="country-notes"><summary>Σημειώσεις για τη σύγκριση</summary><ul>{notes.map((n) => <li key={n.geo}>{n.geo && <strong>{geoName(n.geo)}. </strong>}{n.text}</li>)}</ul></details>}
         {late.length > 0 && <p className="late">Τα νέα στοιχεία από την πηγή έχουν καθυστερήσει. Δείχνουμε τα τελευταία επιβεβαιωμένα.</p>}
         <div className="chart-meta">
@@ -159,11 +160,12 @@ function Panel({ ind, height, heading: Title = "h3", plain }: Props) {
             {document.fullscreenEnabled && <button type="button" className="full" onClick={() => void (document.fullscreenElement ? document.exitFullscreen() : root.current!.requestFullscreen())}>Πλήρης οθόνη</button>}
             <button type="button" onClick={share}>{copied ? "Αντιγράφηκε" : "Κοινοποίηση"}</button>
             <button type="button" disabled={!rows.length} onClick={() => csv(ind, rows)}>CSV</button>
-            <button type="button" disabled={!rows.length} onClick={() => setExporting(true)}>Λήψη εικόνας</button>
+            <button type="button" disabled={!rows.length} onClick={openExport}>Λήψη εικόνας</button>
           </div>
         </div>
       </div>
-      {exporting && <Suspense fallback={null}><ExportDialog input={input} onClose={() => setExporting(false)} /></Suspense>}
+      {exportFailed && <p className="late" role="alert">Η λήψη εικόνας δεν άνοιξε. Έλεγξε τη σύνδεση και δοκίμασε ξανά.</p>}
+      {Export && <Export input={input} onClose={() => setExport(null)} />}
     </figure>
   );
 }
@@ -171,10 +173,9 @@ function Panel({ ind, height, heading: Title = "h3", plain }: Props) {
 function Context({ ind }: { ind: Indicator }) {
   const { prev, spec } = headline(ind);
   return (
-    <dl className="context">
-      <div><dt>Προηγούμενη τιμή</dt><dd><strong className="num">{value(prev?.v, spec.unit, spec.decimals)}</strong> {prev && <span className="muted">{period(prev.p)}</span>}</dd></div>
-      <div><dt>Θέση στην 20ετία</dt><dd className="context-range"><RangeStrip ind={ind} /></dd></div>
-    </dl>
+    <div className="context"><dl>
+      <div><dt>Προηγούμενη μέτρηση</dt><dd><strong className="num">{figure(prev?.v, spec)}</strong> {prev && <span className="muted">{period(prev.p, true)}</span>}</dd></div>
+    </dl><RangeStrip ind={ind} /></div>
   );
 }
 

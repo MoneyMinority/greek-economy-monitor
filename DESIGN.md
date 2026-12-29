@@ -2,13 +2,15 @@
 
 Status: **final direction.** The owner chose version D and its airier layout on 2026-12-29.
 
-Code: tokens in `web/src/styles/tokens.css`, shared structure in `components.css`, the look in `data-lab.css`, spacing in `layout.css`, the other views in `views.css`.
+Refined on 2026-12-29 for simplicity: white ground, fewer elements, explanations on demand.
+
+Code: tokens in `web/src/styles/tokens.css`, shared structure in `components.css`, table, charts and collections in `views.css`, frame, overview and indicator page in `site.css`.
 
 ## 1. Philosophy
 
 1. The data is the loudest thing on the page. Hierarchy comes from type, alignment and hairlines, not from boxes, shadows or icons.
 2. A reader gets the answer (value, direction, date) before opening anything, and the evidence (chart, source, method) one click later.
-3. Colour always means something: a country, or good/bad for the economy. The exceptions are the brand line and dot, and the lead band.
+3. Colour always means something: a country, or good/bad for the economy. The exception is the brand line and dot.
 4. No invented numbers. Missing data is shown as missing.
 5. It is a publication, so chart titles are plain Greek questions that stay true when the data changes.
 
@@ -16,21 +18,26 @@ Financial newspaper charts were the reference for contrast, question titles, not
 
 ## 2. The page, top to bottom
 
-1. **Masthead**: logo, centred "Data Lab", two links; then the tabs.
-2. **Lead band** on pale blue, a tint of the logo's blue. The only large coloured ground on the page. Title, then three statements written from the data (GDP, unemployment, inflation) in a row. They are tabs: the chosen one is white with the brand line on top and opens into the lead chart below; the others have a border and "Δες το διάγραμμα". The band ends with the tabs. The lead chart, like every chart and table, sits on white.
-3. **Four indicators** the band does not show: industry, employment, debt, 10-year yield. Value, change and date only, no sparklines or rules. Never repeat a figure of the band.
-4. **Greece and euro area**: six rows, two dots on a shared scale, only the zero line drawn. Uses the latest period both have. Percentages only, never mixed units.
-5. **Table** of all indicators, methodology, black footer with the MarketShots link and the date of the last update.
+The picture of the economy in 10 seconds, the main developments in 30, depth in two minutes.
 
-**Space is part of the design.** The owner found the first, denser layout cluttered. Before adding an element, remove one or put it in the opened row. Section gap 112 px (phone 76), table rows about 70 px, content width 1200 px.
+1. **Masthead** (120 px with the tabs, phone 102): logo, centred "Data Lab", two links. Only the tabs stay on screen while scrolling. A planned tab has no address in `Page.tsx` and is not shown.
+2. **Title, one sentence, one line** with the date of the last successful update and the sources. That date is not the period of any figure, and says so on demand.
+3. **Three figures**: GDP growth, unemployment, inflation, with period and euro area value. The whole box is a button that changes the chart. The active one carries the brand line.
+4. **Main chart**: 1, 5, 10 (default), 20 years or all, and a link to the indicator. No other controls.
+5. **Comparison**: six rows, one shared scale, only the zero line drawn. Circle and diamond, so shape and colour both tell them apart. Always one period for both. The exact difference opens on demand. Another country can replace the euro area when it has values in at least five rows; a row without a value says so.
+6. **Table** of all indicators, two lines on methodology, slim footer with the MarketShots link.
 
-**The line and dot of the logo** is the signature. It marks the active tab, the chosen statement and every exported image. In an opened row it is a figure: the line is the indicator's own range over 20 years, the thick part holds the middle half of the values, the dot is today.
+No figure strip, no commentary, no coloured ground. **Before adding an element, remove one**, or put it in an opened row, an explanation (`Tip.tsx`) or a closed section. Section gap 80 px (phone 56), table rows about 68 px, content width 1200 px.
+
+**The line and dot of the logo** is the signature. It marks the active tab, the chosen figure and every exported image. In an opened row it is a figure: the line is the indicator's own range over 20 years, the thick part holds the middle half of the values, the dot is today.
 
 ### Other views
 
-- **Ελληνική οικονομία** (`Economy.tsx`): every indicator as a small chart, two per row, grouped by topic, last 10 years. One legend at the top. The title links to the indicator.
-- **Indicator** (`Detail.tsx`): large figure, change, euro area value, 20-year position, the full chart panel, then release rhythm, adjustment and last retrieval. Related indicators at the end.
-- Tabs that are not built yet say "σύντομα" and are not links.
+- **Διαγράμματα** (`Charts.tsx`): every indicator as a small chart, two per row, by topic, with one range for all of them. A click anywhere on a chart opens the indicator.
+- **Indicator** (`Detail.tsx`), in this order: name, value, period, previous measurement, difference, euro area, 20-year position, chart, "Τι σημαίνει αυτός ο δείκτης;" (closed), then estimated next release, adjustment, last check. Related indicators at the end.
+- **Μεθοδολογία** (`Method.tsx`): nine short questions, closed except the first. The other views only link to it.
+
+**Going back** restores scroll position, search, category, opened rows and ranges. The back link returns to the collection the reader came from; after a shared link it opens the table.
 
 ## 3. Colour
 
@@ -39,10 +46,9 @@ Text needs 4.5:1 (WCAG AA). Lines and marks need 3:1.
 | Token | Value | Contrast | Use |
 |---|---|---|---|
 | `--page`, `--surface` | `#FFFFFF` | | Page |
-| `--band` | `#DCEBF3` | | Lead band only |
 | `--tint` | `#F1F6F9` | | Hover only |
 | `--ink` | `#10232F` | 16.1 on white | Text |
-| `--ink-2` | `#4B5F6C`; `#435865` on the band | 6.7 on white, 6.1 on the band | Secondary text |
+| `--ink-2` | `#4B5F6C` | 6.7 on white | Secondary text |
 | `--good` | `#17694F` | 6.6 on white | Good change |
 | `--bad` | `#B0382F` | 6.1 on white | Bad change |
 | `--line`, `--grid` | `#DFE5E8` | | Dividers, chart grid |
@@ -64,30 +70,32 @@ All six pass the red-green colour-blindness check in every pair, because lines i
 
 | Role | Font | Size |
 |---|---|---|
-| Page title | Source Serif 4, 600 | 60; tablet 48; phone 38 |
-| Section | Source Serif 4, 600 | 36 |
+| Page title | Source Serif 4, 600 | 46; phone 32 |
+| Section | Source Serif 4, 600 | 32; phone 25 |
 | Chart title | Source Serif 4, 600 | 26 to 27; phone 22 to 24 |
-| KPI value | Source Serif 4, 600, proportional figures | 48; phone 40 |
+| KPI value | Source Serif 4, 600, proportional figures | 48; phone 34 |
 | Body | Inter | 16 |
 | Table | Inter, tabular figures, right-aligned | 16; tablet 14 |
 | Metadata | Inter | 12 to 13, never below 12 |
 
 Fonts are self-hosted, SIL OFL 1.1, Greek and Latin subsets only. Both cover modern Greek with accents. IBM Plex Mono from the brief has no Greek letters and is not used.
 
-Numbers go through `web/src/lib/format.ts`: `1.234,5`, `7,7%`, `−1,5%` with a real minus, `π.μ.` for percentage points, `μον.` for points, `3ο τρίμηνο 2026`, `Νοέμβριος 2026`.
+Numbers go through `web/src/lib/format.ts`: `1.234,5`, `7,7%`, `−1,5%` with a real minus, a plus sign for rates of change in headline figures, `π.μ.` for percentage points, `μον.` for points, `Γ΄ τρίμηνο 2026`, `Νοέμβριος 2026`.
 
 ## 5. Spacing and layout
 
 - Scale: 4, 8, 12, 16, 24, 32, 48, 72 px (tokens `--s1` to `--s7`, up to 48). Radius 2 px. No shadows.
-- Content width 1200 px, section gap 112 px (phone 76), side margin 32 px, phone 16 px.
-- Top navigation only. Four indicators under the band, separated by space and not by lines.
+- Content width 1200 px, section gap 80 px (phone 56), side margin 32 px, phone 16 px.
+- Top navigation only.
 - Layout uses **container queries**: it follows the width of `.page`, not of the window. The same build fits a full page, a phone and a narrow WordPress column.
 
 ## 6. Components
 
-**KPI** (`Overview.tsx`): name, unit, value, change, period. No sparkline.
+**Explanation** (`Tip.tsx`): opens on hover, keyboard focus or tap, closes with Escape. In the top layer, so nothing cuts it.
 
-**Table** (`IndicatorTable.tsx`): indicator, latest, change, period, sparkline (10 years), open button. The previous value and the place in the 20-year range are in the opened row. Sticky header, one row open at a time, the chart opens directly under its row. Search ignores accents and knows common words such as "ακρίβεια".
+**Figure box** (`Lead` in `Overview.tsx`): name, value, basis, period, euro area. Equal heights.
+
+**Table** (`IndicatorTable.tsx`): indicator, latest, difference, period, sparkline (10 years), open button. The difference opens both values with their periods and, for rates of change, says whether the rise or fall continues more slowly. The previous value and the place in the 20-year range are in the opened row. Sticky header, several rows can be open, the chart opens directly under its row. Search ignores accents and knows common words such as "ακρίβεια".
 
 **Chart** (`ChartPanel.tsx`, `lib/chart.ts`):
 - Horizontal grid only, 1 px. Greece 3.5 px, others 2.75 px. End dot with the name and value beside it.
@@ -111,7 +119,7 @@ Numbers go through `web/src/lib/format.ts`: `1.234,5`, `7,7%`, `−1,5%` with a 
 | State | Rule |
 |---|---|
 | Loading | The space of the chart is reserved, so nothing jumps. No spinners or grey skeletons |
-| Loading failed | "Το διάγραμμα δεν φορτώθηκε." with a button that reloads the page |
+| Loading failed | One automatic retry, then "Το διάγραμμα δεν φορτώθηκε." with "Δοκίμασε ξανά", which repeats only that chart. A script that fails twice reloads the page at the same place |
 | Indicator unavailable | "Ο δείκτης δεν είναι διαθέσιμος." plus the reason. Values show `–`, never 0 |
 | Release late | Today is after `next_release_by`: "καθυστερεί" under the period in the table, and a sentence under the chart. The last validated value stays |
 | No data in the chosen years | "Δεν υπάρχουν στοιχεία σε αυτό το διάστημα." |
@@ -120,9 +128,8 @@ Numbers go through `web/src/lib/format.ts`: `1.234,5`, `7,7%`, `−1,5%` with a 
 
 ## 8. Responsive
 
-- Above 700 px: full table, four indicators in a row, statements in a row.
-- Below 1240 px the unit beside the indicator name is hidden; below 1100 px titles get smaller.
-- Up to 700 px: own layout. Statements stack, indicators in two columns; each table row becomes name and value, then period and change; the chart is full width; end labels move into the legend; controls are 44 px high.
+- Above 700 px: full table, three figures in a row. Between 701 and 1100 px ranges use short names (`10Ε`); below 768 px the sparklines are hidden.
+- Up to 700 px: own layout. The figures are three compact rows, all visible on the first screen; each table row becomes name and value, then period and difference; the chart is full width; end labels move into the legend; controls are 44 px high.
 
 ## 9. Accessibility
 
@@ -136,5 +143,4 @@ Numbers go through `web/src/lib/format.ts`: `1.234,5`, `7,7%`, `−1,5%` with a 
 - `web/public/og-image.png` (1200×630) is the picture for shared links: title, logo and the real GDP lines without numbers, so it does not go out of date.
 - The logo is the 200×100 px file from the site. A vector (SVG) file is needed for sharp 1920×1080 exports.
 - "Νοικοκυριά" and "Κίνδυνος ύφεσης" come in Phases 8 and 9.
-- The three statements in the lead band come from fixed rules in `Overview.tsx` (`statement`). Review the wording for falling prices and shrinking GDP before launch.
-- First visit: about 125 KB of code and data, then 183 KB for the drawing library (compressed), plus fonts. A full series adds 2 to 25 KB.
+- First visit: about 590 KB in all, compressed, mostly fonts and the drawing library. A full series adds 2 to 55 KB.

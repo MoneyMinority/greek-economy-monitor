@@ -16,7 +16,9 @@ export interface DataFile extends Meta {
   derived: Partial<Record<Transformation, Record<string, Observation[]>>> & Record<string, Record<string, Observation[]>>;
 }
 /** Metadata and the recent headline series. Built by data-summary.ts. */
-export interface Summary extends Meta { recent: Record<string, Observation[]>; /** Other countries that can be compared. */ countries: string[] }
+export interface Summary extends Meta { recent: Record<string, Observation[]>; /** Other countries that can be compared. */ countries: string[]; comparison?: Comparison }
 /** Other EU countries, one file per indicator. Columns follow `periods`; null is a missing value. */
-export interface CountryFile { id: string; periods: string[]; /** Greek sentences about breaks and definitions. */ common_notes: string[]; notes: Record<string, string[]>; values: Partial<Record<Transformation, Record<string, (number | null)[]>>> }
+/** Every country at the latest Greek period. */
+export interface Comparison { view: Transformation; period: string; values: Record<string, number>; missing: string[] }
+export interface CountryFile { comparison: Comparison; id: string; periods: string[]; /** Greek sentences about breaks and definitions. */ common_notes: string[]; notes: Record<string, string[]>; values: Partial<Record<Transformation, Record<string, (number | null)[]>>> }
 export interface Status { last_successful_update: string }

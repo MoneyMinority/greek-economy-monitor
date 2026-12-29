@@ -4,6 +4,7 @@
  * A value that is missing stays missing.
  */
 import summary from "virtual:data-summary";
+import { loadFile } from "virtual:data-files";
 import { time } from "./format";
 import type { CountryFile, DataFile, Geo, Observation, Summary, Transformation } from "./types";
 
@@ -14,24 +15,25 @@ export interface Point { p: string; t: number; v: number | null }
 export const info = (id: string): Summary | undefined => summary.indicators[id];
 export const updatedAt = summary.updated.slice(0, 10);
 
-const loaders = import.meta.glob<DataFile>("@data/*.json", { import: "default" });
-const full = new Map<string, DataFile>();
-export const isLoaded = (id: string) => full.has(id);
-export async function load(id: string): Promise<void> {
-  if (full.has(id)) return;
-  const key = Object.keys(loaders).find((k) => k.endsWith(`/${id}.json`));
-  if (!key) throw new Error(`No data file for ${id}`);
-  full.set(id, await loaders[key]());
+const version = summary.updated.replace(/\D/g, "").slice(0, 14);
+/** One short retry, for a connection that drops for a moment. A longer failure is shown to the reader. */
+async function read<T>(name: string): Promise<T> {
+  try { return await loadFile<T>(name, version); } catch { await new Promise((r) => setTimeout(r, 500)); return loadFile<T>(name, version); }
 }
 
-const countryLoaders = import.meta.glob<CountryFile>("@data/countries/*.json", { import: "default" });
-const others = new Map<string, CountryFile>();
+const full = new Map<string, DataFile>(), others = new Map<string, CountryFile>(), pending = new Map<string, Promise<void>>();
+/** Requests in progress are shared, a failed one can be repeated, and nothing is downloaded twice. */
+function once<T>(store: Map<string, T>, id: string, name: string): Promise<void> {
+  if (store.has(id)) return Promise.resolve();
+  if (!pending.has(name)) pending.set(name, read<T>(name).then((f) => { store.set(id, f); }).finally(() => pending.delete(name)));
+  return pending.get(name)!;
+}
+export const isLoaded = (id: string) => full.has(id);
+export const load = (id: string) => once(full, id, `${id}.json`);
 export const countriesLoaded = (id: string) => others.has(id);
 /** Downloaded only when the reader compares with another country. */
-export async function loadCountries(id: string): Promise<void> {
-  const key = Object.keys(countryLoaders).find((k) => k.endsWith(`/${id}.json`));
-  if (!others.has(id) && key) others.set(id, await countryLoaders[key]());
-}
+export const loadCountries = (id: string) => once(others, id, `countries/${id}.json`);
+
 /** What the reader should know before comparing these countries. */
 export function countryNotes(id: string, geos: Geo[]): { geo: Geo | null; text: string }[] {
   const f = others.get(id);
@@ -85,9 +87,15 @@ export function series(id: string, geo: Geo, view: Transformation): Point[] {
 
 export const lastPoint = (s: Point[]): Point | undefined => s.filter((x) => x.v != null).at(-1);
 
+/** Estimated latest date of the next release. Two indicators have one date per adjustment ("EL.CA"); the first counts. */
+export function nextRelease(id: string, geo: Geo): string | null {
+  const all = Object.entries(info(id)?.next_release_by ?? {}).filter(([k, d]) => d && k.split(".")[0] === geo).map(([, d]) => d!);
+  return all.sort()[0] ?? null;
+}
+
 /** True when the release that should have replaced the latest value is late. */
 export function isOverdue(id: string, geo: Geo, today = new Date().toISOString().slice(0, 10)): boolean {
-  const due = info(id)?.next_release_by[geo];
+  const due = nextRelease(id, geo);
   return due != null && today > due;
 }
 
@@ -106,7 +114,7 @@ export function clip(s: Point[], years: number, step = false): Point[] {
   return i < 0 ? [] : s.slice(i);
 }
 
-export interface Range { min: number; max: number; q1: number; q3: number; pos: number; band: [number, number] }
+export interface Range { min: number; max: number; q1: number; q3: number; pos: number; band: [number, number]; /** Share of the earlier observations that are lower, 0 to 100. */ above: number; /** Year of the first observation when the history is shorter than 20 years. */ since: number | null }
 /** Where the latest value sits inside its own last 20 years. */
 export function historicRange(s: Point[], step = false): Range | null {
   let w = clip(s, 20, step);
@@ -121,12 +129,13 @@ export function historicRange(s: Point[], step = false): Range | null {
   }
   const v = w.map((x) => x.v).filter((x): x is number => x != null);
   if (v.length < 24) return null;
-  const last = v[v.length - 1];
+  const last = v[v.length - 1], first = w.find((x) => x.v != null)!;
   const a = [...v].sort((x, y) => x - y);
   const [min, max] = [a[0], a[a.length - 1]];
   const at = (q: number) => a[Math.round(q * (a.length - 1))];
   const k = (x: number) => ((x - min) / (max - min || 1)) * 100;
-  return { min, max, q1: at(0.25), q3: at(0.75), pos: k(last), band: [k(at(0.25)), k(at(0.75))] };
+  return { min, max, q1: at(0.25), q3: at(0.75), pos: k(last), band: [k(at(0.25)), k(at(0.75))],
+    above: Math.round((v.slice(0, -1).filter((x) => x < last).length / (v.length - 1)) * 100), since: first.t > END - 19 * YEAR ? new Date(first.t).getUTCFullYear() : null };
 }
 
 export interface Window { from: number; to: number }

@@ -18,6 +18,9 @@ export function value(v: number | null | undefined, unit: Unit, d = 1): string {
   return num(v, d);
 }
 
+/** With a sign when the figure is itself a rate of change. */
+export const figure = (v: number | null | undefined, s: { unit: Unit; decimals: number; growth?: boolean }) => (s.growth && v != null && Number(v.toFixed(s.decimals)) > 0 ? "+" : "") + value(v, s.unit, s.decimals);
+
 const SHORT = ["Ιαν", "Φεβ", "Μαρ", "Απρ", "Μαΐ", "Ιουν", "Ιουλ", "Αυγ", "Σεπ", "Οκτ", "Νοε", "Δεκ"];
 const FULL = ["Ιανουάριος", "Φεβρουάριος", "Μάρτιος", "Απρίλιος", "Μάιος", "Ιούνιος", "Ιούλιος", "Αύγουστος", "Σεπτέμβριος", "Οκτώβριος", "Νοέμβριος", "Δεκέμβριος"];
 const GEN = ["Ιανουαρίου", "Φεβρουαρίου", "Μαρτίου", "Απριλίου", "Μαΐου", "Ιουνίου", "Ιουλίου", "Αυγούστου", "Σεπτεμβρίου", "Οκτωβρίου", "Νοεμβρίου", "Δεκεμβρίου"];
@@ -25,7 +28,7 @@ const GEN = ["Ιανουαρίου", "Φεβρουαρίου", "Μαρτίου",
 /** "2026-Q3" | "2026-11" | "2026-12-23" to Greek. */
 export function period(p: string, long = false): string {
   const q = p.match(/^(\d{4})-Q(\d)$/);
-  if (q) return long ? `${q[2]}ο τρίμηνο ${q[1]}` : `${q[2]}ο τρίμ. ${q[1]}`;
+  if (q) return `${"ΑΒΓΔ"[+q[2] - 1]}΄ ${long ? "τρίμηνο" : "τρίμ."} ${q[1]}`;
   const [y, m, d] = p.split("-");
   const i = Number(m) - 1;
   if (d) return `${Number(d)} ${long ? GEN[i] : SHORT[i]} ${y}`;
