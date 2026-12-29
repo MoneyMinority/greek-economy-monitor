@@ -1036,6 +1036,271 @@
           20000
         ]
       }
+    },
+    {
+      "id": "real_income",
+      "name_el": "Πραγματικό διαθέσιμο εισόδημα ανά κάτοικο",
+      "name_en": "Real disposable income per capita",
+      "category": "households",
+      "explanation_el": "Τι μένει κατά μέσο όρο σε κάθε κάτοικο μετά από φόρους και εισφορές, αφού αφαιρεθεί η άνοδος των τιμών.",
+      "why_it_matters_el": "Δείχνει αν τα νοικοκυριά μπορούν να αγοράσουν περισσότερα ή λιγότερα από πριν.",
+      "official_source": "Eurostat (national data: ELSTAT)",
+      "source_label_el": "Eurostat, με στοιχεία της ΕΛΣΤΑΤ",
+      "source_url": "https://ec.europa.eu/eurostat/databrowser/view/nasq_10_ki/default/table?lang=en",
+      "retrieval": {
+        "provider": "eurostat",
+        "dataset": "nasq_10_ki",
+        "params": {
+          "na_item": "B6G_R_HAB_2010",
+          "sector": "S14_S15",
+          "s_adj": "SCA"
+        },
+        "geo": {
+          "EL": "EL",
+          "EA": "EA21"
+        }
+      },
+      "frequency": "Q",
+      "unit": "index, 2010=100",
+      "seasonal_adjustment": "SCA",
+      "calculation": "yoy_pct",
+      "expected_publication_lag_days": 112,
+      "plausible_range": [
+        40,
+        250
+      ],
+      "transformations": [
+        "original",
+        "yoy_pct",
+        "qoq_pct",
+        "index_100"
+      ],
+      "known_gaps": [],
+      "methodological_notes": [
+        "Quarterly sector accounts, households and non-profit institutions serving them (S14_S15), seasonally and calendar adjusted.",
+        "Greek values since 2024 are provisional (flag p) and move a lot from quarter to quarter: read several quarters, not one.",
+        "Quarterly data exist for 16 of the 26 other EU countries. Bulgaria, Cyprus and eight others are left out; they have annual data only (nasa_10_ki).",
+        "Gross disposable income (B6G) in real terms per inhabitant. The adjusted concept (B7G) also counts free public services such as health care; it is a different series.",
+        "It is an average over all inhabitants. It does not show how income is distributed."
+      ],
+      "headline": "yoy_pct",
+      "decimals": 1,
+      "change_unit": "pp",
+      "countries": {
+        "views": [
+          "yoy_pct",
+          "index_100"
+        ]
+      }
+    },
+    {
+      "id": "household_saving_rate",
+      "name_el": "Ποσοστό αποταμίευσης νοικοκυριών",
+      "name_en": "Household saving rate",
+      "category": "households",
+      "explanation_el": "Πόσα από τα 100 ευρώ διαθέσιμου εισοδήματος δεν ξοδεύονται. Αρνητικό σημαίνει ότι τα έξοδα ξεπερνούν το εισόδημα.",
+      "why_it_matters_el": "Δείχνει αν τα νοικοκυριά βάζουν χρήματα στην άκρη ή ξοδεύουν αποταμιεύσεις και δανεικά.",
+      "official_source": "Eurostat (national data: ELSTAT)",
+      "source_label_el": "Eurostat, με στοιχεία της ΕΛΣΤΑΤ",
+      "source_url": "https://ec.europa.eu/eurostat/databrowser/view/nasq_10_ki/default/table?lang=en",
+      "retrieval": {
+        "provider": "eurostat",
+        "dataset": "nasq_10_ki",
+        "params": {
+          "na_item": "SRG_S14_S15",
+          "sector": "S14_S15",
+          "s_adj": "SCA"
+        },
+        "geo": {
+          "EL": "EL",
+          "EA": "EA21"
+        }
+      },
+      "frequency": "Q",
+      "unit": "% of gross disposable income",
+      "seasonal_adjustment": "SCA",
+      "calculation": "original",
+      "expected_publication_lag_days": 112,
+      "plausible_range": [
+        -25,
+        45
+      ],
+      "transformations": [
+        "original",
+        "change",
+        "change_1y"
+      ],
+      "known_gaps": [],
+      "methodological_notes": [
+        "Quarterly sector accounts, households and non-profit institutions serving them (S14_S15), seasonally and calendar adjusted.",
+        "Greek values since 2024 are provisional (flag p) and move a lot from quarter to quarter: read several quarters, not one.",
+        "Quarterly data exist for 16 of the 26 other EU countries. Bulgaria, Cyprus and eight others are left out; they have annual data only (nasa_10_ki).",
+        "Gross saving as a share of gross disposable income (corrected for pension entitlements).",
+        "Romania 2007-Q4 is -44.5 at the source; the published annual rate (-18.0) agrees with the quarters, so the limit for other countries is -50.",
+        "ELSTAT headlines use the unadjusted rate: -4.0% in 2026-Q2, against -2.1% seasonally adjusted here."
+      ],
+      "headline": "original",
+      "decimals": 1,
+      "change_unit": "pp",
+      "countries": {
+        "views": [
+          "original"
+        ],
+        "plausible_range": [
+          -50,
+          60
+        ]
+      }
+    },
+    {
+      "id": "current_account",
+      "name_el": "Ισοζύγιο τρεχουσών συναλλαγών",
+      "name_en": "Current account balance",
+      "category": "external",
+      "explanation_el": "Όσα εισπράττει η χώρα από το εξωτερικό μείον όσα πληρώνει, ως ποσοστό του ΑΕΠ τεσσάρων τριμήνων.",
+      "why_it_matters_el": "Όταν είναι αρνητικό, η χώρα χρειάζεται χρήματα από το εξωτερικό για να καλύψει τη διαφορά.",
+      "official_source": "Bank of Greece and ECB (balance), Eurostat (GDP)",
+      "source_label_el": "Τράπεζα της Ελλάδος και ΕΚΤ (ισοζύγιο), Eurostat (ΑΕΠ)",
+      "source_url": "https://data.ecb.europa.eu/data/datasets/BPS/BPS.Q.N.GR.W1.S1.S1.T.B.CA._Z._Z._Z.EUR._T._X.N.ALL",
+      "retrieval": {
+        "provider": "ecb",
+        "flow": "BPS",
+        "keys": {
+          "EL": "Q.N.GR.W1.S1.S1.T.B.CA._Z._Z._Z.EUR._T._X.N.ALL",
+          "EA": "Q.N.I10.W1.S1.S1.T.B.CA._Z._Z._Z.EUR._T._X.N.ALL"
+        },
+        "geo": {
+          "EL": "GR",
+          "EA": "I10"
+        },
+        "combine": {
+          "op": "share_of_last_4",
+          "dataset": "namq_10_gdp",
+          "params": {
+            "na_item": "B1GQ",
+            "unit": "CP_MEUR",
+            "s_adj": "NSA"
+          },
+          "geo": {
+            "EL": "EL",
+            "EA": "EA21"
+          }
+        }
+      },
+      "frequency": "Q",
+      "unit": "% of GDP, last four quarters",
+      "seasonal_adjustment": "NSA",
+      "calculation": "sum of four quarters of the balance / sum of four quarters of GDP; calculated by MoneyMinority",
+      "expected_publication_lag_days": 105,
+      "plausible_range": [
+        -25,
+        20
+      ],
+      "transformations": [
+        "original",
+        "change",
+        "change_1y"
+      ],
+      "known_gaps": [],
+      "computed": true,
+      "methodological_notes": [
+        "Calculated: sum of the balance over the last four quarters, divided by GDP of the same quarters, both unadjusted. Single quarters are strongly seasonal because of tourism.",
+        "The fourth quarter equals the annual ratio published by Eurostat (tipsbp20).",
+        "Euro area: ECB, 21 countries, against the rest of the world. Other countries: Eurostat (ei_bpm6ca_q) and the same calculation.",
+        "The ECB series with its own ratio to GDP for Greece (N_C4) repeats the ratio of a single quarter, so it is not used.",
+        "The Bank of Greece also publishes monthly balances in euro (January to October 2026: -11.8 billion). They are more recent but have no ratio to GDP.",
+        "Ireland and other countries with many multinational companies have very large swings."
+      ],
+      "headline": "original",
+      "decimals": 1,
+      "change_unit": "pp",
+      "countries": {
+        "views": [
+          "original"
+        ],
+        "plausible_range": [
+          -60,
+          60
+        ],
+        "retrieval": {
+          "provider": "eurostat",
+          "dataset": "ei_bpm6ca_q",
+          "params": {
+            "bop_item": "CA",
+            "stk_flow": "BAL",
+            "partner": "WRL_REST",
+            "unit": "MIO_EUR",
+            "s_adj": "NSA"
+          }
+        }
+      }
+    },
+    {
+      "id": "bond_spread",
+      "name_el": "Spread ελληνικού και γερμανικού 10ετούς",
+      "name_en": "Greek-German 10-year yield spread",
+      "category": "rates",
+      "explanation_el": "Πόσο ακριβότερα δανείζεται για δέκα χρόνια η Ελλάδα από τη Γερμανία.",
+      "why_it_matters_el": "Δείχνει πόσο πρόσθετο ρίσκο βλέπουν οι επενδυτές στην Ελλάδα.",
+      "official_source": "Eurostat / ECB",
+      "source_label_el": "Eurostat και ΕΚΤ",
+      "source_url": "https://ec.europa.eu/eurostat/databrowser/view/irt_lt_mcby_m/default/table?lang=en",
+      "retrieval": {
+        "provider": "eurostat",
+        "dataset": "irt_lt_mcby_m",
+        "params": {
+          "int_rt": "MCBY"
+        },
+        "geo": {
+          "EL": "EL",
+          "EA": "EA"
+        },
+        "combine": {
+          "op": "minus",
+          "dataset": "irt_lt_mcby_m",
+          "params": {
+            "int_rt": "MCBY"
+          },
+          "reference": "DE"
+        }
+      },
+      "frequency": "M",
+      "unit": "percentage points, monthly average",
+      "seasonal_adjustment": "NSA",
+      "calculation": "yield minus German yield; calculated by MoneyMinority",
+      "expected_publication_lag_days": 14,
+      "plausible_range": [
+        -3,
+        40
+      ],
+      "transformations": [
+        "original",
+        "change",
+        "change_1y",
+        "rolling_avg_3"
+      ],
+      "known_gaps": [
+        "2015-07"
+      ],
+      "computed": true,
+      "methodological_notes": [
+        "Calculated: monthly average yield of the 10-year bond minus the German one of the same month. 1 percentage point = 100 basis points. Not a live market price.",
+        "Euro area: the official average yield minus the German one. Germany is itself part of that average, so describe it as the average of the euro area.",
+        "No Greek value for 2015-07: the market was closed. Leave the gap.",
+        "Germany is the reference and is left out of the other countries. For countries outside the euro the spread also contains exchange rate risk."
+      ],
+      "headline": "original",
+      "decimals": 2,
+      "change_unit": "pp",
+      "countries": {
+        "views": [
+          "original"
+        ],
+        "plausible_range": [
+          -10,
+          40
+        ]
+      }
     }
   ]
 }

@@ -3,7 +3,7 @@ from datetime import date
 
 import pytest
 
-from gem.transform import derive, difference, headline, index_100, pct_change, rolling_average, rolling_sum
+from gem.transform import derive, difference, headline, index_100, pct_change, rolling_average, rolling_sum, minus, share_of_last_4
 from gem.validate import compare, end_date, shift, unusual_last_move
 
 
@@ -66,3 +66,10 @@ def test_rolling_sum_needs_every_month():
     s = [(f"2020-{m:02d}", 1.0) for m in range(1, 13)] + [("2021-01", 13.0)]
     assert rolling_sum(s, 12) == [("2020-12", 12.0), ("2021-01", 24.0)]
     assert rolling_sum(s[:5] + s[6:], 12) == []
+
+
+def test_minus_and_share_leave_gaps():
+    assert minus([("2020-01", 5, ""), ("2020-02", 6, "")], [("2020-02", 2, "")]) == [("2020-02", 4)]
+    num, den = ([(f"2020-Q{q}", v, "") for q in range(1, 5)] for v in (-5, 100))
+    assert share_of_last_4(num, den) == [("2020-Q4", -5)]
+    assert share_of_last_4(num, den[1:]) == share_of_last_4(num[:2] + num[3:], den) == []

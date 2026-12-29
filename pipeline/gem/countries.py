@@ -148,6 +148,11 @@ def _update(ind, result):
     if adjustments(ind):
         params["s_adj"] = adjustments(ind)
     parsed = eurostat.parse(eurostat.fetch(r["dataset"], params))
+    if "combine" in r:  # the same calculation as for Greece
+        codes = [c["eurostat_code"] for c in others]
+        other, _, _ = core.second_input(r, codes)
+        parsed = {k: {**s, "obs": x} for k, s in parsed.items()
+                  if s["dims"]["geo"] != r["combine"].get("reference") and (x := core.combine(r, s["obs"], other, s["dims"]["geo"]))}
     newest = max(s["obs"][-1][0] for s in parsed.values())
     now = datetime.now(timezone.utc).isoformat(timespec="seconds")
     stored, old_doc = load(path)

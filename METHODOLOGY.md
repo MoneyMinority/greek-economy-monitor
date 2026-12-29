@@ -32,6 +32,12 @@ EA21 (fixed membership, with Bulgaria) is used where Eurostat back-calculates it
 - **Tourist nights** exclude homes let through platforms. No Greek value for 2020-03 and 2020-12. Rejected as the main tourism figure: travel receipts (`bop_c6_q`), because they are quarterly, a quarter behind, and 2026-Q1 jumps by 74% for a reason not yet explained.
 - The country comparison uses the newest Greek period that at least half of the areas have published. Greek house prices come out about a month before the others.
 
+## Household income and saving, current account, spread
+
+- **Real disposable income per capita** and the **saving rate**: Eurostat quarterly sector accounts, seasonally adjusted. The Greek values since 2024 are provisional and jump between quarters. ELSTAT headlines use the unadjusted saving rate (2026-Q2: -4.0%, adjusted -2.1%). Sixteen other EU countries have quarterly data; Bulgaria and Cyprus do not.
+- **Current account**: calculated here as the balance of the last four quarters in % of GDP of the same quarters. Single quarters are too seasonal.
+- **Spread**: calculated here as the monthly average 10-year yield minus the German one, in percentage points. The euro area figure is the official average yield minus the German one.
+
 ## Validation
 
 Order, duplicates, gaps, frequency, plausible range and presence of every expected series. Before replacing a file the pipeline also checks that the latest period did not go back and that at most 5% of the stored periods disappeared. A last move larger than any earlier one gives a warning, not a failure.
@@ -46,6 +52,9 @@ Order, duplicates, gaps, frequency, plausible range and presence of every expect
 | Wages | Growth rates published by Eurostat. The index is published with one decimal, so for other countries with a very low index around 2000 differences that this rounding explains are accepted |
 | House prices | Euro area and other countries: annual rate published by Eurostat. Greece: the ECB's own compilation of the same data |
 | Tourist nights | Residents plus non-residents, and the sum of the three kinds of accommodation |
+| Real income, saving rate | Published quarterly change; the Greek saving rate recomputed from saving and income in euro |
+| Current account | Fourth quarters against the annual ratio of Eurostat, all countries; euro area against the ECB ratio |
+| Spread | Recomputed from ECB yields |
 | HICP, core, food | Rate recomputed from the price index |
 | Building permits | Monthly change published by Eurostat. Eurostat publishes no yoy for the adjusted series |
 | Unemployment, youth unemployment, 10-year yield, Greek debt | The same series at the ECB |

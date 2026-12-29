@@ -46,6 +46,18 @@ def rolling_sum(s, n):
     return [(p, x * n) for p, x in rolling_average(s, n)]
 
 
+def share_of_last_4(num, den):
+    """Sum of the last four quarters of num in % of the same sum of den."""
+    top, bottom = rolling_sum([o[:2] for o in num], 4), dict(rolling_sum([o[:2] for o in den], 4))
+    return [(p, round(x / bottom[p] * 100, 4)) for p, x in top if p in bottom]
+
+
+def minus(a, b):
+    """a - b for the periods that both have."""
+    v = {o[0]: o[1] for o in b}
+    return [(o[0], round(o[1] - v[o[0]], 4)) for o in a if o[0] in v]
+
+
 def index_100(s, freq):
     """Average of BASE_YEAR = 100. Needs the complete base year."""
     base = [x for p, x in s if p.startswith(BASE_YEAR)]

@@ -19,7 +19,7 @@ from urllib.parse import urlencode
 
 from . import countries, http
 from .providers import ecb, eurostat
-from .transform import derive, headline
+from .transform import derive, headline, minus, share_of_last_4
 from .validate import check, compare, end_date, shift, unusual_last_move
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -27,8 +27,39 @@ GRACE_DAYS = 7  # holidays and small delays must not mark a series as overdue
 log = logging.getLogger("gem.update")
 
 
+def second_input(r, areas):
+    """What `combine` needs besides the main series: (parsed response, raw response, url).
+
+    share_of_last_4: a denominator per area. minus: one reference country for all areas.
+    """
+    c = r["combine"]
+    params = {**c["params"], "geo": c["reference"] if "reference" in c else sorted(set(areas))}
+    js = eurostat.fetch(c["dataset"], params)
+    url = eurostat.BASE + c["dataset"] + "?" + urlencode({"format": "JSON", "lang": "EN", **params}, doseq=True)
+    return {s["dims"]["geo"]: s["obs"] for s in eurostat.parse(js).values()}, js, url
+
+
+def combine(r, obs, other, geo):
+    """Calculated series, e.g. a yield minus the German one. The flag of the main input is kept."""
+    c = r["combine"]
+    ref = other.get(c.get("reference", geo), [])
+    flags = {o[0]: o[2] for o in obs}
+    return [(p, v, flags[p]) for p, v in {"minus": minus, "share_of_last_4": share_of_last_4}[c["op"]](obs, ref)]
+
+
 def fetch(ind):
     """Return (url, raw_text, extension, {series_name: obs}, dataset_updated)."""
+    r = ind["retrieval"]
+    url, raw, ext, series, updated = fetch_main(ind)
+    if "combine" in r:
+        geo = r["combine"].get("geo", r["geo"])
+        other, js, second_url = second_input(r, geo.values())
+        series = {a: x for a, obs in series.items() if (x := combine(r, obs, other, geo[a]))}
+        url, raw, ext = f"{url} {second_url}", json.dumps({"main": raw, "second": js}), "json"
+    return url, raw, ext, series, updated
+
+
+def fetch_main(ind):
     r = ind["retrieval"]
     if r["provider"] == "ecb":
         raws, out, urls = [], {}, []

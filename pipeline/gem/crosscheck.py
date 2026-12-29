@@ -151,6 +151,40 @@ def tourism():
     yield "tourism_nights by type of accommodation", total([{"nace_r2": n} for n in ("I551", "I552", "I553")])
 
 
+def household_accounts():
+    def saving():
+        k = dict(s_adj="SCA", sector="S14_S15", unit="CP_MNAC")
+        b8, b6 = (from_eurostat("nasq_10_nf_tr", "EL", na_item=i, direct="PAID", **k) for i in ("B8G", "B6G"))
+        paid, received = (from_eurostat("nasq_10_nf_tr", "EL", na_item="D8", direct=d, **k) for d in ("PAID", "RECV"))
+        return (stored("household_saving_rate", "original", "EL"),
+                {p: b8[p] / (b6[p] + received[p] - paid[p]) * 100 for p in b8 if p in b6 and p in paid and p in received})
+    yield "household_saving_rate EL from saving and income", saving
+    for area, geo in (("EL", "EL"), ("EA", "EA21")):
+        yield f"real_income quarterly change {area}", lambda area=area, geo=geo: (
+            stored("real_income", "qoq_pct", area), from_eurostat("nasq_10_ki", geo, na_item="B6G_R_HAB_GR", s_adj="SCA", sector="S14_S15"))
+
+
+def current_account():
+    def annual():
+        """Fourth quarter against the annual ratio that Eurostat publishes, for every country that has one."""
+        columns, _ = countries.load(ROOT / "data/processed/countries/current_account.json")
+        ours = {("EL", p): v for p, v in stored("current_account", "original", "EL").items()}
+        ours |= {(c, p): v for c, views in columns.items() for p, v in views["original"]}
+        parsed = eurostat.parse(eurostat.fetch("tipsbp20", {"unit": "PC_GDP", "partner": "WRL_REST"}))
+        return ({k: v for k, v in ours.items() if k[1].endswith("Q4")},
+                {(s["dims"]["geo"], f"{o[0]}-Q4"): o[1] for s in parsed.values() for o in s["obs"]})
+    yield "current_account fourth quarters against annual data, all countries", annual
+    yield from second_source("current_account", "EA", "BPS", "Q.N_C4.I10.W1.S1.S1.T.B.CA._Z._Z._Z.EUR_R_B1GQ._T._X.N.ALL")
+
+
+def spread():
+    for area, code in (("EL", "GR"), ("EA", "U2")):
+        def run(area=area, code=code):
+            a, b = (from_ecb("IRS", f"M.{c}.L.L40.CI.0000.EUR.N.Z") for c in (code, "DE"))
+            return stored("bond_spread", "original", area), {p: a[p] - b[p] for p in a if p in b}
+        yield f"bond_spread {area} against ECB", run
+
+
 CHECKS = [
     *published("real_gdp", "yoy_pct", "CLV_PCH_SM", "SCA"), *published("real_gdp", "qoq_pct", "CLV_PCH_PRE", "SCA"),
     *published("industrial_production", "yoy_pct", "PCH_SM", "CA"), *published("industrial_production", "mom_pct", "PCH_PRE", "SCA"),
@@ -160,6 +194,7 @@ CHECKS = [
     *inflation("hicp_inflation", "TOTAL"), *inflation("core_hicp_inflation", "TOT_X_NRG_FOOD"), *inflation("food_inflation", "CP01"),
     *published("wages", "yoy_pct", "PCH_SM", "CA"), *published("wages", "qoq_pct", "PCH_PRE", "SCA"), *house_prices(), *tourism(),
     *wages_other_countries(), *other_countries("house_prices", "RCH_A", None),
+    *household_accounts(), *current_account(), *spread(),
     *permits(), *confidence(), *deposit_rate(),
     *second_source("unemployment_rate", "EL", "LFSI", "M.GR.S.UNEHRT.TOTAL0.15_74.T"),
     *second_source("youth_unemployment_rate", "EL", "LFSI", "M.GR.S.UNEHRT.TOTAL0.15_24.T"),

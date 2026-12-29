@@ -11,7 +11,7 @@ Every row below was retrieved from the live endpoint. Flags: `p` provisional, `i
 - Endpoint: <https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/namq_10_gdp?format=JSON&lang=EN&na_item=B1GQ&unit=CLV20_MEUR&s_adj=SCA&geo=EA21&geo=EL>
 - Query parameters: `{"na_item": "B1GQ", "unit": "CLV20_MEUR", "s_adj": "SCA"}`, areas `{"EL": "EL", "EA": "EA21"}`
 - Frequency Q, unit: million EUR, chain linked volumes (2020), adjustment: SCA
-- Status: **ok**, retrieved 2026-12-29T11:58:16+00:00
+- Status: **ok**, retrieved 2026-12-29T12:11:54+00:00
 
 | Series | Earliest | Latest | Value | Flag | Observations |
 |---|---|---|---|---|---|
@@ -31,7 +31,7 @@ Notes and limitations:
 - Endpoint: <https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/une_rt_m?format=JSON&lang=EN&age=TOTAL&unit=PC_ACT&sex=T&s_adj=SA&geo=EA21&geo=EL>
 - Query parameters: `{"age": "TOTAL", "unit": "PC_ACT", "sex": "T", "s_adj": "SA"}`, areas `{"EL": "EL", "EA": "EA21"}`
 - Frequency M, unit: % of labour force, adjustment: SA
-- Status: **ok**, retrieved 2026-12-29T11:58:16+00:00
+- Status: **ok**, retrieved 2026-12-29T12:11:54+00:00
 
 | Series | Earliest | Latest | Value | Flag | Observations |
 |---|---|---|---|---|---|
@@ -51,7 +51,7 @@ Notes and limitations:
 - Endpoint: <https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/une_rt_m?format=JSON&lang=EN&age=Y_LT25&unit=PC_ACT&sex=T&s_adj=SA&geo=EA21&geo=EL>
 - Query parameters: `{"age": "Y_LT25", "unit": "PC_ACT", "sex": "T", "s_adj": "SA"}`, areas `{"EL": "EL", "EA": "EA21"}`
 - Frequency M, unit: % of labour force aged under 25, adjustment: SA
-- Status: **ok**, retrieved 2026-12-29T11:58:16+00:00
+- Status: **ok**, retrieved 2026-12-29T12:11:54+00:00
 
 | Series | Earliest | Latest | Value | Flag | Observations |
 |---|---|---|---|---|---|
@@ -71,7 +71,7 @@ Notes and limitations:
 - Endpoint: <https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/namq_10_pe?format=JSON&lang=EN&na_item=EMP_DC&unit=THS_PER&s_adj=SA&s_adj=SCA&geo=EA21&geo=EL>
 - Query parameters: `{"na_item": "EMP_DC", "unit": "THS_PER", "s_adj": {"EL": "SA", "EA": "SCA"}}`, areas `{"EL": "EL", "EA": "EA21"}`
 - Frequency Q, unit: thousand persons, domestic concept, adjustment: SA (Greece), SCA (euro area)
-- Status: **ok**, retrieved 2026-12-29T11:58:16+00:00
+- Status: **ok**, retrieved 2026-12-29T12:11:54+00:00
 
 | Series | Earliest | Latest | Value | Flag | Observations |
 |---|---|---|---|---|---|
@@ -91,7 +91,7 @@ Notes and limitations:
 - Endpoint: <https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/prc_hicp_minr?format=JSON&lang=EN&coicop18=TOTAL&unit=RCH_A&geo=EA&geo=EL>
 - Query parameters: `{"coicop18": "TOTAL", "unit": "RCH_A"}`, areas `{"EL": "EL", "EA": "EA"}`
 - Frequency M, unit: % change on the same month of the previous year, adjustment: NSA
-- Status: **ok**, retrieved 2026-12-29T11:58:16+00:00
+- Status: **ok**, retrieved 2026-12-29T12:11:55+00:00
 
 | Series | Earliest | Latest | Value | Flag | Observations |
 |---|---|---|---|---|---|
@@ -112,7 +112,7 @@ Notes and limitations:
 - Endpoint: <https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/prc_hicp_minr?format=JSON&lang=EN&coicop18=TOT_X_NRG_FOOD&unit=RCH_A&geo=EA&geo=EL>
 - Query parameters: `{"coicop18": "TOT_X_NRG_FOOD", "unit": "RCH_A"}`, areas `{"EL": "EL", "EA": "EA"}`
 - Frequency M, unit: % change on the same month of the previous year, adjustment: NSA
-- Status: **ok**, retrieved 2026-12-29T11:58:16+00:00
+- Status: **ok**, retrieved 2026-12-29T12:11:55+00:00
 
 | Series | Earliest | Latest | Value | Flag | Observations |
 |---|---|---|---|---|---|
@@ -135,7 +135,7 @@ Notes and limitations:
 - Endpoint: <https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/prc_hicp_minr?format=JSON&lang=EN&coicop18=CP01&unit=RCH_A&geo=EA&geo=EL>
 - Query parameters: `{"coicop18": "CP01", "unit": "RCH_A"}`, areas `{"EL": "EL", "EA": "EA"}`
 - Frequency M, unit: % change on the same month of the previous year, adjustment: NSA
-- Status: **ok**, retrieved 2026-12-29T11:58:16+00:00
+- Status: **ok**, retrieved 2026-12-29T12:11:55+00:00
 
 | Series | Earliest | Latest | Value | Flag | Observations |
 |---|---|---|---|---|---|
@@ -158,7 +158,7 @@ Notes and limitations:
 - Endpoint: <https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/sts_inpr_m?format=JSON&lang=EN&nace_r2=B-D&unit=I21&s_adj=SCA&s_adj=CA&geo=EA21&geo=EL>
 - Query parameters: `{"nace_r2": "B-D", "unit": "I21", "s_adj": ["SCA", "CA"]}`, areas `{"EL": "EL", "EA": "EA21"}`
 - Frequency M, unit: index, 2021=100, adjustment: SCA
-- Status: **ok**, retrieved 2026-12-29T11:58:16+00:00
+- Status: **ok**, retrieved 2026-12-29T12:11:55+00:00
 
 | Series | Earliest | Latest | Value | Flag | Observations |
 |---|---|---|---|---|---|
@@ -179,7 +179,7 @@ Notes and limitations:
 - Endpoint: <https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/sts_trtu_m?format=JSON&lang=EN&indic_bt=VOL_SLS&nace_r2=G47&unit=I21&s_adj=SCA&s_adj=CA&geo=EA21&geo=EL>
 - Query parameters: `{"indic_bt": "VOL_SLS", "nace_r2": "G47", "unit": "I21", "s_adj": ["SCA", "CA"]}`, areas `{"EL": "EL", "EA": "EA21"}`
 - Frequency M, unit: index of deflated turnover, 2021=100, adjustment: SCA
-- Status: **ok**, retrieved 2026-12-29T11:58:17+00:00
+- Status: **ok**, retrieved 2026-12-29T12:11:56+00:00
 
 | Series | Earliest | Latest | Value | Flag | Observations |
 |---|---|---|---|---|---|
@@ -201,7 +201,7 @@ Notes and limitations:
 - Endpoint: <https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/sts_cobp_m?format=JSON&lang=EN&indic_bt=BPRM_DW&cpa2_1=CPA_F41001_X_410014&unit=I21&s_adj=SCA&geo=EA21&geo=EL>
 - Query parameters: `{"indic_bt": "BPRM_DW", "cpa2_1": "CPA_F41001_X_410014", "unit": "I21", "s_adj": "SCA"}`, areas `{"EL": "EL", "EA": "EA21"}`
 - Frequency M, unit: index of number of dwellings, 2021=100, adjustment: SCA
-- Status: **ok**, retrieved 2026-12-29T11:58:17+00:00
+- Status: **ok**, retrieved 2026-12-29T12:11:56+00:00
 
 | Series | Earliest | Latest | Value | Flag | Observations |
 |---|---|---|---|---|---|
@@ -223,7 +223,7 @@ Notes and limitations:
 - Endpoint: <https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/ei_bsco_m?format=JSON&lang=EN&indic=BS-CSMCI&unit=BAL&s_adj=SA&geo=EA21&geo=EL>
 - Query parameters: `{"indic": "BS-CSMCI", "unit": "BAL", "s_adj": "SA"}`, areas `{"EL": "EL", "EA": "EA21"}`
 - Frequency M, unit: balance of positive and negative answers, adjustment: SA
-- Status: **ok**, retrieved 2026-12-29T11:58:17+00:00
+- Status: **ok**, retrieved 2026-12-29T12:11:56+00:00
 
 | Series | Earliest | Latest | Value | Flag | Observations |
 |---|---|---|---|---|---|
@@ -243,7 +243,7 @@ Notes and limitations:
 - Endpoint: <https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/ei_bssi_m_r2?format=JSON&lang=EN&indic=BS-ESI-I&s_adj=SA&geo=EA21&geo=EL>
 - Query parameters: `{"indic": "BS-ESI-I", "s_adj": "SA"}`, areas `{"EL": "EL", "EA": "EA21"}`
 - Frequency M, unit: index, long-term mean = 100, adjustment: SA
-- Status: **ok**, retrieved 2026-12-29T11:58:17+00:00
+- Status: **ok**, retrieved 2026-12-29T12:11:56+00:00
 
 | Series | Earliest | Latest | Value | Flag | Observations |
 |---|---|---|---|---|---|
@@ -262,7 +262,7 @@ Notes and limitations:
 - Endpoint: <https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/gov_10q_ggdebt?format=JSON&lang=EN&na_item=GD&sector=S13&unit=PC_GDP&geo=EA21&geo=EL>
 - Query parameters: `{"na_item": "GD", "sector": "S13", "unit": "PC_GDP"}`, areas `{"EL": "EL", "EA": "EA21"}`
 - Frequency Q, unit: % of GDP (sum of last four quarters), adjustment: NSA
-- Status: **ok**, retrieved 2026-12-29T11:58:17+00:00
+- Status: **ok**, retrieved 2026-12-29T12:11:57+00:00
 
 | Series | Earliest | Latest | Value | Flag | Observations |
 |---|---|---|---|---|---|
@@ -281,7 +281,7 @@ Notes and limitations:
 - Endpoint: <https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/irt_lt_mcby_m?format=JSON&lang=EN&int_rt=MCBY&geo=EA&geo=EL>
 - Query parameters: `{"int_rt": "MCBY"}`, areas `{"EL": "EL", "EA": "EA"}`
 - Frequency M, unit: % per year, monthly average, adjustment: NSA
-- Status: **ok**, retrieved 2026-12-29T11:58:17+00:00
+- Status: **ok**, retrieved 2026-12-29T12:11:57+00:00
 
 | Series | Earliest | Latest | Value | Flag | Observations |
 |---|---|---|---|---|---|
@@ -302,7 +302,7 @@ Notes and limitations:
 - Endpoint: <https://data-api.ecb.europa.eu/service/data/FM/B.U2.EUR.4F.KR.DFR.LEV?format=csvdata>
 - Query parameters: `{"key": "B.U2.EUR.4F.KR.DFR.LEV"}`, areas `{"EA": "U2"}`
 - Frequency IRREGULAR, unit: % per year, adjustment: NSA
-- Status: **ok**, retrieved 2026-12-29T11:58:18+00:00
+- Status: **ok**, retrieved 2026-12-29T12:11:57+00:00
 
 | Series | Earliest | Latest | Value | Flag | Observations |
 |---|---|---|---|---|---|
@@ -321,7 +321,7 @@ Notes and limitations:
 - Endpoint: <https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/lc_lci_r2_q?format=JSON&lang=EN&lcstruct=D11&nace_r2=B-S&unit=I20&s_adj=SCA&s_adj=CA&geo=EA21&geo=EL>
 - Query parameters: `{"lcstruct": "D11", "nace_r2": "B-S", "unit": "I20", "s_adj": ["SCA", "CA"]}`, areas `{"EL": "EL", "EA": "EA21"}`
 - Frequency Q, unit: index, 2020=100, adjustment: SCA
-- Status: **ok**, retrieved 2026-12-29T11:58:18+00:00
+- Status: **ok**, retrieved 2026-12-29T12:11:57+00:00
 
 | Series | Earliest | Latest | Value | Flag | Observations |
 |---|---|---|---|---|---|
@@ -345,7 +345,7 @@ Notes and limitations:
 - Endpoint: <https://data-api.ecb.europa.eu/service/data/RESR/Q.GR._T.N.RTF.TVAL.GR2.TB.N.IX?format=csvdata> <https://data-api.ecb.europa.eu/service/data/RESR/Q.I10._T.N._TR.TVAL.4D0.TB.N.IX?format=csvdata>
 - Query parameters: `{"EL": "Q.GR._T.N.RTF.TVAL.GR2.TB.N.IX", "EA": "Q.I10._T.N._TR.TVAL.4D0.TB.N.IX"}`, areas `{"EL": "GR", "EA": "I10"}`
 - Frequency Q, unit: index, 2025=100, adjustment: NSA
-- Status: **ok**, retrieved 2026-12-29T11:58:18+00:00
+- Status: **ok**, retrieved 2026-12-29T12:11:57+00:00
 
 | Series | Earliest | Latest | Value | Flag | Observations |
 |---|---|---|---|---|---|
@@ -368,7 +368,7 @@ Notes and limitations:
 - Endpoint: <https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/tour_occ_nim?format=JSON&lang=EN&c_resid=TOTAL&unit=NR&nace_r2=I551-I553&geo=EL>
 - Query parameters: `{"c_resid": "TOTAL", "unit": "NR", "nace_r2": "I551-I553"}`, areas `{"EL": "EL"}`
 - Frequency M, unit: nights, adjustment: NSA
-- Status: **ok**, retrieved 2026-12-29T11:58:18+00:00
+- Status: **ok**, retrieved 2026-12-29T12:11:57+00:00
 
 | Series | Earliest | Latest | Value | Flag | Observations |
 |---|---|---|---|---|---|
@@ -383,6 +383,95 @@ Notes and limitations:
 - No Greek value for 2020-03 and 2020-12 (nor 1995-02 and 1997-12). Results that need them are missing: the 12-month sum has none from 2020-03 to 2021-11.
 - Growth rates in 2021 and early 2022 are extreme because of the lockdowns. Do not let them set the scale of a chart.
 - Eurostat gives no euro area total. The EU total (EU27) is in the country file and must be labelled as EU, not as euro area.
+
+## Real disposable income per capita (`real_income`)
+
+- Provider: Eurostat (national data: ELSTAT)
+- Dataset: `nasq_10_ki` ([browse](https://ec.europa.eu/eurostat/databrowser/view/nasq_10_ki/default/table?lang=en))
+- Endpoint: <https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/nasq_10_ki?format=JSON&lang=EN&na_item=B6G_R_HAB_2010&sector=S14_S15&s_adj=SCA&geo=EA21&geo=EL>
+- Query parameters: `{"na_item": "B6G_R_HAB_2010", "sector": "S14_S15", "s_adj": "SCA"}`, areas `{"EL": "EL", "EA": "EA21"}`
+- Frequency Q, unit: index, 2010=100, adjustment: SCA
+- Status: **ok**, retrieved 2026-12-29T12:11:57+00:00
+
+| Series | Earliest | Latest | Value | Flag | Observations |
+|---|---|---|---|---|---|
+| EA | 1999-Q1 | 2026-Q2 | 112.77 |  | 110 |
+| EL | 1999-Q1 | 2026-Q2 | 100.94 | p | 110 |
+
+Notes and limitations:
+
+- Quarterly sector accounts, households and non-profit institutions serving them (S14_S15), seasonally and calendar adjusted.
+- Greek values since 2024 are provisional (flag p) and move a lot from quarter to quarter: read several quarters, not one.
+- Quarterly data exist for 16 of the 26 other EU countries. Bulgaria, Cyprus and eight others are left out; they have annual data only (nasa_10_ki).
+- Gross disposable income (B6G) in real terms per inhabitant. The adjusted concept (B7G) also counts free public services such as health care; it is a different series.
+- It is an average over all inhabitants. It does not show how income is distributed.
+
+## Household saving rate (`household_saving_rate`)
+
+- Provider: Eurostat (national data: ELSTAT)
+- Dataset: `nasq_10_ki` ([browse](https://ec.europa.eu/eurostat/databrowser/view/nasq_10_ki/default/table?lang=en))
+- Endpoint: <https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/nasq_10_ki?format=JSON&lang=EN&na_item=SRG_S14_S15&sector=S14_S15&s_adj=SCA&geo=EA21&geo=EL>
+- Query parameters: `{"na_item": "SRG_S14_S15", "sector": "S14_S15", "s_adj": "SCA"}`, areas `{"EL": "EL", "EA": "EA21"}`
+- Frequency Q, unit: % of gross disposable income, adjustment: SCA
+- Status: **ok**, retrieved 2026-12-29T12:11:57+00:00
+
+| Series | Earliest | Latest | Value | Flag | Observations |
+|---|---|---|---|---|---|
+| EA | 1999-Q1 | 2026-Q2 | 14.2 |  | 110 |
+| EL | 1999-Q1 | 2026-Q2 | -2.14 | p | 110 |
+
+Notes and limitations:
+
+- Quarterly sector accounts, households and non-profit institutions serving them (S14_S15), seasonally and calendar adjusted.
+- Greek values since 2024 are provisional (flag p) and move a lot from quarter to quarter: read several quarters, not one.
+- Quarterly data exist for 16 of the 26 other EU countries. Bulgaria, Cyprus and eight others are left out; they have annual data only (nasa_10_ki).
+- Gross saving as a share of gross disposable income (corrected for pension entitlements).
+- Romania 2007-Q4 is -44.5 at the source; the published annual rate (-18.0) agrees with the quarters, so the limit for other countries is -50.
+- ELSTAT headlines use the unadjusted rate: -4.0% in 2026-Q2, against -2.1% seasonally adjusted here.
+
+## Current account balance (`current_account`)
+
+- Provider: Bank of Greece and ECB (balance), Eurostat (GDP)
+- Dataset: `BPS: Q.N.GR.W1.S1.S1.T.B.CA._Z._Z._Z.EUR._T._X.N.ALL, Q.N.I10.W1.S1.S1.T.B.CA._Z._Z._Z.EUR._T._X.N.ALL` ([browse](https://data.ecb.europa.eu/data/datasets/BPS/BPS.Q.N.GR.W1.S1.S1.T.B.CA._Z._Z._Z.EUR._T._X.N.ALL))
+- Endpoint: <https://data-api.ecb.europa.eu/service/data/BPS/Q.N.GR.W1.S1.S1.T.B.CA._Z._Z._Z.EUR._T._X.N.ALL?format=csvdata> <https://data-api.ecb.europa.eu/service/data/BPS/Q.N.I10.W1.S1.S1.T.B.CA._Z._Z._Z.EUR._T._X.N.ALL?format=csvdata> <https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/namq_10_gdp?format=JSON&lang=EN&na_item=B1GQ&unit=CP_MEUR&s_adj=NSA&geo=EA21&geo=EL>
+- Query parameters: `{"EL": "Q.N.GR.W1.S1.S1.T.B.CA._Z._Z._Z.EUR._T._X.N.ALL", "EA": "Q.N.I10.W1.S1.S1.T.B.CA._Z._Z._Z.EUR._T._X.N.ALL"}`, areas `{"EL": "GR", "EA": "I10"}`
+- Frequency Q, unit: % of GDP, last four quarters, adjustment: NSA
+- Status: **ok**, retrieved 2026-12-29T12:11:58+00:00
+
+| Series | Earliest | Latest | Value | Flag | Observations |
+|---|---|---|---|---|---|
+| EA | 1999-Q4 | 2026-Q3 | 1.5478 | A | 108 |
+| EL | 2002-Q4 | 2026-Q2 | -6.3595 | A | 95 |
+
+Notes and limitations:
+
+- Calculated: sum of the balance over the last four quarters, divided by GDP of the same quarters, both unadjusted. Single quarters are strongly seasonal because of tourism.
+- The fourth quarter equals the annual ratio published by Eurostat (tipsbp20).
+- Euro area: ECB, 21 countries, against the rest of the world. Other countries: Eurostat (ei_bpm6ca_q) and the same calculation.
+- The ECB series with its own ratio to GDP for Greece (N_C4) repeats the ratio of a single quarter, so it is not used.
+- The Bank of Greece also publishes monthly balances in euro (January to October 2026: -11.8 billion). They are more recent but have no ratio to GDP.
+- Ireland and other countries with many multinational companies have very large swings.
+
+## Greek-German 10-year yield spread (`bond_spread`)
+
+- Provider: Eurostat / ECB
+- Dataset: `irt_lt_mcby_m` ([browse](https://ec.europa.eu/eurostat/databrowser/view/irt_lt_mcby_m/default/table?lang=en))
+- Endpoint: <https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/irt_lt_mcby_m?format=JSON&lang=EN&int_rt=MCBY&geo=EA&geo=EL> <https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/irt_lt_mcby_m?format=JSON&lang=EN&int_rt=MCBY&geo=DE>
+- Query parameters: `{"int_rt": "MCBY"}`, areas `{"EL": "EL", "EA": "EA"}`
+- Frequency M, unit: percentage points, monthly average, adjustment: NSA
+- Status: **ok**, retrieved 2026-12-29T12:11:58+00:00
+
+| Series | Earliest | Latest | Value | Flag | Observations |
+|---|---|---|---|---|---|
+| EA | 1990-01 | 2026-11 | 0.6637 |  | 443 |
+| EL | 1992-09 | 2026-11 | 0.897 |  | 410 |
+
+Notes and limitations:
+
+- Calculated: monthly average yield of the 10-year bond minus the German one of the same month. 1 percentage point = 100 basis points. Not a live market price.
+- Euro area: the official average yield minus the German one. Germany is itself part of that average, so describe it as the average of the euro area.
+- No Greek value for 2015-07: the market was closed. Leave the gap.
+- Germany is the reference and is left out of the other countries. For countries outside the euro the spread also contains exchange rate risk.
 
 ## Licences
 

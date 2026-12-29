@@ -4,6 +4,7 @@
 
 - The four figures on the overview are wages, tourist nights, house prices and debt. Tourism opens as a 12-month total, because its growth rates in 2020 and 2021 flatten everything else.
 - Three new indicators, for the owner to review in a preview. Merge into `main` only after approval: whatever is in the registry and in `data/` on `main` is published.
+- Real disposable income per capita, household saving rate, current account and the Greek-German spread. The last two are calculated from two published series (registry field `computed`).
 - ECB queries with one series per area, another source for the other countries, 12-month sum, one validation message per gap.
 - The country comparison goes back one period when most countries have not published yet.
 
