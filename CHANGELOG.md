@@ -2,7 +2,8 @@
 
 ## Unreleased, households page
 
-- `data/households/costs.json`: wages, prices, food, rents, energy and house prices since 2021.
+- `data/households/costs.json`: wages, prices, food, rents, energy and house prices since 2006, average of 2021 = 100.
+- `data/households/hardship.json`: housing costs, unpaid bills, unexpected expenses and holidays, from EU-SILC.
 
 ## Unreleased, branch `new-indicators`: wages, house prices, tourist nights
 

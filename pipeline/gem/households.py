@@ -1,8 +1,9 @@
-"""Wages, prices and house prices in Greece since 2006, for the households page.
+"""Data for the households page that are not indicators of the registry.
 
-Writes data/households/costs.json: quarterly indices, average of 2021 = 100. Wages and
+Writes data/households/hardship.json (see `hardship`) and data/households/costs.json: quarterly indices, average of 2021 = 100. Wages and
 house prices come from the stored indicators; the price indices are fetched here.
-Called by gem.update after the indicators. A problem leaves the stored file alone.
+Called by gem.update after the indicators. A problem leaves the
+stored file alone.
 """
 import json
 import logging
@@ -20,6 +21,11 @@ COICOP = {"prices": "TOTAL", "food": "CP01", "rents": "CP041", "energy": "CP045"
 STORED = {"wages": "wages", "house_prices": "house_prices"}
 ORDER = ["wages", "prices", "food", "rents", "energy", "house_prices"]
 PLAUSIBLE = (40, 400)
+AREAS = {"EL": "EL", "EA": "EA21", "EU27": "EU27_2020"}
+HARDSHIP = {"housing_overburden": ("ilc_lvho07a", {"age": "TOTAL", "sex": "T"}),
+            "utility_arrears": ("ilc_mdes07", {"hhcomp": "TOTAL"}),
+            "unexpected_expense": ("ilc_mdes04", {"hhcomp": "TOTAL"}),
+            "no_holiday": ("ilc_mdes02", {"hhcomp": "TOTAL"})}
 SOURCE = ("Eurostat, εναρμονισμένος δείκτης τιμών (ΕνΔΤΚ)",
           "https://ec.europa.eu/eurostat/databrowser/view/prc_hicp_minr/default/table?lang=en")
 log = logging.getLogger("gem.households")
@@ -82,28 +88,60 @@ def build(series, sources, now):
             "change": {n: round(v[period] - 100, 1) for n, v in lookup.items()}, "sources": sources, "retrieved_at": now}
 
 
+def costs(now):
+    series = price_indices()
+    sources = {n: {"label_el": SOURCE[0], "url": SOURCE[1]} for n in COICOP}
+    for name, ind_id in STORED.items():
+        d = json.loads((core.ROOT / "data/processed" / f"{ind_id}.json").read_text(encoding="utf-8"))
+        series[name] = [tuple(o) for o in d["derived"]["index_100"]["EL"]]
+        sources[name] = {"label_el": d["source_label_el"], "url": d["source_url"]}
+    sources["house_prices"]["label_el"] = "Τράπεζα της Ελλάδος, μέσω ΕΚΤ"  # only the Greek series is used here
+    return build(series, {n: sources[n] for n in ORDER}, now) | {"full_time_pay": full_time_pay(series["prices"])}
+
+
+def hardship(now):
+    """Share of people in households with each difficulty, by survey year (EU-SILC)."""
+    out = {}
+    for name, (dataset, params) in HARDSHIP.items():
+        parsed = eurostat.parse(eurostat.fetch(dataset, {**params, "rskpovth": "TOTAL", "unit": "PC", "geo": list(AREAS.values())}))
+        by_geo = {s["dims"]["geo"]: s["obs"] for s in parsed.values()}
+        item = {"values": {}, "flags": {}}
+        for area, geo in AREAS.items():
+            if issues := check(by_geo.get(geo, []), "A", 0, 100):
+                raise ValueError(f"{name} {area}: {'; '.join(issues)}")
+            item["values"][area] = {o[0]: o[1] for o in by_geo[geo]}
+            if flags := {o[0]: o[2] for o in by_geo[geo] if o[2]}:
+                item["flags"][area] = flags
+        item["source"] = {"label_el": "Eurostat, έρευνα εισοδήματος και συνθηκών διαβίωσης (EU-SILC)",
+                          "url": f"https://ec.europa.eu/eurostat/databrowser/view/{dataset}/default/table?lang=en"}
+        out[name] = item
+    shared = set.intersection(*(set(i["values"][a]) for i in out.values() for a in ("EL", "EA")))
+    return {"year": max(shared), "indicators": out, "retrieved_at": now}
+
+
+def flat(name, doc):
+    """{series: [(period, value)]} of a document, to compare it with the stored one."""
+    if name == "costs":
+        return {n: [(p, v) for p, v in zip(doc["periods"], s) if v is not None] for n, s in doc["values"].items()}
+    return {f"{n} {a}": list(v.items()) for n, i in doc["indicators"].items() for a, v in i["values"].items()}
+
+
 def update():
-    result = {"id": "households", "status": "failed", "issues": []}
-    path = core.ROOT / "data/households/costs.json"
-    try:
-        series = price_indices()
-        sources = {n: {"label_el": SOURCE[0], "url": SOURCE[1]} for n in COICOP}
-        for name, ind_id in STORED.items():
-            d = json.loads((core.ROOT / "data/processed" / f"{ind_id}.json").read_text(encoding="utf-8"))
-            series[name] = [tuple(o) for o in d["derived"]["index_100"]["EL"]]
-            sources[name] = {"label_el": d["source_label_el"], "url": d["source_url"]}
-        sources["house_prices"]["label_el"] = "Τράπεζα της Ελλάδος, μέσω ΕΚΤ"  # only the Greek series is used here
-        doc = build(series, {n: sources[n] for n in ORDER}, datetime.now(timezone.utc).isoformat(timespec="seconds"))
-        doc["full_time_pay"] = full_time_pay(series["prices"])
-        if path.exists():
-            old = json.loads(path.read_text(encoding="utf-8"))
-            for n in ORDER:
-                before, after = ([(p, v) for p, v in zip(x["periods"], x["values"][n]) if v is not None] for x in (old, doc))
-                result["issues"] += [f"{n}: {p}" for p in compare(before, after)[0]]
-        if not result["issues"]:
-            core.write(path, json.dumps(doc, ensure_ascii=False, indent=1))
-            result["status"] = "ok"
-    except Exception as exc:
-        log.exception("households failed")
-        result["issues"].append(f"{type(exc).__name__}: {exc}")
+    result = {"id": "households", "status": "ok", "issues": []}
+    now = datetime.now(timezone.utc).isoformat(timespec="seconds")
+    for name, make in (("costs", costs), ("hardship", hardship)):  # one failing file does not stop the other
+        path = core.ROOT / "data/households" / f"{name}.json"
+        try:
+            doc = make(now)
+            old = flat(name, json.loads(path.read_text(encoding="utf-8"))) if path.exists() else {}
+            new = flat(name, doc)
+            issues = [f"{name} {n}: {p}" for n in new for p in compare(old.get(n, []), new[n])[0]]
+            if not issues:
+                core.write(path, json.dumps(doc, ensure_ascii=False, indent=1))
+        except Exception as exc:
+            log.exception("%s failed", name)
+            issues = [f"{name}: {type(exc).__name__}: {exc}"]
+        if issues:
+            result["status"] = "failed"
+            result["issues"] += issues
     return result
