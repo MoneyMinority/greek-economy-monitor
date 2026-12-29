@@ -45,7 +45,7 @@ They are hashes so that WordPress does not have to route anything below the fold
 | `src/lib/indicators.ts` | Greek names, titles, views, good or bad direction |
 | `src/lib/export-pen.ts` | Draws the exported image as PNG or SVG |
 | `src/lib/chart-data.ts`, `chart.ts` | What a chart shows, and how it is drawn |
-| `src/components/` | `Page` frame, `Overview`, `Charts`, `Detail`, `Method`, `ChartPanel`, `Tip`, `ExportDialog` |
+| `src/components/` | `Page` frame, `Overview`, `Charts`, `Versus`, `Detail`, `Method`, `ChartPanel`, `Tip`, `ExportDialog` |
 | `src/styles/` | Loaded in this order: `tokens`, `components`, `views`, `site` |
 | `prerender.mjs` | Last step of the build. Writes the overview as text into `dist/index.html` |
 | `public/` | Copied as is: share image, `.htaccess` |

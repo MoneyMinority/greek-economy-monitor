@@ -2,7 +2,7 @@
 
 Status: **final direction.** The owner chose version D and its airier layout on 2026-12-29.
 
-Refined on 2026-12-29 for simplicity: white ground, fewer elements, explanations on demand.
+Refined on 2026-12-29 for simplicity: fewer elements, everything else one click away.
 
 Code: tokens in `web/src/styles/tokens.css`, shared structure in `components.css`, table, charts and collections in `views.css`, frame, overview and indicator page in `site.css`.
 
@@ -10,7 +10,7 @@ Code: tokens in `web/src/styles/tokens.css`, shared structure in `components.css
 
 1. The data is the loudest thing on the page. Hierarchy comes from type, alignment and hairlines, not from boxes, shadows or icons.
 2. A reader gets the answer (value, direction, date) before opening anything, and the evidence (chart, source, method) one click later.
-3. Colour always means something: a country, or good/bad for the economy. The exception is the brand line and dot.
+3. Colour always means something: a country, or good/bad for the economy. The exceptions are the brand line and dot, and the lead band.
 4. No invented numbers. Missing data is shown as missing.
 5. It is a publication, so chart titles are plain Greek questions that stay true when the data changes.
 
@@ -21,20 +21,20 @@ Financial newspaper charts were the reference for contrast, question titles, not
 The picture of the economy in 10 seconds, the main developments in 30, depth in two minutes.
 
 1. **Masthead** (120 px with the tabs, phone 102): logo, centred "Data Lab", two links. Only the tabs stay on screen while scrolling. A planned tab has no address in `Page.tsx` and is not shown.
-2. **Title, one sentence, one line** with the date of the last successful update and the sources. That date is not the period of any figure, and says so on demand.
-3. **Three figures**: GDP growth, unemployment, inflation, with period and euro area value. The whole box is a button that changes the chart. The active one carries the brand line.
-4. **Main chart**: 1, 5, 10 (default), 20 years or all, and a link to the indicator. No other controls.
-5. **Comparison**: six rows, one shared scale, only the zero line drawn. Circle and diamond, so shape and colour both tell them apart. Always one period for both. The exact difference opens on demand. Another country can replace the euro area when it has values in at least five rows; a row without a value says so.
-6. **Table** of all indicators, two lines on methodology, slim footer with the MarketShots link.
+2. **Lead band** on pale blue, the only large coloured ground. Title, one sentence, then three statements written from the data. They are tabs: the chosen one is white, carries the brand line and opens into the chart below.
+3. **Main chart** with its whole history and event notes. No controls, only a link to the indicator.
+4. **Four figures** the statements do not show: industry, employment, debt, 10-year yield. "Δες περισσότερα" and the whole figure open the indicator.
+5. **Table** of all indicators: name with unit and period, value, sparkline. The chart opens under its row.
+6. Slim footer: MarketShots, date of the last update, methodology.
 
-No figure strip, no commentary, no coloured ground. **Before adding an element, remove one**, or put it in an opened row, an explanation (`Tip.tsx`) or a closed section. Section gap 80 px (phone 56), table rows about 68 px, content width 1200 px.
+The owner chose this top half over a denser white version with figures, ranges and explanations in the first screen. **Before adding an element, remove one**, or put it behind "Περισσότερα", in an explanation (`Tip.tsx`) or a closed section. Section gap 80 px (phone 56), content width 1200 px.
 
-**The line and dot of the logo** is the signature. It marks the active tab, the chosen figure and every exported image. In an opened row it is a figure: the line is the indicator's own range over 20 years, the thick part holds the middle half of the values, the dot is today.
+**The line and dot of the logo** is the signature. It marks the active tab, the chosen statement and every exported image. In an opened row it is a figure: the line is the indicator's own range over 20 years, the thick part holds the middle half of the values, the dot is today.
 
 ### Other views
 
-- **Διαγράμματα** (`Charts.tsx`): every indicator as a small chart, two per row, by topic, with one range for all of them. A click anywhere on a chart opens the indicator.
-- **Indicator** (`Detail.tsx`), in this order: name, value, period, previous measurement, difference, euro area, 20-year position, chart, "Τι σημαίνει αυτός ο δείκτης;" (closed), then estimated next release, adjustment, last check. Related indicators at the end.
+- **Διαγράμματα** (`Charts.tsx`): every indicator as a small chart, two per row, by topic, with one range for all of them. A click anywhere on a chart opens the indicator. At the end, the comparison with the euro area: six rows, one scale, circle and diamond, one period for both, the exact difference on demand. Another country can replace the euro area when it has values in at least five rows; a row without a value says so.
+- **Indicator** (`Detail.tsx`), in this order: name, value, period, difference, euro area, chart, "Τι σημαίνει αυτός ο δείκτης;" (closed; also holds the estimated next release, adjustment and last check). Related indicators at the end.
 - **Μεθοδολογία** (`Method.tsx`): nine short questions, closed except the first. The other views only link to it.
 
 **Going back** restores scroll position, search, category, opened rows and ranges. The back link returns to the collection the reader came from; after a shared link it opens the table.
@@ -46,9 +46,10 @@ Text needs 4.5:1 (WCAG AA). Lines and marks need 3:1.
 | Token | Value | Contrast | Use |
 |---|---|---|---|
 | `--page`, `--surface` | `#FFFFFF` | | Page |
+| `--band` | `#DCEBF3` | | Lead band only |
 | `--tint` | `#F1F6F9` | | Hover only |
 | `--ink` | `#10232F` | 16.1 on white | Text |
-| `--ink-2` | `#4B5F6C` | 6.7 on white | Secondary text |
+| `--ink-2` | `#4B5F6C`; `#435865` on the band | 6.7 on white, 6.1 on the band | Secondary text |
 | `--good` | `#17694F` | 6.6 on white | Good change |
 | `--bad` | `#B0382F` | 6.1 on white | Bad change |
 | `--line`, `--grid` | `#DFE5E8` | | Dividers, chart grid |
@@ -70,10 +71,10 @@ All six pass the red-green colour-blindness check in every pair, because lines i
 
 | Role | Font | Size |
 |---|---|---|
-| Page title | Source Serif 4, 600 | 46; phone 32 |
+| Page title | Source Serif 4, 600 | 58 on the band, 46 elsewhere; phone 36 and 32 |
 | Section | Source Serif 4, 600 | 32; phone 25 |
 | Chart title | Source Serif 4, 600 | 26 to 27; phone 22 to 24 |
-| KPI value | Source Serif 4, 600, proportional figures | 48; phone 34 |
+| KPI value | Source Serif 4, 600, proportional figures | 48; phone 38 |
 | Body | Inter | 16 |
 | Table | Inter, tabular figures, right-aligned | 16; tablet 14 |
 | Metadata | Inter | 12 to 13, never below 12 |
@@ -93,9 +94,9 @@ Numbers go through `web/src/lib/format.ts`: `1.234,5`, `7,7%`, `−1,5%` with a 
 
 **Explanation** (`Tip.tsx`): opens on hover, keyboard focus or tap, closes with Escape. In the top layer, so nothing cuts it.
 
-**Figure box** (`Lead` in `Overview.tsx`): name, value, basis, period, euro area. Equal heights.
+**Four figures** (`Figure` in `Overview.tsx`): name, unit, value, difference, period, link.
 
-**Table** (`IndicatorTable.tsx`): indicator, latest, difference, period, sparkline (10 years), open button. The difference opens both values with their periods and, for rates of change, says whether the rise or fall continues more slowly. The previous value and the place in the 20-year range are in the opened row. Sticky header, several rows can be open, the chart opens directly under its row. Search ignores accents and knows common words such as "ακρίβεια".
+**Table** (`IndicatorTable.tsx`): name with unit and period, latest value, sparkline (10 years), open button. The difference sits on the indicator page and opens both values with their periods and, for rates of change, says whether the rise or fall continues more slowly. The previous value and the place in the 20-year range are in the opened row. Sticky header, several rows can be open, the chart opens directly under its row. Search ignores accents and knows common words such as "ακρίβεια".
 
 **Chart** (`ChartPanel.tsx`, `lib/chart.ts`):
 - Horizontal grid only, 1 px. Greece 3.5 px, others 2.75 px. End dot with the name and value beside it.
@@ -106,7 +107,7 @@ Numbers go through `web/src/lib/format.ts`: `1.234,5`, `7,7%`, `−1,5%` with a 
 - If one spike would flatten the rest (building permits, December 2005), the axis stops earlier and a note under the chart gives the hidden value.
 - Reference lines are dashed and named, at the right end or in the legend on phones. Only published ones: ECB 2% target, sentiment long-term mean 100.
 - Never two y axes. No area fills.
-- Controls: 1, 3, 5, 10, 20 years, all, and own years ("Διάστημα"); unit; comparison; chart or table; full screen (not on phones); share; CSV; image.
+- Controls: 5, 10, 20 years and all. "Περισσότερα" adds 1 and 3 years, own years, unit, chart or table, countries, highest and lowest value, 20-year position, full screen (not on phones), share, CSV and image.
 
 **Country comparison** (`countries.ts`, `ChartPanel.tsx`): one select, "Πρόσθεσε χώρα", at the end of the legend. Germany, Italy, Bulgaria and Cyprus come first (the owner's choice), then the rest of the EU by name. It disappears at four countries. Breaks and definition differences sit in a closed "Σημειώσεις για τη σύγκριση". A chosen country without data says so in the legend. The choice holds for every chart and travels in the shared link (`#unemployment-rate/DE-ES`). A country keeps its colour until it is removed. With extra countries the highest and lowest values and repeated dates are hidden, to keep one line of text.
 
@@ -128,8 +129,8 @@ Numbers go through `web/src/lib/format.ts`: `1.234,5`, `7,7%`, `−1,5%` with a 
 
 ## 8. Responsive
 
-- Above 700 px: full table, three figures in a row. Between 701 and 1100 px ranges use short names (`10Ε`); below 768 px the sparklines are hidden.
-- Up to 700 px: own layout. The figures are three compact rows, all visible on the first screen; each table row becomes name and value, then period and difference; the chart is full width; end labels move into the legend; controls are 44 px high.
+- Above 700 px: full table, three statements and four figures in a row. Between 701 and 1100 px ranges use short names (`10Ε`).
+- Up to 700 px: own layout. Statements stack, figures in two columns; each table row is name and value; the chart is full width; end labels move into the legend; controls are 44 px high.
 
 ## 9. Accessibility
 

@@ -1,15 +1,6 @@
-/** Sources and rules: two lines under the collections, everything on its own address (#methodology). */
+/** Sources and rules, on their own address (#methodology). */
 import { period } from "../lib/format";
 import { updatedAt } from "../lib/data";
-
-export function MethodNote() {
-  return (
-    <section className="method-note">
-      <h2>Μεθοδολογία</h2>
-      <p>Επίσημα στοιχεία από τη Eurostat και την ΕΚΤ. Η ανανέωση γίνεται αυτόματα κάθε μέρα και οι τιμές που λείπουν μένουν κενές. <a href="#methodology">Πηγές και τρόπος υπολογισμού →</a></p>
-    </section>
-  );
-}
 
 const TOPICS: [title: string, text: React.ReactNode][] = [
   ["Από πού προέρχονται τα στοιχεία;", <>Από τη <a href="https://ec.europa.eu/eurostat" target="_blank" rel="noreferrer">Eurostat</a> και την <a href="https://data.ecb.europa.eu" target="_blank" rel="noreferrer">Ευρωπαϊκή Κεντρική Τράπεζα</a>. Η σελίδα κάθε δείκτη έχει σύνδεσμο για τα στοιχεία της πηγής.</>],

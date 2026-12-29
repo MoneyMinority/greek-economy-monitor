@@ -8,6 +8,7 @@ import { useStored } from "../lib/navigation";
 import { ChartCanvas, LoadFailed } from "./ChartCanvas";
 import { headline } from "./Figures";
 import { Ranges } from "./Ranges";
+import { Versus } from "./Versus";
 
 const HEIGHT = 250;
 export function Charts() {
@@ -27,6 +28,7 @@ export function Charts() {
           <div className="eco-grid">{INDICATORS.filter((i) => i.group === g.id).map((i) => <Tile key={i.id} ind={i} years={years} />)}</div>
         </section>
       ))}
+      <Versus />
     </div>
   );
 }

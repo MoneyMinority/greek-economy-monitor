@@ -1,11 +1,13 @@
 /** Site frame: masthead, tabs, footer, and the view for the current address. */
 import { useEffect, useLayoutEffect, useRef } from "react";
 import logo from "../assets/moneyminority-logo.webp?inline";
+import { updatedAt } from "../lib/data";
+import { period } from "../lib/format";
 import { bySlug } from "../lib/indicators";
 import { savedScroll, useAddress } from "../lib/navigation";
 import { Charts } from "./Charts";
 import { Detail } from "./Detail";
-import { MethodNote, MethodView } from "./Method";
+import { MethodView } from "./Method";
 import { Overview } from "./Overview";
 
 const SITE = "MoneyMinority Data Lab", HOME = "Η ελληνική οικονομία με μια ματιά", NEWSLETTER = "https://moneyminority.com/newsletter/";
@@ -54,11 +56,10 @@ export function Page() {
       </div></nav>
       <main tabIndex={-1}>
         {ind ? <Detail key={ind.id} ind={ind} /> : tab === "charts" ? <Charts /> : tab == null ? <MethodView /> : <Overview />}
-        {tab != null && <div className="wrap"><MethodNote /></div>}
       </main>
       <footer className="end"><div className="wrap">
         <p>Η οικονομία κάθε εβδομάδα στο email σου. <a href={NEWSLETTER}>Εγγραφή στο MarketShots →</a></p>
-        <p className="end-note">Greek Economy Monitor, MoneyMinority Data Lab. Δεν αποτελεί επενδυτική συμβουλή. <a href="#methodology">Μεθοδολογία</a></p>
+        <p className="end-note">Ενημέρωση {period(updatedAt, true)}. Greek Economy Monitor, MoneyMinority Data Lab. Δεν αποτελεί επενδυτική συμβουλή. <a href="#methodology">Μεθοδολογία</a></p>
       </div></footer>
     </div>
   );

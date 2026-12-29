@@ -5,10 +5,9 @@ import { figure, lowerFirst, normalize, period } from "../lib/format";
 import { GROUPS, INDICATORS, type Indicator } from "../lib/indicators";
 import { useStored } from "../lib/navigation";
 import { ChartPanel } from "./ChartPanel";
-import { Delta, headline, Sparkline } from "./Figures";
-import { Tip } from "./Tip";
+import { headline, Sparkline } from "./Figures";
 
-const COLS = 6;
+const COLS = 4;
 
 export function IndicatorTable() {
   const [query, setQuery] = useStored("query", "");
@@ -33,8 +32,7 @@ export function IndicatorTable() {
       ) : (
         <table className="itable" role="table">
           <thead role="rowgroup"><tr role="row">
-            <th role="columnheader" scope="col" className="c-name">Δείκτης</th><th role="columnheader" scope="col" className="c-num">Τελευταία τιμή</th><th role="columnheader" scope="col" className="c-num c-delta">Διαφορά <Tip label="Τι σημαίνει η διαφορά;" tip={<><span>Διαφορά σε σχέση με την προηγούμενη διαθέσιμη μέτρηση του δείκτη.</span><span className="tip-note">π.μ.: ποσοστιαίες μονάδες. μον.: μονάδες. Πέρασε πάνω από έναν αριθμό για να δεις από πού βγαίνει.</span></>} /></th>
-            <th role="columnheader" scope="col" className="c-date">Περίοδος</th>
+            <th role="columnheader" scope="col" className="c-name">Δείκτης</th><th role="columnheader" scope="col" className="c-num">Τελευταία τιμή</th>
             <th role="columnheader" scope="col" className="c-spark">Τελευταία 10 έτη</th><th role="columnheader" scope="col" className="c-open"><span className="sr-only">Διάγραμμα</span></th>
           </tr></thead>
           {groups.map((g) => (
@@ -55,10 +53,8 @@ function Row({ ind, open, toggle }: { ind: Indicator; open: boolean; toggle: () 
   return (
     <Fragment>
       <tr className={`i-row${open ? " is-open" : ""}`} role="row" onClick={toggle} onPointerEnter={() => void load(ind.id).catch(() => {})}>
-        <th role="rowheader" scope="row" className="c-name"><span className="i-name">{ind.name}</span><span className="i-note">{lowerFirst(spec.label)}</span></th>
+        <th role="rowheader" scope="row" className="c-name"><span className="i-name">{ind.name}</span><span className="i-note">{lowerFirst(spec.label)}, {last ? period(last.p) : "μη διαθέσιμο"}{isOverdue(ind.id, geo) && ", καθυστερεί"}</span></th>
         <td role="cell" className="c-num c-last"><span className="num">{figure(last?.v, spec)}</span></td>
-        <td role="cell" className="c-num c-delta"><Delta ind={ind} /></td>
-        <td role="cell" className="c-date">{last ? period(last.p) : "Μη διαθέσιμο"}{isOverdue(ind.id, geo) && <small className="late-mark">καθυστερεί</small>}</td>
         <td role="cell" className="c-spark"><Sparkline ind={ind} /></td>
         <td role="cell" className="c-open">
           <button type="button" aria-expanded={open} aria-controls={id} aria-label={`${open ? "Κλείσιμο" : "Άνοιγμα"} διαγράμματος: ${ind.name}`} onClick={(e) => { e.stopPropagation(); toggle(); }}>

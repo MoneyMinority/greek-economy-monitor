@@ -8,7 +8,8 @@ import { num, period, signed, value } from "../src/lib/format";
 import { bySlug, INDICATORS, slug } from "../src/lib/indicators";
 import type { Transformation } from "../src/lib/types";
 import { headline } from "../src/components/Figures";
-import { comparable, LEADS, pair } from "../src/components/Overview";
+import { LEADS, statement } from "../src/components/Overview";
+import { comparable, pair } from "../src/components/Versus";
 import { pace } from "../src/components/Figures";
 import { ABOUT } from "../src/lib/about";
 
@@ -29,9 +30,10 @@ describe("summary, before the full file loads", () => {
       if (h.previous != null) expect(h.value - h.previous).toBeCloseTo(h.change!, 6);
     }
   });
+  it("writes the three statements", () => { for (const id of LEADS) expect(statement(id)?.body).toMatch(/\d%\.$/); });
   // These run with new data every day, so they check rules and no particular values.
   it("compares two countries at a period both have", () => {
-    for (const l of LEADS) { const x = pair(l.id)!; for (const g of GEOS) expect(series(l.id, g, x.spec.view).find((p) => p.p === x.p)?.v).toBeCloseTo(g === "EL" ? x.el : x.ea, 1); }
+    for (const l of LEADS) { const x = pair(l)!; for (const g of GEOS) expect(series(l, g, x.spec.view).find((p) => p.p === x.p)?.v).toBeCloseTo(g === "EL" ? x.el : x.ea, 1); }
     for (const g of comparable()) { const c = info("hicp_inflation")!.comparison!; if (c.values[g] != null) expect(pair("hicp_inflation", g)).toMatchObject({ p: c.period, ea: Number(c.values[g].toFixed(1)) }); }
   });
 });

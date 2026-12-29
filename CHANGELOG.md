@@ -2,8 +2,8 @@
 
 ## Unreleased, simpler website
 
-- White ground, shorter header, three figures instead of statements, no strip of four, one range for the main chart and one for the collection.
-- Comparison with another EU country, explanations on demand, a section per indicator on what it means, a methodology view.
+- Shorter header, simpler table, charts with their extra controls behind "Περισσότερα", links from the four figures.
+- The comparison moved to "Διαγράμματα" and can use another EU country. A section per indicator on what it means, a methodology view, one range for all charts of the collection.
 - Fixed: charts failed to load in a page that was open while an update was published. Data now has stable addresses.
 - Fixed: going back lost the scroll position and the filters.
 - Fixed: late releases of industrial production and retail sales were never flagged on the site.

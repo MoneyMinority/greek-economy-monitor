@@ -2,12 +2,12 @@ import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { chartSeries, spikeLimit, type ChartInput } from "../lib/chart-data";
 import { countriesLoaded, countryNotes, info, isLoaded, isOverdue, lastPoint, load, loadCountries, series, type Geo } from "../lib/data";
 import { saveBlob } from "../lib/save";
-import { figure, period, value } from "../lib/format";
+import { period, value } from "../lib/format";
 import { addCountry, chosen, colourKey, FIRST, geoName, MAX_EXTRA, removeCountry, useSlots } from "../lib/countries";
 import { slug, titleOf, type Indicator } from "../lib/indicators";
 import { useStored } from "../lib/navigation";
 import { ChartCanvas, LoadFailed } from "./ChartCanvas";
-import { headline, RangeStrip } from "./Figures";
+import { RangeStrip } from "./Figures";
 import { Ranges } from "./Ranges";
 
 type Dialog = typeof import("./ExportDialog").ExportDialog;
@@ -34,6 +34,7 @@ function Panel({ ind, height, heading: Title = "h3", plain }: Props) {
   const [own, setOwn] = useStored<[number, number] | null>(`own:${ind.id}`, null);
   const [viewIx, setViewIx] = useStored(`view:${ind.id}`, 0);
   const [mode, setMode] = useState<"chart" | "table">("chart");
+  const [more, setMore] = useStored(`more:${ind.id}`, false);
   const [Export, setExport] = useState<Dialog | null>(null), [exportFailed, setExportFailed] = useState(false);
   const openExport = () => { setExportFailed(false); import("./ExportDialog").then((m) => setExport(() => m.ExportDialog), () => setExportFailed(true)); };
   const [copied, setCopied] = useState(false);
@@ -118,64 +119,61 @@ function Panel({ ind, height, heading: Title = "h3", plain }: Props) {
         <p className="chart-sub">{ind.name}, {spec.note}</p>
       </figcaption>
       <div className="chart-controls">
-        <Ranges years={[1, 3, 5, 10, 20, 0]} value={own ? null : years} onChange={(y) => { setYears(y); setOwn(null); }}>
-          <button type="button" aria-pressed={own != null} onClick={() => setOwn(own ? null : [Math.max(y0, y1 - 10), y1])}>Διάστημα</button>
+        <Ranges years={more ? [1, 3, 5, 10, 20, 0] : [5, 10, 20, 0]} value={own ? null : years} onChange={(y) => { setYears(y); setOwn(null); }}>
+          {(more || own) && <button type="button" aria-pressed={own != null} onClick={() => setOwn(own ? null : [Math.max(y0, y1 - 10), y1])}>{own && !more ? `${own[0]} έως ${own[1]}` : "Διάστημα"}</button>}
         </Ranges>
-        {own && (
-          <div className="own" role="group" aria-label="Δικό σου διάστημα">
-            {([0, 1] as const).map((i) => <label key={i}>{i ? "έως" : "από"} <select value={own[i]} onChange={(e) => setYear(i, Number(e.target.value))}>{yearList.map((y) => <option key={y}>{y}</option>)}</select></label>)}
-          </div>
-        )}
-        {ind.views.length > 1 && (
-          <label className="unit"><span>Τρόπος προβολής</span>
-            <select value={ind.views.indexOf(spec)} onChange={(e) => setViewIx(Number(e.target.value))}>
-              {ind.views.map((v, i) => <option key={v.view} value={i}>{v.label}</option>)}
-            </select>
-          </label>
-        )}
-        <div className="seg seg-mode" role="group" aria-label="Μορφή">
-          <button type="button" aria-pressed={mode === "chart"} onClick={() => setMode("chart")}>Διάγραμμα</button>
-          <button type="button" aria-pressed={mode === "table"} onClick={() => setMode("table")}>Πίνακας</button>
-        </div>
+        <button type="button" className="more" aria-expanded={more} aria-controls={`${uid}-m`} onClick={() => setMore(!more)}>{more ? "Λιγότερα" : "Περισσότερα"}</button>
       </div>
-      <div className="chart-body">
-        <div className="chart-main">
-          {!rows.length ? <div className="state" role="status">Δεν υπάρχουν στοιχεία σε αυτό το διάστημα.</div> : mode === "chart"
-            ? <ChartCanvas input={input} className="chart-canvas" height={height} label={`${ind.name}: ${rows.map((r) => { const l = r.pts.filter((p) => p.v != null).at(-1)!; return `${geoName(r.geo)} ${value(l.v, spec.unit, spec.decimals)}, ${period(l.p, true)}`; }).join(". ")}. Οι τιμές υπάρχουν και σε πίνακα.`} />
-            : <DataTable rows={rows} height={height} fmt={(v) => value(v, spec.unit, spec.decimals)} />}
-          {spike && mode === "chart" && spike.clipped.length > 0 && (
-            <p className="chart-note">Ο άξονας σταματά στο {value(spike.limit, spec.unit, 0)}. Εκτός κλίμακας: {period(spike.clipped[0].p, true)}, {value(spike.clipped[0].v, spec.unit, 0)}{spike.clipped.length > 1 ? ` και ${spike.clipped.length - 1} ακόμη τιμές` : ""}.</p>
+      {more && (
+        <div className="chart-more" id={`${uid}-m`}>
+          {own && (
+            <div className="own" role="group" aria-label="Δικό σου διάστημα">
+              {([0, 1] as const).map((i) => <label key={i}>{i ? "έως" : "από"} <select value={own[i]} onChange={(e) => setYear(i, Number(e.target.value))}>{yearList.map((y) => <option key={y}>{y}</option>)}</select></label>)}
+            </div>
           )}
+          <div className="more-row">
+            {ind.views.length > 1 && (
+              <label className="unit"><span>Τρόπος προβολής</span>
+                <select value={ind.views.indexOf(spec)} onChange={(e) => setViewIx(Number(e.target.value))}>
+                  {ind.views.map((v, i) => <option key={v.view} value={i}>{v.label}</option>)}
+                </select>
+              </label>
+            )}
+            <div className="seg" role="group" aria-label="Μορφή">
+              <button type="button" aria-pressed={mode === "chart"} onClick={() => setMode("chart")}>Διάγραμμα</button>
+              <button type="button" aria-pressed={mode === "table"} onClick={() => setMode("table")}>Πίνακας</button>
+            </div>
+            <div className="actions">
+              {document.fullscreenEnabled && <button type="button" className="full" onClick={() => void (document.fullscreenElement ? document.exitFullscreen() : root.current!.requestFullscreen())}>Πλήρης οθόνη</button>}
+              <button type="button" onClick={share}>{copied ? "Αντιγράφηκε" : "Κοινοποίηση"}</button>
+              <button type="button" disabled={!rows.length} onClick={() => csv(ind, rows)}>CSV</button>
+              <button type="button" disabled={!rows.length} onClick={openExport}>Λήψη εικόνας</button>
+            </div>
+          </div>
+          {compare}
+          <div className="more-facts">{facts}<RangeStrip ind={ind} /></div>
         </div>
-        <div className="chart-side">{compare}{facts}</div>
+      )}
+      {!more && <p className="keys">{geos.map((g) => <span key={g}><i className={`key key-${colourKey(g)}`} />{ind.step ? "Ευρωζώνη (ενιαίο)" : geoName(g)}</span>)}{ind.refLine && spec === ind.views[0] && <span className="ref-key"><i className="key" />{ind.refLine.label}</span>}</p>}
+      <div className="chart-main">
+        {!rows.length ? <div className="state" role="status">Δεν υπάρχουν στοιχεία σε αυτό το διάστημα.</div> : mode === "chart"
+          ? <ChartCanvas input={input} className="chart-canvas" height={height} label={`${ind.name}: ${rows.map((r) => { const l = r.pts.filter((p) => p.v != null).at(-1)!; return `${geoName(r.geo)} ${value(l.v, spec.unit, spec.decimals)}, ${period(l.p, true)}`; }).join(". ")}. Οι τιμές υπάρχουν και σε πίνακα, στα «Περισσότερα».`} />
+          : <DataTable rows={rows} height={height} fmt={(v) => value(v, spec.unit, spec.decimals)} />}
+        {spike && mode === "chart" && spike.clipped.length > 0 && (
+          <p className="chart-note">Ο άξονας σταματά στο {value(spike.limit, spec.unit, 0)}. Εκτός κλίμακας: {period(spike.clipped[0].p, true)}, {value(spike.clipped[0].v, spec.unit, 0)}{spike.clipped.length > 1 ? ` και ${spike.clipped.length - 1} ακόμη τιμές` : ""}.</p>
+        )}
       </div>
       <div className="chart-foot">
-        {!plain && <Context ind={ind} />}
-        {!plain && <p className="chart-explain">{file.explanation_el} <a href={`#${slug(ind.id)}`}>Όλα για τον δείκτη →</a></p>}
         {notes.length > 0 && <details className="country-notes"><summary>Σημειώσεις για τη σύγκριση</summary><ul>{notes.map((n) => <li key={n.geo}>{n.geo && <strong>{geoName(n.geo)}. </strong>}{n.text}</li>)}</ul></details>}
         {late.length > 0 && <p className="late">Τα νέα στοιχεία από την πηγή έχουν καθυστερήσει. Δείχνουμε τα τελευταία επιβεβαιωμένα.</p>}
         <div className="chart-meta">
           <p>Πηγή: <a href={file.source_url} target="_blank" rel="noreferrer">{file.retrieval.provider === "ecb" ? "ΕΚΤ" : "Eurostat"} ({file.retrieval.dataset ?? file.retrieval.flow ?? file.source_url.split("/").pop()})</a>{spec.view !== "original" ? ", υπολογισμοί MoneyMinority" : ""}. Τελευταία παρατήρηση: {period(lastPoint(series(ind.id, available[0], spec.view))!.p, true)}.</p>
-          <div className="actions">
-            {document.fullscreenEnabled && <button type="button" className="full" onClick={() => void (document.fullscreenElement ? document.exitFullscreen() : root.current!.requestFullscreen())}>Πλήρης οθόνη</button>}
-            <button type="button" onClick={share}>{copied ? "Αντιγράφηκε" : "Κοινοποίηση"}</button>
-            <button type="button" disabled={!rows.length} onClick={() => csv(ind, rows)}>CSV</button>
-            <button type="button" disabled={!rows.length} onClick={openExport}>Λήψη εικόνας</button>
-          </div>
+          {!plain && <a className="explore" href={`#${slug(ind.id)}`}>Όλα για τον δείκτη →</a>}
         </div>
       </div>
       {exportFailed && <p className="late" role="alert">Η λήψη εικόνας δεν άνοιξε. Έλεγξε τη σύνδεση και δοκίμασε ξανά.</p>}
       {Export && <Export input={input} onClose={() => setExport(null)} />}
     </figure>
-  );
-}
-
-function Context({ ind }: { ind: Indicator }) {
-  const { prev, spec } = headline(ind);
-  return (
-    <div className="context"><dl>
-      <div><dt>Προηγούμενη μέτρηση</dt><dd><strong className="num">{figure(prev?.v, spec)}</strong> {prev && <span className="muted">{period(prev.p, true)}</span>}</dd></div>
-    </dl><RangeStrip ind={ind} /></div>
   );
 }
 
