@@ -212,5 +212,22 @@
    "url": "https://data.ecb.europa.eu/data/datasets/RESR/RESR.Q.GR._T.N.RTF.TVAL.GR2.TB.N.IX"
   }
  },
- "retrieved_at": "2026-12-29T12:33:32+00:00"
+ "retrieved_at": "2026-12-29T12:34:01+00:00",
+ "full_time_pay": {
+  "base": "2021",
+  "year": "2025",
+  "values": {
+   "2021": 16018,
+   "2022": 16515,
+   "2023": 17110,
+   "2024": 18006,
+   "2025": 18772
+  },
+  "change": 17.2,
+  "prices_change": 20.6,
+  "source": {
+   "label_el": "Eurostat, μέσος ετήσιος μισθός πλήρους απασχόλησης",
+   "url": "https://ec.europa.eu/eurostat/databrowser/view/nama_10_fte/default/table?lang=en"
+  }
+ }
 }

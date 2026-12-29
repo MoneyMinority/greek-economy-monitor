@@ -66,7 +66,7 @@ An observation is `["2026-Q3", 52212.3, "p"]`: period, value, provider flag. Per
 
 ## `data/households/costs.json`
 
-`base` (year whose average is 100), `period` (newest quarter that all six series have), `periods`, `values[series][]` (`null` if missing), `change` (% from the base average to `period`), `sources[series]` (`label_el`, `url`), `retrieved_at`. Series: `wages`, `prices`, `food`, `rents`, `energy`, `house_prices`. Not an indicator: it is not in the registry.
+`base` (year whose average is 100), `period` (newest quarter that all six series have), `periods`, `values[series][]` (`null` if missing), `change` (% from the base average to `period`), `sources[series]` (`label_el`, `url`), `retrieved_at`. Series: `wages`, `prices`, `food`, `rents`, `energy`, `house_prices`. `full_time_pay`: average annual pay of a full-time employee in euro by year, its change since the base year and the change of prices over the same years. Not an indicator: it is not in the registry.
 
 ## Other countries: `data/processed/countries/<id>.json`
 

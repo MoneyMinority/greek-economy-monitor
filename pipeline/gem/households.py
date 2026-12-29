@@ -48,6 +48,26 @@ def price_indices(unit=UNIT):
     return out
 
 
+def full_time_pay(prices):
+    """Average annual gross pay of a full-time employee in euro, next to prices in the same years.
+
+    A second measure of pay: it rose much less than pay per hour, and less than prices.
+    """
+    parsed = eurostat.parse(eurostat.fetch("nama_10_fte", {"geo": "EL", "unit": "EUR"}))
+    if len(parsed) != 1:
+        raise ValueError(f"full-time pay: expected one series, got {len(parsed)}")
+    obs = [o for o in next(iter(parsed.values()))["obs"] if o[0] >= BASE_YEAR]
+    if issues := check(obs, "A", 5000, 100000):
+        raise ValueError(f"full-time pay: {'; '.join(issues)}")
+    pay, price = {o[0]: o[1] for o in obs}, dict(prices)
+    last = max(y for y in pay if all(f"{y}-Q{q}" in price for q in range(1, 5)))
+    return {"base": BASE_YEAR, "year": last, "values": {y: v for y, v in pay.items() if y <= last},
+            "change": round((pay[last] / pay[BASE_YEAR] - 1) * 100, 1),
+            "prices_change": round(sum(price[f"{last}-Q{q}"] for q in range(1, 5)) / 4 - 100, 1),
+            "source": {"label_el": "Eurostat, μέσος ετήσιος μισθός πλήρους απασχόλησης",
+                       "url": "https://ec.europa.eu/eurostat/databrowser/view/nama_10_fte/default/table?lang=en"}}
+
+
 def build(series, sources, now):
     """The whole document. All six series must reach `period`, the newest quarter they share."""
     for name in ORDER:
@@ -73,6 +93,7 @@ def update():
             sources[name] = {"label_el": d["source_label_el"], "url": d["source_url"]}
         sources["house_prices"]["label_el"] = "Τράπεζα της Ελλάδος, μέσω ΕΚΤ"  # only the Greek series is used here
         doc = build(series, {n: sources[n] for n in ORDER}, datetime.now(timezone.utc).isoformat(timespec="seconds"))
+        doc["full_time_pay"] = full_time_pay(series["prices"])
         if path.exists():
             old = json.loads(path.read_text(encoding="utf-8"))
             for n in ORDER:

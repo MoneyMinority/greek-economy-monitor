@@ -20,6 +20,14 @@ def test_period_is_the_newest_that_all_series_have():
     assert d["change"]["food"] == 12.3 and d["change"]["wages"] == 0
 
 
+def test_full_time_pay_compares_the_same_years(monkeypatch):
+    monkeypatch.setattr(h.eurostat, "fetch", lambda *_: None)
+    obs = [("2020", 9000, ""), ("2021", 10000, ""), ("2022", 11000, ""), ("2023", 12000, "")]
+    monkeypatch.setattr(h.eurostat, "parse", lambda _: {"x": {"obs": obs}})
+    d = h.full_time_pay([(q, 100.0 if q < "2022" else 120.0) for q in QUARTERS])  # no prices for 2023 yet
+    assert (d["year"], d["change"], d["prices_change"]) == ("2022", 10.0, 20.0)
+
+
 def test_failure_keeps_the_stored_file(tmp_path, monkeypatch):
     monkeypatch.setattr(core, "ROOT", tmp_path)
     good = {n: [(q, 100.0) for q in QUARTERS] for n in h.COICOP}
@@ -27,6 +35,7 @@ def test_failure_keeps_the_stored_file(tmp_path, monkeypatch):
         core.write(tmp_path / "data/processed" / f"{i}.json", json.dumps(
             {"derived": {"index_100": {"EL": [[q, 100.0] for q in QUARTERS]}}, "source_label_el": "s", "source_url": "u"}))
     monkeypatch.setattr(h, "price_indices", lambda: good)
+    monkeypatch.setattr(h, "full_time_pay", lambda _: {})
     assert h.update()["status"] == "ok"
     before = (tmp_path / "data/households/costs.json").read_bytes()
 

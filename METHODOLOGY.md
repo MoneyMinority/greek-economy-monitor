@@ -46,6 +46,7 @@ EA21 (fixed membership, with Bulgaria) is used where Eurostat back-calculates it
 - Wages are seasonally adjusted, prices are not, because Eurostat publishes no adjusted Greek HICP. In 2015-2019 and 2023-2025 the seasonal part of a quarter was at most about 1.1% for all prices, 1.4% for energy and 0.3% for food and rents. Differences of one or two points between bars mean nothing.
 - Energy prices already rose sharply in the last quarter of 2021, so the base year contains part of the crisis.
 - Rents are what sitting and new tenants pay on average, not the asking price of new contracts.
+- **The answer to "did wages beat prices?" depends on the measure.** Pay per hour (labour cost index) rose 26.8% from 2021 to 2025, prices 20.6%, but the average annual pay of a full-time employee (`nama_10_fte`) only 17.2%. The two have different sources and coverage; the reason for the gap has not been established. `full_time_pay` in the file holds the second measure, so that the page does not present the first as the whole truth.
 - Wages are gross pay per hour, an average for the economy. The comparison does not describe a particular household.
 
 ## Validation
