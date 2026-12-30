@@ -24,7 +24,7 @@ export const shown = RECESSIONS.filter((r) => r.from > START);
 
 /** For reading only. Neither the groups nor the order inside them say how well an indicator warned of a recession. */
 export const RISK_GROUPS = [
-  { id: "leading", name: "Πρώτα σημάδια" },
+  { id: "leading", name: "Πρόδρομες ενδείξεις" },
   { id: "real", name: "Πραγματική οικονομία" },
   { id: "financial", name: "Τράπεζες και αγορές" },
 ] as const;
@@ -33,7 +33,7 @@ interface Own extends Text { name: string; unit: Unit; growth?: boolean }
 
 const TEXTS: (Text | Own)[] = [
   { id: "building_permits", group: "leading", note: "νέες κατοικίες, μέσος όρος 3 μηνών σε σχέση με πέρυσι", worst: "min", read: "Σήμερα βγαίνουν πολύ λιγότερες άδειες από το 2007, οπότε μικρές αλλαγές δίνουν μεγάλα ποσοστά." },
-  { id: "economic_sentiment", group: "leading", note: "το 100 είναι ο μέσος όρος πολλών ετών", worst: "min", read: "Συνοψίζει τι λένε οι ελληνικές επιχειρήσεις και οι καταναλωτές. Βγαίνει κάθε μήνα, από τα πρώτα στοιχεία που έχουμε." },
+  { id: "economic_sentiment", group: "leading", note: "μακροχρόνιος μέσος όρος 100", worst: "min", read: "Συνοψίζει τι λένε οι ελληνικές επιχειρήσεις και οι καταναλωτές. Βγαίνει κάθε μήνα, από τα πρώτα στοιχεία που έχουμε." },
   { id: "consumer_confidence", group: "leading", note: "θετικές μείον αρνητικές απαντήσεις", worst: "min", read: "Στην Ελλάδα είναι σχεδόν πάντα κάτω από το μηδέν, και στα καλά χρόνια. Μετράει περισσότερο η πορεία παρά το πρόσημο." },
   { id: "real_gdp", group: "real", note: "σε σταθερές τιμές, σε σχέση με πέρυσι", worst: "min", read: "Μετράει το μέγεθος όλης της οικονομίας. Από αυτό υπολογίζουμε και τις υφέσεις που φαίνονται με γκρι. Βγαίνει κάθε τρίμηνο και αναθεωρείται." },
   { id: "employment", group: "real", note: "απασχολούμενοι, σε σχέση με πέρυσι", worst: "min", read: "Δείχνει αν οι εργαζόμενοι γίνονται περισσότεροι ή λιγότεροι." },

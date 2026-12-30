@@ -32,7 +32,7 @@ export const VERSUS: { id: string; note: string; tone?: Interpretation }[] = [
   { id: "employment", note: "αριθμός απασχολουμένων, σε σχέση με πέρυσι" },
   { id: "poverty_risk", note: "% του πληθυσμού (AROPE)" },
   { id: "unexpected_expense", note: "% του πληθυσμού", tone: "lower_is_favorable" },
-  { id: "housing_overburden", note: "% του πληθυσμού", tone: "lower_is_favorable" },
+  { id: "housing_overburden", note: "% του πληθυσμού με κόστος πάνω από το 40% του διαθέσιμου εισοδήματος", tone: "lower_is_favorable" },
 ];
 const SHARE = byId("poverty_risk").views[0]; // the same unit and survey
 

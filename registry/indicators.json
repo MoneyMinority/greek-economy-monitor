@@ -60,7 +60,7 @@
     },
     {
       "id": "gdp_per_capita_pps",
-      "name_el": "ΑΕΠ ανά κάτοικο (PPS)",
+      "name_el": "Κατά κεφαλήν ΑΕΠ (PPS)",
       "name_en": "GDP per capita in PPS, EU27 = 100",
       "category": "activity",
       "explanation_el": "Το ΑΕΠ που αντιστοιχεί σε κάθε κάτοικο, προσαρμοσμένο στις τιμές κάθε χώρας. Ο μέσος όρος της ΕΕ είναι 100.",
@@ -115,7 +115,7 @@
     },
     {
       "id": "actual_individual_consumption",
-      "name_el": "Κατανάλωση ανά κάτοικο (AIC)",
+      "name_el": "Πραγματική ατομική κατανάλωση (AIC)",
       "name_en": "Actual individual consumption per capita in PPS, EU27 = 100",
       "category": "activity",
       "explanation_el": "Τα αγαθά και οι υπηρεσίες που καταναλώνει κατά μέσο όρο κάθε κάτοικος, όποιος κι αν τα πληρώνει, προσαρμοσμένα στις τιμές κάθε χώρας. Ο μέσος όρος της ΕΕ είναι 100.",
