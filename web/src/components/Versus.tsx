@@ -4,7 +4,7 @@ import { judge, TONE_WORDS, type Interpretation, type Tone } from "../lib/compar
 import { FIRST, geoName } from "../lib/countries";
 import { info, series, type Geo } from "../lib/data";
 import { figure, num, signed, value, when } from "../lib/format";
-import { hardship } from "../lib/households";
+import { hardship, HARDSHIPS } from "../lib/households";
 import { byId, slug } from "../lib/indicators";
 import { href, useStored } from "../lib/navigation";
 import { Tip } from "./Tip";
@@ -27,22 +27,22 @@ export function pair(id: string, other: Geo = "EA") {
 }
 
 /** The rows and their order are the owner's choice, whatever they say about Greece. The last two come from the households page. */
-export const VERSUS: { id: string; name?: string; note: string; tone?: Interpretation }[] = [
-  { id: "youth_unemployment_rate", note: "% του εργατικού δυναμικού 15\u2060–\u206024 ετών" },
+export const VERSUS: { id: string; note: string; tone?: Interpretation }[] = [
+  { id: "youth_unemployment_rate", note: "% όσων είναι 15\u2060–\u206024 ετών και εργάζονται ή ψάχνουν δουλειά" },
   { id: "employment", note: "αριθμός απασχολουμένων, σε σχέση με πέρυσι" },
   { id: "poverty_risk", note: "% του πληθυσμού (AROPE)" },
-  { id: "unexpected_expense", name: "Αδυναμία κάλυψης έκτακτου εξόδου", note: "% του πληθυσμού", tone: "lower_is_favorable" },
-  { id: "housing_overburden", name: "Υπερβολικό κόστος στέγασης", note: "% του πληθυσμού με κόστος πάνω από το 40% του διαθέσιμου εισοδήματος", tone: "lower_is_favorable" },
+  { id: "unexpected_expense", note: "% του πληθυσμού", tone: "lower_is_favorable" },
+  { id: "housing_overburden", note: "% του πληθυσμού", tone: "lower_is_favorable" },
 ];
 const SHARE = byId("poverty_risk").views[0]; // the same unit and survey
 
 /** One row next to an area: the newest period and definition that both have. `other` is null when there is none, and the Greek value stands alone. */
-export function versusRow({ id, name, note, tone }: (typeof VERSUS)[number], geo: Geo): Gap | null {
+export function versusRow({ id, note, tone }: (typeof VERSUS)[number], geo: Geo): Gap | null {
   const share = hardship?.indicators[id], ind = share ? undefined : byId(id), spec = ind?.views[0] ?? SHARE;
   const s = share?.comparison[geo], x = share ? s && { p: s.period, el: s.el, ea: s.other } : pair(id, geo);
   const h = share ? { period: hardship!.year, value: share.values.EL?.[hardship!.year] } : info(id)?.headline_values.EL;
   if (!x && h?.value == null) return null;
-  return { id, name: name ?? ind!.name, href: ind ? href(slug(id)) : href("households", "hardship"), el: x ? x.el : h!.value!, other: x ? x.ea : null, decimals: spec.decimals,
+  return { id, name: ind?.name ?? HARDSHIPS.find((h) => h.id === id)!.name, href: ind ? href(slug(id)) : href("households", "hardship"), el: x ? x.el : h!.value!, other: x ? x.ea : null, decimals: spec.decimals,
     show: (v) => figure(v, spec), unit: (n) => (Math.abs(n) === 1 ? "ποσοστιαία μονάδα" : "ποσοστιαίες μονάδες"),
     tone: x ? judge(tone ?? ind?.comparison, x.el, x.ea) : undefined, note: `${note}, ${when(x ? x.p : h!.period, spec)}` };
 }

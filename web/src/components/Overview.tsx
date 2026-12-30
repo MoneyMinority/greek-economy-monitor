@@ -18,18 +18,18 @@ export const LEADS = ["real_gdp", "unemployment_rate", "hicp_inflation"];
 interface Fig { id: string; name?: string; note: string }
 export const HOUSEHOLDS: Fig[] = [
   { id: "real_income", note: "Ανά κάτοικο, σε σχέση με πέρυσι" },
-  { id: "household_saving_rate", note: "Ποσοστό του διαθέσιμου εισοδήματος" },
+  { id: "household_saving_rate", note: "Ποσοστό του εισοδήματος. Κάτω από το μηδέν, ξοδεύουν περισσότερα από όσα εισπράττουν." },
   { id: "house_prices", name: "Τιμές διαμερισμάτων", note: "Σε σχέση με πέρυσι" },
   { id: "food_inflation", note: "Σε σχέση με πέρυσι" },
 ];
 export const DEBT: Fig[] = [
   { id: "government_debt", note: "Ποσοστό του ΑΕΠ" },
-  { id: "current_account", note: "Ποσοστό του ΑΕΠ, τελευταίο 12μηνο" },
-  { id: "bond_spread", note: "Διαφορά από το γερμανικό 10ετές" },
+  { id: "current_account", note: "Όσα εισπράττουμε από το εξωτερικό μείον όσα πληρώνουμε, % του ΑΕΠ" },
+  { id: "bond_spread", note: "Πόσο ακριβότερα δανείζεται η Ελλάδα από τη Γερμανία" },
 ];
 export const LEADING: Fig[] = [
-  { id: "economic_sentiment", note: "Μακροχρόνιος μέσος όρος = 100" },
-  { id: "consumer_confidence", note: "Ισοζύγιο θετικών και αρνητικών απαντήσεων" },
+  { id: "economic_sentiment", note: "Το 100 είναι ο μέσος όρος πολλών ετών" },
+  { id: "consumer_confidence", note: "Θετικές μείον αρνητικές απαντήσεις" },
   { id: "building_permits", note: "Νέες κατοικίες, μέσος όρος 3 μηνών σε σχέση με πέρυσι" },
 ];
 /** Start of the two charts of pay. The households page opens at a year of its own, also the owner's choice. */
@@ -93,11 +93,11 @@ export function Overview() {
         <HouseholdsPart />
         <Convergence />
         <Versus />
-        <Part id="ov-debt" title="Χρέος, χρηματοδότηση και εξωτερικό ισοζύγιο" foot={<Sources ids={DEBT.map((d) => d.id)} />} to={href("charts", { view: "charts", category: "debt-external" })} link="Εξερεύνησε τους σχετικούς δείκτες">
+        <Part id="ov-debt" title="Χρέος, δανεισμός και συναλλαγές με το εξωτερικό" foot={<Sources ids={DEBT.map((d) => d.id)} />} to={href("charts", { view: "charts", category: "debt-external" })} link="Εξερεύνησε τους σχετικούς δείκτες">
           <div className="minis minis-3">{DEBT.map((d) => <History key={d.id} {...d} />)}</div>
         </Part>
-        <Part id="ov-leading" title="Τι δείχνουν οι πρόδρομες ενδείξεις;" foot="Οι δείκτες αποτυπώνουν την πρόσφατη οικονομική δραστηριότητα και τις προσδοκίες. Δεν αποτελούν πρόβλεψη ύφεσης." to={href("recession")} link={`Εξερεύνησε τους ${ROWS.length} δείκτες`}>
-          <div className="strip strip-3">{LEADING.map((f) => <Figure key={f.id} {...f} />)}</div>
+        <Part id="ov-leading" title="Τα πρώτα σημάδια για την πορεία της οικονομίας" foot="Οι δείκτες αποτυπώνουν την πρόσφατη οικονομική δραστηριότητα και τις προσδοκίες. Δεν αποτελούν πρόβλεψη ύφεσης." to={href("recession")} link={`Εξερεύνησε τους ${ROWS.length} δείκτες`}>
+          <div className="strip strip-3">{LEADING.map((f) => <Figure key={f.id} {...f} />)}{ARROWS}</div>
         </Part>
       </div>
     </>
@@ -123,6 +123,9 @@ function Sources({ ids }: { ids: string[] }) {
   return <>{names.length > 1 ? "Πηγές" : "Πηγή"}: {names.join(", ")}{all.some((f) => ours(f, f.headline)) && ". Υπολογισμοί MoneyMinority"}.</>;
 }
 
+/** Closes a row of figures. */
+const ARROWS = <p className="strip-note">Τα βέλη δείχνουν τη διαφορά από την προηγούμενη μέτρηση.</p>;
+
 /** The link in the name covers the whole figure. Only the explanation of the change lies above it. */
 function Figure({ id, name, note }: Fig) {
   const ind = byId(id), { last, spec } = headline(ind);
@@ -147,7 +150,7 @@ function HouseholdsPart() {
   return (
     <Part id="ov-households" title="Η οικονομία των νοικοκυριών" to={href("households")} link="Δες αναλυτικά τα Νοικοκυριά"
       foot={<>Μέσος μικτός ετήσιος μισθός πλήρους απασχόλησης. Οι μεταβολές εξαρτώνται από το έτος αφετηρίας. <Sources ids={[...HOUSEHOLDS.map((f) => f.id), "hicp_inflation"]} /></>}>
-      <div className="strip">{HOUSEHOLDS.map((f) => <Figure key={f.id} {...f} />)}</div>
+      <div className="strip">{HOUSEHOLDS.map((f) => <Figure key={f.id} {...f} />)}{ARROWS}</div>
       <PayCharts />
     </Part>
   );
@@ -173,7 +176,7 @@ function PayCharts() {
     <div className="minis minis-pay">
       <article className="mfig">
         <h3><a href={to}>Μισθοί και τιμές<span className="fig-go" aria-hidden="true">→</span></a></h3>
-        <p className="fig-note">Μεταβολή από το {base} έως το {end}</p>
+        <p className="fig-note">Μεταβολή από το {base} έως το {end}. Στο διάγραμμα, {base} = 100.</p>
         <p className="mfig-values"><span><b>{pc(pay)}</b> <span><i className="key key-EL" />Μέσος ετήσιος μισθός</span></span> <span><b>{pc(prices)}</b> <span><i className="key key-EA" />Τιμές</span></span></p>
         <ChartCanvas lazy input={inputs.both} className="mfig-canvas" label={`Δείκτης, ${base} = 100. Έως το ${end}: μέσος ετήσιος μισθός ${signed(pay, 1)}%, τιμές ${signed(prices, 1)}%.`} />
       </article>
@@ -193,7 +196,7 @@ function Convergence() {
   if (!c) return null;
   const end = barEnd(c.rows.map((r) => r.value)), at = (v: number) => `${(v / end) * 100}%`;
   return (
-    <Part id="ov-europe" title="Πόσο απέχουμε από την Ευρώπη;" sub={`Ανά κάτοικο σε μονάδες αγοραστικής δύναμης, ΕΕ = 100 · ${c.year}`} to={href("households", "living-standards")} link="Δες την ιστορική εξέλιξη"
+    <Part id="ov-europe" title="Πόσο απέχουμε από την Ευρώπη;" sub={`Ανά κάτοικο, με υπολογισμένες τις διαφορές στις τιμές των χωρών. Ο μέσος όρος της ΕΕ είναι 100. Στοιχεία ${c.year}.`} to={href("households", "living-standards")} link="Δες την ιστορική εξέλιξη"
       foot={<>Πηγή: {c.source && <a href={c.source.url} target="_blank" rel="noreferrer">Eurostat ({c.source.dataset})</a>}. {c.marks}</>}>
       <div className="conv">
         <p className="conv-row conv-top" aria-hidden="true"><span /><span className="conv-plot"><i style={{ left: at(100) }}>Μέσος όρος ΕΕ = 100</i></span><span /></p>

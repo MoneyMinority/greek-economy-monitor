@@ -7,6 +7,8 @@
 - The table of all indicators moved from the overview to `/charts/`, next to the charts, with one search and one topic filter for both. `#indicators` still opens it.
 - `hardship.json` has all EU countries, so that the country select has values for unexpected expenses and housing costs.
 - Links to places inside "Νοικοκυριά": `#living-standards`, `#hardship`. The tab still opens at 2021.
+- Plainer Greek across the site: names such as "ΑΕΠ ανά κάτοικο" and "Πρώτα σημάδια", explanations without technical terms, one name for the same figure on every tab. Definitions, codes and values are unchanged.
+- Overview: a line says what the arrows compare with, the pay chart names its base year, the spread axis has its unit.
 
 ## 2026-12-30, second phase
 

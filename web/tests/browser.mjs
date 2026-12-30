@@ -60,7 +60,7 @@ const checks = {
     ok("statements are aligned", await v.page.$$eval(".says button", (all) => [".say-num", ".say-foot"].every((s) => new Set(all.map((b) => Math.round(b.querySelector(s).getBoundingClientRect().top))).size === 1)));
     ok("main chart without ranges", (await v.page.$$(".lead-chart .seg")).length === 0);
     for (const n of [1, 2, 0]) { await v.page.evaluate((i) => document.querySelectorAll(".says button")[i].click(), n); ok(`statement ${n + 1} opens its chart`, await v.wait((i) => document.querySelectorAll(".says button")[i].getAttribute("aria-pressed") === "true" && document.querySelector(".lead-own").pathname.endsWith(["/real-gdp/", "/unemployment-rate/", "/hicp-inflation/"][i]), n)); }
-    ok("sections in order", JSON.stringify(await v.text(".overview .part > h2, .versus h2")).replace(/Ευρωζώνη[^"]*/, "Ευρωζώνη") === JSON.stringify(["Η οικονομία των νοικοκυριών", "Πόσο απέχουμε από την Ευρώπη;", "Ελλάδα και Ευρωζώνη", "Χρέος, χρηματοδότηση και εξωτερικό ισοζύγιο", "Τι δείχνουν οι πρόδρομες ενδείξεις;"]), await v.text(".overview .part > h2, .versus h2"));
+    ok("sections in order", JSON.stringify(await v.text(".overview .part > h2, .versus h2")).replace(/Ευρωζώνη[^"]*/, "Ευρωζώνη") === JSON.stringify(["Η οικονομία των νοικοκυριών", "Πόσο απέχουμε από την Ευρώπη;", "Ελλάδα και Ευρωζώνη", "Χρέος, δανεισμός και συναλλαγές με το εξωτερικό", "Τα πρώτα σημάδια για την πορεία της οικονομίας"]), await v.text(".overview .part > h2, .versus h2"));
     ok("figures", (await v.text(".fig h3 a")).map((t) => t.replace(/ ?→/, "")).join() === "Πραγματικό διαθέσιμο εισόδημα,Αποταμίευση νοικοκυριών,Τιμές διαμερισμάτων,Πληθωρισμός τροφίμων,Οικονομικό κλίμα,Καταναλωτική εμπιστοσύνη,Οικοδομικές άδειες", await v.text(".fig h3 a"));
     ok("small charts", (await v.text(".mfig h3 a")).map((t) => t.replace(/ ?→/, "")).join() === "Μισθοί και τιμές,Αγοραστική δύναμη μισθού,Δημόσιο χρέος,Ισοζύγιο τρεχουσών συναλλαγών,Spread ελληνικού 10ετούς", await v.text(".mfig h3 a"));
     ok("the start of the pay charts is written", (await v.text(".minis-pay .fig-note")).every((t) => t.includes("2009")));
@@ -69,7 +69,7 @@ const checks = {
     ok("bars match their figures", await v.page.$$eval(".conv-row:not(.conv-top)", (rows) => rows.length === 2 && rows.every((r) => { const plot = r.querySelector(".conv-plot").getBoundingClientRect(), bar = r.querySelector("b").getBoundingClientRect().width, hundred = r.querySelector(".conv-plot i").getBoundingClientRect().left - plot.left; return hundred > 0 && hundred <= plot.width && Math.abs((bar / hundred) * 100 - Number(r.querySelector(".conv-value").textContent)) < 1; })));
     const go = () => v.page.$$eval(".explore", (a) => a.map((x) => x.pathname.replace("/greek-economy", "") + x.hash));
     ok("last links", JSON.stringify(await go()) === JSON.stringify(["/charts/#view=charts", "/households/", "/households/#living-standards", "/charts/#view=charts", "/charts/#view=charts&category=debt-external", "/recession/"]), await go());
-    ok("rows", JSON.stringify(await v.page.$$eval(".versus .db-name a", (a) => a.map((x) => x.textContent))) === JSON.stringify(["Ανεργία νέων", "Απασχόληση", "Κίνδυνος φτώχειας ή κοινωνικού αποκλεισμού", "Αδυναμία κάλυψης έκτακτου εξόδου", "Υπερβολικό κόστος στέγασης"]), await v.text(".versus .db-name a"));
+    ok("rows", JSON.stringify(await v.page.$$eval(".versus .db-name a", (a) => a.map((x) => x.textContent))) === JSON.stringify(["Ανεργία νέων", "Απασχόληση", "Κίνδυνος φτώχειας ή κοινωνικού αποκλεισμού", "Δεν μπορούν να καλύψουν ένα έκτακτο έξοδο", "Στέγη που κοστίζει πάνω από το 40% του εισοδήματος"]), await v.text(".versus .db-name a"));
     ok("small charts are drawn when they come near", await v.page.$$eval(".mfig", (all) => all.at(-1).querySelector("canvas") === null));
     for (let i = 0; i < 5; i++) {
       await v.page.$$eval(".mfig-canvas", (c, n) => c[n].scrollIntoView({ block: "center" }), i); await v.wait((n) => document.querySelectorAll(".mfig-canvas")[n].querySelector("canvas"), i); await new Promise((r) => setTimeout(r, 300));
@@ -99,7 +99,7 @@ const checks = {
     await v.page.$eval(".fig .delta button", (e) => e.scrollIntoView({ block: "center" })); await new Promise((r) => setTimeout(r, 400)); // scrolling closes an explanation, so it has to end before the click
     await v.page.click(".fig .delta button"); ok("the change opens its explanation, not the page", (await v.wait(() => document.querySelector(".fig .tip-box.is-open"))) && !v.page.url().includes("real-income"));
     await v.page.keyboard.press("Escape");
-await v.page.click(".fig:nth-child(2) .fig-value"); ok("the whole figure is a link", v.page.url().endsWith("/household-saving-rate/"), v.page.url());
+await v.page.click(".fig:nth-child(2) .fig-value"); ok("the whole figure is a link", new URL(v.page.url()).pathname.endsWith("/household-saving-rate/"), v.page.url());
     await v.page.goBack(); ok("back to the overview", await v.wait(() => document.querySelector(".strip")));
     await v.done();
     const m = await visit("", 320, true);
@@ -171,7 +171,7 @@ await v.page.click(".fig:nth-child(2) .fig-value"); ok("the whole figure is a li
     for (const y of await years()) { await v.page.select(year, y); const t = await get(); ok(`yearly pay, ${y}: text and bars`, t.intro.startsWith(`Από το ${y} `) && fine(t, "ετήσιος μισθός"), t); }
     await v.page.select(year, "2015"); await payTo("Ωρομίσθιο");
     const hourly = await get();
-    ok("hourly pay moves text, rows, chart and address", hourly.intro.startsWith("Από το 2015 ") && fine(hourly, "ωρομίσθιο") && hourly.intro.includes("του μέσου ωρομισθίου") && hourly.b.every((x, i) => x !== later.b[i]) && (await v.text(".hh-chart h3"))[0].startsWith("Ωρομίσθιο και") && hourly.hash === "#pay=hourly&base=2015&compare=food", hourly);
+    ok("hourly pay moves text, rows, chart and address", hourly.intro.startsWith("Από το 2015 ") && fine(hourly, "ωρομίσθιο") && hourly.intro.includes("το μέσο ωρομίσθιο") && hourly.b.every((x, i) => x !== later.b[i]) && (await v.text(".hh-chart h3"))[0].startsWith("Ωρομίσθιο και") && hourly.hash === "#pay=hourly&base=2015&compare=food", hourly);
     const sources = async () => (await v.text(".hh-chart .main-foot p"))[0];
     ok("source follows the choice", !(await sources()).includes("ετήσιος μισθός"));
     for (let i = 0; i < 6; i++) await payTo(i % 2 ? "Ωρομίσθιο" : "Ετήσιος μισθός");
@@ -206,14 +206,14 @@ await v.page.click(".fig:nth-child(2) .fig-value"); ok("the whole figure is a li
     const tile = async (n) => (await v.text(`section:has(#hh-income) .tile:nth-child(${n})`))[0], shape = () => v.page.$eval("section:has(#hh-income)", (e) => e.offsetHeight);
     const real = await tile(1), saving = await tile(2), high = await shape();
     ok("real income first, with source and frequency", /ανά κάτοικο/.test(real) && /nasq_10_ki/.test(real) && /Τριμηνιαία στοιχεία/.test(real), real);
-    await press(v.page, "Διάμεσο"); const median = await tile(1);
+    await press(v.page, "Τυπικός κάτοικος"); const median = await tile(1);
     ok("the switch changes title, unit, value, source, frequency and link", /τυπικός κάτοικος/.test(median) && /ευρώ ανά έτος/.test(median) && /[\d.]+ € έρευνα \d{4}/.test(median) && /ilc_di03/.test(median) && /Ετήσια στοιχεία/.test(median) && (await v.page.$eval("section:has(#hh-income) .tile h3 a", (a) => a.pathname)).endsWith("/median-income/"), median);
     ok("saving stays as it is, and the page does not jump", (await tile(2)) === saving && Math.abs((await shape()) - high) <= 30, `${high} ${await shape()}`);
     await press(v.page, "Πραγματικό ανά κάτοικο"); ok("and back", (await tile(1)) === real);
     const hover = async (sel, x = 0.6) => { await v.page.$eval(sel, (e) => e.scrollIntoView({ block: "center" })); await new Promise((r) => setTimeout(r, 400)); const b = await (await v.page.$(sel)).boundingBox(); await v.page.mouse.move(b.x + b.width * x, b.y + b.height / 2, { steps: 4 }); await new Promise((r) => setTimeout(r, 300)); return (await v.text(`${sel} > div:last-child`))[0]; };
     const living = "section:has(#hh-living)";
-    ok("legend names indicators, not countries", JSON.stringify((await v.text(`${living} .keys span:not(.ref-key)`))) === JSON.stringify(["Κατά κεφαλήν ΑΕΠ (PPS)", "Πραγματική ατομική κατανάλωση (AIC)"]), await v.text(`${living} .keys span`));
-    ok("tooltip of the two lines", /^\d{4} \d+ Κα.* \d+ Κα/.test(await hover(`${living} .main-canvas`)), await hover(`${living} .main-canvas`));
+    ok("legend names indicators, not countries", JSON.stringify((await v.text(`${living} .keys span:not(.ref-key)`))) === JSON.stringify(["ΑΕΠ ανά κάτοικο (PPS)", "Κατανάλωση ανά κάτοικο (AIC)"]), await v.text(`${living} .keys span`));
+    ok("tooltip of the two lines", /^\d{4} \d+ ΑΕΠ.* \d+ Κα/.test(await hover(`${living} .main-canvas`)), await hover(`${living} .main-canvas`));
     ok("links to both indicators", JSON.stringify(await v.page.$$eval(`${living} .hh-links a`, (a) => a.map((x) => x.pathname.split("/").at(-2)))) === JSON.stringify(["gdp-per-capita-pps", "actual-individual-consumption"]));
     ok("tooltip names the survey and both areas", /έρευνα \d{4}.*%.*Ελλάδα.*%.*Ευρωζώνη/.test(await hover("section:has(#hh-shares) .tile:nth-child(2) .tile-canvas")), await hover("section:has(#hh-shares) .tile:nth-child(2) .tile-canvas"));
     const opened = () => v.page.$$eval(".db-name button", (b) => b.map((x) => x.getAttribute("aria-expanded")).join());
@@ -266,7 +266,7 @@ await v.page.click(".fig:nth-child(2) .fig-value"); ok("the whole figure is a li
   },
   async recession() {
     const v = await visit("recession/");
-    ok("14 rows in three groups", (await v.page.$$(".risk-row")).length === 14 && JSON.stringify(await v.text(".risk-list > h2")) === JSON.stringify(["Πρόδρομες ενδείξεις", "Πραγματική οικονομία", "Χρηματοπιστωτικές συνθήκες"]));
+    ok("14 rows in three groups", (await v.page.$$(".risk-row")).length === 14 && JSON.stringify(await v.text(".risk-list > h2")) === JSON.stringify(["Πρώτα σημάδια", "Πραγματική οικονομία", "Τράπεζες και αγορές"]));
     ok("intro", (await v.text(".lede"))[0].startsWith("Παρακολούθησε 14 οικονομικούς δείκτες"));
     ok("new name", (await v.text(".risk-name")).some((n) => n.startsWith("Ανεργία σε σχέση με το χαμηλό 12μήνου")) && !(await v.text("main"))[0].includes("Άνοδος της ανεργίας"));
     await v.page.click(".risk-row"); ok("a row opens its chart", await v.wait(() => document.querySelector(".risk-canvas canvas")));

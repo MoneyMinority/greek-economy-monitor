@@ -30,7 +30,7 @@ export interface Note { from: string; to: string; pick: "max" | "min"; text: str
 
 const pct = (view: Transformation, label: string, note: string, decimals = 1): ViewSpec => ({ view, label, unit: "percent", decimals, note, growth: label.startsWith("Σε σχέση με") });
 const YOY = "Σε σχέση με πέρυσι";
-const INDEX: ViewSpec = { view: "index_100", label: "Δείκτης 2021 = 100", unit: "index", decimals: 1, note: "δείκτης, μέσος όρος 2021 = 100, εποχικά διορθωμένος" };
+const INDEX: ViewSpec = { view: "index_100", label: "Δείκτης 2021 = 100", unit: "index", decimals: 1, note: "δείκτης, μέσος όρος 2021 = 100, χωρίς τις εποχικές διακυμάνσεις" };
 
 export const GROUPS: { id: string; name: string }[] = [
   { id: "activity", name: "Οικονομική δραστηριότητα" },
@@ -44,7 +44,7 @@ export const GROUPS: { id: string; name: string }[] = [
 
 /** Ready selections across topics, for links from the overview. They leave the topic of every indicator alone. */
 export const PRESETS: { id: string; name: string; ids: string[] }[] = [
-  { id: "debt-external", name: "Χρέος και εξωτερικό ισοζύγιο", ids: ["government_debt", "greek_10y_yield", "bond_spread", "current_account"] },
+  { id: "debt-external", name: "Χρέος και συναλλαγές με το εξωτερικό", ids: ["government_debt", "greek_10y_yield", "bond_spread", "current_account"] },
 ];
 export const isCategory = (id: string | undefined): id is string => id != null && [...GROUPS, ...PRESETS].some((c) => c.id === id);
 export const inCategory = (ind: Indicator, category: string) => !category || ind.group === category || Boolean(PRESETS.find((p) => p.id === category)?.ids.includes(ind.id));
@@ -56,14 +56,14 @@ export const INDICATORS: Indicator[] = [
   { id: "real_gdp", name: "Πραγματικό ΑΕΠ", short: "Ανάπτυξη ΑΕΠ", group: "activity", polarity: "up", comparison: "higher_is_favorable", change: "pp", axis: "zero",
     title: "Με τι ρυθμό αναπτύσσεται η οικονομία;", notes: [{ from: "2010-Q1", to: "2013-Q4", pick: "min", text: "Κρίση χρέους", side: "left", dy: 26 }, { from: "2020-Q1", to: "2020-Q4", pick: "min", text: "Πανδημία", side: "right", dy: -22 }],
     aliases: "gdp αναπτυξη ακαθαριστο",
-    views: [pct("yoy_pct", YOY, "μεταβολή σε σχέση με πέρυσι, σε σταθερές τιμές"), pct("qoq_pct", "Σε σχέση με το προηγούμενο τρίμηνο", "μεταβολή σε σχέση με το προηγούμενο τρίμηνο, σε σταθερές τιμές"), { ...INDEX, title: "Πώς εξελίσσεται το μέγεθος της οικονομίας;", note: "δείκτης σε σταθερές τιμές, μέσος όρος 2021 = 100, εποχικά διορθωμένος" }] },
-  { id: "gdp_per_capita_pps", name: "Κατά κεφαλήν ΑΕΠ (PPS)", short: "Κατά κεφαλήν ΑΕΠ", group: "activity", polarity: "up", change: "index", axis: "free", base: "EU27",
-    refLine: { at: 100, label: "ΕΕ = 100" }, title: "Πόσο απέχει η Ελλάδα από τον ευρωπαϊκό μέσο όρο;", subtitle: "Κατά κεφαλήν ΑΕΠ σε μονάδες αγοραστικής δύναμης, ΕΕ = 100",
-    related: ["real_gdp", "actual_individual_consumption", "real_income", "wages"], aliases: "gdp pps ακαθαριστο κατοικο αγοραστικη δυναμη συγκλιση ευρωπη εε μοναδες",
+    views: [pct("yoy_pct", YOY, "μεταβολή σε σχέση με πέρυσι, σε σταθερές τιμές"), pct("qoq_pct", "Σε σχέση με το προηγούμενο τρίμηνο", "μεταβολή σε σχέση με το προηγούμενο τρίμηνο, σε σταθερές τιμές"), { ...INDEX, title: "Πώς εξελίσσεται το μέγεθος της οικονομίας;", note: "δείκτης σε σταθερές τιμές, μέσος όρος 2021 = 100, χωρίς τις εποχικές διακυμάνσεις" }] },
+  { id: "gdp_per_capita_pps", name: "ΑΕΠ ανά κάτοικο (PPS)", short: "ΑΕΠ ανά κάτοικο", group: "activity", polarity: "up", change: "index", axis: "free", base: "EU27",
+    refLine: { at: 100, label: "ΕΕ = 100" }, title: "Πόσο απέχει η Ελλάδα από τον ευρωπαϊκό μέσο όρο;", subtitle: "ΑΕΠ ανά κάτοικο σε μονάδες αγοραστικής δύναμης, ΕΕ = 100",
+    related: ["real_gdp", "actual_individual_consumption", "real_income", "wages"], aliases: "gdp pps κατα κεφαλην ακαθαριστο κατοικο αγοραστικη δυναμη συγκλιση ευρωπη εε μοναδες",
     views: [{ view: "original", label: "ΕΕ = 100", unit: "index", decimals: 0, note: "σε μονάδες αγοραστικής δύναμης, ΕΕ = 100" }] },
-  { id: "actual_individual_consumption", name: "Πραγματική ατομική κατανάλωση (AIC)", short: "Ατομική κατανάλωση", group: "activity", polarity: "up", change: "index", axis: "free", base: "EU27",
-    refLine: { at: 100, label: "ΕΕ = 100" }, title: "Πόσο καταναλώνουν οι κάτοικοι της Ελλάδας σε σχέση με τους υπόλοιπους Ευρωπαίους;", subtitle: "Κατά κεφαλήν κατανάλωση σε μονάδες αγοραστικής δύναμης, ΕΕ = 100",
-    related: ["gdp_per_capita_pps", "median_income", "real_income"], aliases: "aic pps κατα κεφαλην βιοτικο επιπεδο αγοραστικη δυναμη ευρωπη εε μοναδες",
+  { id: "actual_individual_consumption", name: "Κατανάλωση ανά κάτοικο (AIC)", short: "Κατανάλωση ανά κάτοικο", group: "activity", polarity: "up", change: "index", axis: "free", base: "EU27",
+    refLine: { at: 100, label: "ΕΕ = 100" }, title: "Πόσο καταναλώνουν οι κάτοικοι της Ελλάδας σε σχέση με τους υπόλοιπους Ευρωπαίους;", subtitle: "Κατανάλωση ανά κάτοικο σε μονάδες αγοραστικής δύναμης, ΕΕ = 100",
+    related: ["gdp_per_capita_pps", "median_income", "real_income"], aliases: "aic pps πραγματικη ατομικη κατα κεφαλην βιοτικο επιπεδο αγοραστικη δυναμη ευρωπη εε μοναδες",
     views: [{ view: "original", label: "ΕΕ = 100", unit: "index", decimals: 0, note: "σε μονάδες αγοραστικής δύναμης, ΕΕ = 100" }] },
   { id: "industrial_production", name: "Βιομηχανική παραγωγή", short: "Βιομηχανία", group: "activity", polarity: "up", change: "pp", axis: "zero",
     title: "Αυξάνεται η βιομηχανική παραγωγή;", aliases: "μεταποιηση",
@@ -73,11 +73,11 @@ export const INDICATORS: Indicator[] = [
     views: [pct("yoy_pct", YOY, "μεταβολή όγκου σε σχέση με πέρυσι"), { ...INDEX, title: "Πώς εξελίσσεται η ποσότητα που αγοράζουμε;" }] },
   { id: "building_permits", name: "Οικοδομικές άδειες", short: "Οικοδομικές άδειες", group: "housing", polarity: "up", change: "pp", axis: "zero", clipSpikes: true,
     title: "Αυξάνονται οι άδειες για νέες κατοικίες;", aliases: "κατοικιες ακινητα",
-    views: [pct("yoy_pct_avg3", YOY, "νέες κατοικίες, μέσος όρος 3 μηνών σε σχέση με πέρυσι"), { ...INDEX, title: "Πώς εξελίσσονται οι άδειες για νέες κατοικίες;", note: "αριθμός νέων κατοικιών, δείκτης 2021 = 100, εποχικά διορθωμένος" }] },
+    views: [pct("yoy_pct_avg3", YOY, "νέες κατοικίες, μέσος όρος 3 μηνών σε σχέση με πέρυσι"), { ...INDEX, title: "Πώς εξελίσσονται οι άδειες για νέες κατοικίες;", note: "αριθμός νέων κατοικιών, δείκτης 2021 = 100, χωρίς τις εποχικές διακυμάνσεις" }] },
   { id: "unemployment_rate", name: "Ανεργία", short: "Ανεργία", group: "labour", polarity: "down", comparison: "lower_is_favorable", change: "pp", axis: "zero",
     title: "Πόσο υψηλή είναι η ανεργία;", notes: [{ from: "2010-01", to: "2016-12", pick: "max", text: "Κρίση χρέους", side: "right", dy: 0 }],
     aliases: "εργασια",
-    views: [pct("original", "Ποσοστό", "% του εργατικού δυναμικού, εποχικά διορθωμένο")] },
+    views: [pct("original", "Ποσοστό", "% του εργατικού δυναμικού, χωρίς τις εποχικές διακυμάνσεις")] },
   { id: "youth_unemployment_rate", name: "Ανεργία νέων", short: "Ανεργία νέων", group: "labour", polarity: "down", comparison: "lower_is_favorable", change: "pp", axis: "zero",
     title: "Πόσο υψηλή είναι η ανεργία των νέων;", aliases: "εργασια κατω 25",
     views: [pct("original", "Ποσοστό", "% του εργατικού δυναμικού κάτω των 25 ετών")] },
@@ -89,21 +89,21 @@ export const INDICATORS: Indicator[] = [
     views: [{ ...pct("original", "Ποσοστό του ΑΕΠ", "% του ΑΕΠ, σύνολο των τελευταίων τεσσάρων τριμήνων"), year: true }] },
   { id: "wages", name: "Ωρομίσθιο", short: "Ωρομίσθιο", counts: "μικτό", group: "households", polarity: "up", change: "pp", axis: "zero",
     title: "Πόσο αυξάνεται το ωρομίσθιο;", aliases: "μισθος μισθοι ανα ωρα ωριαιες αμοιβες αποδοχες εισοδημα",
-    views: [pct("yoy_pct", YOY, "μεταβολή μικτού ωρομισθίου σε σχέση με πέρυσι, χωρίς να αφαιρείται ο πληθωρισμός"), { ...INDEX, title: "Πώς εξελίσσεται το ωρομίσθιο;", note: "δείκτης μικτού ωρομισθίου, μέσος όρος 2021 = 100, εποχικά διορθωμένος" }] },
+    views: [pct("yoy_pct", YOY, "μεταβολή μικτού ωρομισθίου σε σχέση με πέρυσι, χωρίς να αφαιρείται ο πληθωρισμός"), { ...INDEX, title: "Πώς εξελίσσεται το ωρομίσθιο;", note: "δείκτης μικτού ωρομισθίου, μέσος όρος 2021 = 100, χωρίς τις εποχικές διακυμάνσεις" }] },
   { id: "real_income", name: "Πραγματικό διαθέσιμο εισόδημα", short: "Πραγματικό διαθέσιμο εισόδημα", counts: "ανά κάτοικο", group: "households", polarity: "up", comparison: "higher_is_favorable", change: "pp", axis: "zero",
     title: "Πόσο αλλάζει το εισόδημα των νοικοκυριών;", aliases: "εισοδημα αγοραστικη δυναμη νοικοκυρια",
-    views: [pct("yoy_pct", YOY, "μεταβολή ανά κάτοικο σε σχέση με πέρυσι, αφού αφαιρεθεί ο πληθωρισμός"), { ...INDEX, title: "Πώς εξελίσσεται το εισόδημα των νοικοκυριών;", note: "ανά κάτοικο, χωρίς τον πληθωρισμό, μέσος όρος 2021 = 100, εποχικά διορθωμένος" }] },
+    views: [pct("yoy_pct", YOY, "μεταβολή ανά κάτοικο σε σχέση με πέρυσι, αφού αφαιρεθεί ο πληθωρισμός"), { ...INDEX, title: "Πώς εξελίσσεται το εισόδημα των νοικοκυριών;", note: "ανά κάτοικο, χωρίς τον πληθωρισμό και τις εποχικές διακυμάνσεις, μέσος όρος 2021 = 100" }] },
   { id: "median_income", name: "Διάμεσο διαθέσιμο εισόδημα", short: "Διάμεσο εισόδημα", group: "households", polarity: "up", change: "eur", axis: "zero",
-    title: "Με τι εισόδημα ζει ο τυπικός κάτοικος της Ελλάδας;", subtitle: "Διάμεσο ισοδύναμο διαθέσιμο εισόδημα, ευρώ ανά έτος", caveat: INCOME_YEAR,
+    title: "Με τι εισόδημα ζει ο τυπικός κάτοικος της Ελλάδας;", subtitle: "Οι μισοί κάτοικοι έχουν μικρότερο εισόδημα και οι άλλοι μισοί μεγαλύτερο, σε ευρώ ανά έτος", caveat: INCOME_YEAR,
     related: ["real_income", "income_inequality", "poverty_risk", "actual_individual_consumption", "wages"], aliases: "διαμεση τυπικος μεσος silc ευρω νοικοκυρια φτωχεια",
     views: [{ view: "original", label: "Ευρώ ανά έτος", unit: "eur", decimals: 0, note: "ευρώ ανά ισοδύναμο ενήλικα και έτος, σε τρέχουσες τιμές", survey: true }] },
   { id: "household_saving_rate", name: "Αποταμίευση νοικοκυριών", short: "Αποταμίευση", counts: "% του εισοδήματος", group: "households", polarity: "neutral", comparison: "higher_is_favorable", change: "pp", axis: "zero",
     title: "Πόσο από το εισόδημά τους αποταμιεύουν τα νοικοκυριά;", aliases: "αποταμιευση καταθεσεις νοικοκυρια",
-    views: [pct("original", "Ποσοστό του εισοδήματος", "% του διαθέσιμου εισοδήματος, εποχικά διορθωμένο")] },
+    views: [pct("original", "Ποσοστό του εισοδήματος", "% του διαθέσιμου εισοδήματος, χωρίς τις εποχικές διακυμάνσεις")] },
   { id: "income_inequality", name: "Εισοδηματική ανισότητα", short: "Ανισότητα (Gini)", group: "households", polarity: "neutral", change: "index", axis: "zero",
-    title: "Πόσο άνισα κατανέμεται το εισόδημα;", subtitle: "Συντελεστής Gini ισοδύναμου διαθέσιμου εισοδήματος, από 0 έως 100", caveat: INCOME_YEAR,
+    title: "Πόσο άνισα κατανέμεται το εισόδημα;", subtitle: "Δείκτης Gini: το 0 σημαίνει απόλυτη ισότητα και το 100 τη μέγιστη ανισότητα", caveat: INCOME_YEAR,
     related: ["median_income", "poverty_risk", "real_income", "actual_individual_consumption"], aliases: "gini τζινι ανισοτητες κατανομη εισοδημα silc",
-    views: [{ view: "original", label: "Συντελεστής Gini", unit: "index", decimals: 1, note: "συντελεστής Gini, από 0 έως 100", survey: true }] },
+    views: [{ view: "original", label: "Δείκτης Gini", unit: "index", decimals: 1, note: "δείκτης Gini, από 0 έως 100", survey: true }] },
   { id: "poverty_risk", name: "Κίνδυνος φτώχειας ή κοινωνικού αποκλεισμού", short: "Κίνδυνος φτώχειας", group: "households", polarity: "down", comparison: "lower_is_favorable", change: "pp", axis: "zero",
     title: "Πόσοι κινδυνεύουν από φτώχεια ή κοινωνικό αποκλεισμό;", subtitle: "Ποσοστό του πληθυσμού, AROPE",
     caveat: `${INCOME_YEAR} Η σειρά αρχίζει το 2015, με τον ορισμό που ισχύει για τους στόχους της ΕΕ έως το 2030. Δεν ενώνεται με τον παλιότερο ορισμό.`,
@@ -128,10 +128,10 @@ export const INDICATORS: Indicator[] = [
     views: [pct("yoy_pct_avg3", YOY, "μέσος όρος 3 μηνών σε σχέση με πέρυσι"), { view: "rolling_sum_12", label: "Σύνολο 12 μηνών", unit: "nights", decimals: 1, note: "εκατομμύρια, σύνολο των τελευταίων 12 μηνών", title: "Πόσες νύχτες μένουν οι τουρίστες στην Ελλάδα;" }] },
   { id: "consumer_confidence", name: "Καταναλωτική εμπιστοσύνη", short: "Εμπιστοσύνη", group: "sentiment", polarity: "up", change: "pts", axis: "zero",
     title: "Πόση εμπιστοσύνη έχουν οι καταναλωτές;", aliases: "καταναλωτες",
-    views: [{ view: "original", label: "Ισοζύγιο", unit: "points", decimals: 1, note: "ισοζύγιο θετικών και αρνητικών απαντήσεων" }] },
+    views: [{ view: "original", label: "Ισοζύγιο", unit: "points", decimals: 1, note: "θετικές μείον αρνητικές απαντήσεις" }] },
   { id: "economic_sentiment", name: "Οικονομικό κλίμα", short: "Οικονομικό κλίμα", group: "sentiment", polarity: "up", change: "index", axis: "free",
     refLine: { at: 100, label: "Μέσος όρος 100" }, title: "Πώς βλέπουν την οικονομία επιχειρήσεις και καταναλωτές;", aliases: "esi",
-    views: [{ view: "original", label: "Δείκτης", unit: "index", decimals: 1, note: "δείκτης, μακροχρόνιος μέσος όρος = 100" }] },
+    views: [{ view: "original", label: "Δείκτης", unit: "index", decimals: 1, note: "δείκτης, το 100 είναι ο μέσος όρος πολλών ετών" }] },
   { id: "government_debt", name: "Δημόσιο χρέος", short: "Δημόσιο χρέος", group: "finance", polarity: "down", change: "pp", axis: "zero",
     title: "Πόσο υψηλό είναι το δημόσιο χρέος;", aliases: "κρατος αεπ",
     views: [pct("original", "Ποσοστό του ΑΕΠ", "% του ΑΕΠ")] },

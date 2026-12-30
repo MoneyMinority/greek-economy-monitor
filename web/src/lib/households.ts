@@ -19,8 +19,8 @@ export type Pay = "annual" | "hourly";
 type Series = Cost | "wages" | "salary";
 interface PayText { series: Series; name: string; note: string; subject: string; of: string; same: string }
 export const PAY: Record<Pay, PayText> = {
-  annual: { series: "salary", name: "Ετήσιος μισθός", note: "μέσος μικτός, πλήρους απασχόλησης", subject: "ο μέσος μικτός ετήσιος μισθός", of: "του μέσου μισθού", same: "παρέμεινε αμετάβλητος" },
-  hourly: { series: "wages", name: "Ωρομίσθιο", note: "μέσο μικτό, πριν από φόρους", subject: "το μέσο μικτό ωρομίσθιο", of: "του μέσου ωρομισθίου", same: "παρέμεινε αμετάβλητο" },
+  annual: { series: "salary", name: "Ετήσιος μισθός", note: "μέσος μικτός, πλήρους απασχόλησης", subject: "ο μέσος μικτός ετήσιος μισθός", of: "τον μέσο μισθό", same: "παρέμεινε αμετάβλητος" },
+  hourly: { series: "wages", name: "Ωρομίσθιο", note: "μέσο μικτό, πριν από φόρους", subject: "το μέσο μικτό ωρομίσθιο", of: "το μέσο ωρομίσθιο", same: "παρέμεινε αμετάβλητο" },
 };
 const isYear = (p: string) => /^\d{4}$/.test(p);
 const at = (id: Series, p: string) => costs?.values[id]?.[costs.periods.indexOf(p)] ?? null;
@@ -80,8 +80,9 @@ export function moved(v: number, [up, down, same]: Words): [string, string] {
 export function opening(pay: Pay, base: string, end: string, wage: number, prices: number): string[] {
   const x = PAY[pay], one = (same: string): Words => ["αυξήθηκε κατά ", "μειώθηκε κατά ", same];
   const [w, wn] = moved(wage, one(x.same)), [p, pn] = moved(prices, ["αυξήθηκαν κατά ", "μειώθηκαν κατά ", "παρέμειναν αμετάβλητες"]);
-  const [r, rn] = moved(realChange(wage, prices), one("παρέμεινε αμετάβλητη"));
-  return [`Από το ${base} έως το ${isYear(end) ? "" : "διάστημα "}${period(end)}, ${x.subject} στην Ελλάδα ${w}`, wn, `, ενώ οι τιμές ${p}`, pn, `. Συνυπολογίζοντας τον πληθωρισμό, η αγοραστική δύναμη ${x.of} ${r}`, rn, "."];
+  const real = realChange(wage, prices), [, rn] = moved(real, ["", "", ""]), then = `${x.of} του ${base}.`;
+  const when = isYear(end) ? `του ${end}` : `του διαστήματος ${period(end)}`;
+  return [`Από το ${base} έως το ${isYear(end) ? "" : "διάστημα "}${period(end)}, ${x.subject} στην Ελλάδα ${w}`, wn, `, ενώ οι τιμές ${p}`, pn, `. Με ${x.of} ${when} αγοράζεις ${rn ? "" : `όσα και με ${then}`}`, rn, rn && ` ${real > 0 ? "περισσότερα" : "λιγότερα"} από ό,τι με ${then}`];
 }
 
 /** One yearly share, from its first year. A year that is missing stays a gap. */
@@ -89,14 +90,14 @@ export const history = (id: string, geo: "EL" | "EA"): Point[] => toPoints(Objec
 export const hardship: Hardship | undefined = summary.hardship;
 /** Shares of the population. People living in such households, not households. */
 export const HARDSHIPS: { id: string; name: string; note: string }[] = [
-  { id: "unexpected_expense", name: "Έκτακτο έξοδο", note: "δεν μπορούν να το καλύψουν με δικά τους χρήματα" },
+  { id: "unexpected_expense", name: "Δεν μπορούν να καλύψουν ένα έκτακτο έξοδο", note: "με δικά τους χρήματα" },
   { id: "no_holiday", name: "Διακοπές", note: "δεν μπορούν να πληρώσουν μία εβδομάδα τον χρόνο" },
   { id: "utility_arrears", name: "Λογαριασμοί που καθυστέρησαν", note: "ρεύμα, νερό ή θέρμανση, έστω μία φορά σε 12 μήνες" },
-  { id: "housing_overburden", name: "Ακριβή στέγη", note: "παίρνει πάνω από το 40% του εισοδήματος" },
+  { id: "housing_overburden", name: "Στέγη που κοστίζει πάνω από το 40% του εισοδήματος", note: "πόσοι ζουν σε τέτοια νοικοκυριά" },
 ];
 
 /** Greece next to the EU average, which is 100: the two series behind the chart on this page and the bars on the overview. The keys pick the colours of the lines. */
-export const LIVING = [{ id: "gdp_per_capita_pps", key: "EL", name: "Κατά κεφαλήν ΑΕΠ" }, { id: "actual_individual_consumption", key: "second", name: "Κατανάλωση (AIC)" }];
+export const LIVING = [{ id: "gdp_per_capita_pps", key: "EL", name: "ΑΕΠ ανά κάτοικο" }, { id: "actual_individual_consumption", key: "second", name: "Κατανάλωση (AIC)" }];
 /** Both at the newest year they share. Null when one of them is missing. */
 export function convergence(): { year: string; rows: { id: string; value: number }[]; marks: string; source?: { url: string; dataset?: string } } | null {
   const all = LIVING.map((l) => new Map(series(l.id, "EL", "original").flatMap((p) => (p.v == null ? [] : [[p.p, p.v] as const]))));

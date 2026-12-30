@@ -69,7 +69,7 @@ export function buildOption(input: ChartInput, th: Theme, width: number, scale =
       ...(ind.base && ref ? { max: (v: { max: number }) => (v.max < ref.at + 5 ? ref.at + 10 : null) } : { max: spike?.limit }), ...(mini && ref?.at === 100 ? { interval: 40, min: (v: { min: number }) => 100 - 40 * Math.ceil((100 - v.min) / 40), max: (v: { max: number }) => 100 + 40 * Math.ceil((v.max - 100) / 40) } : {}), splitNumber: mini ? 2 : narrow ? 4 : 5,
       axisLine: { show: false }, axisTick: { show: false },
       splitLine: { lineStyle: { color: th.grid, width: scale } },
-      axisLabel: { color: th.muted, fontSize: fs, ...(th.inside ? { inside: true, margin: 0, verticalAlign: "bottom" as const, padding: [0, 0, 4 * scale, 0] } : {}), formatter: (v: number) => (spec.unit === "percent" ? `${num(v, Number.isInteger(v) ? 0 : 1)}%` : spec.unit === "nights" ? num(v / 1e6, 0) : num(v, Number.isInteger(v) ? 0 : 1)) },
+      axisLabel: { color: th.muted, fontSize: fs, ...(th.inside ? { inside: true, margin: 0, verticalAlign: "bottom" as const, padding: [0, 0, 4 * scale, 0] } : {}), formatter: (v: number) => (spec.unit === "percent" ? `${num(v, Number.isInteger(v) ? 0 : 1)}%` : spec.unit === "pp" ? `${num(v, Number.isInteger(v) ? 0 : 1)}\u00a0π.μ.` : spec.unit === "nights" ? num(v / 1e6, 0) : num(v, Number.isInteger(v) ? 0 : 1)) },
     },
     tooltip: {
       trigger: "axis", confine: !mini, ...(mini ? { position: above } : {}), backgroundColor: th.surface, borderColor: th.axis, borderWidth: 1, padding: [8, 12],
