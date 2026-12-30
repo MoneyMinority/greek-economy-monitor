@@ -148,6 +148,7 @@ Numbers go through `web/src/lib/format.ts`: `1.234,5`, `7,7%`, `−1,5%` with a 
 
 ## 8. Responsive
 
+- Phone spacing: 6 to 8 px between a name and its explanation, 10 to 18 px before the next element, 36 px on each side of a section line. Reading ease comes before page length.
 - Above 700 px: full table, three statements and the figures of a topic in a row. Between 701 and 1100 px ranges use short names (`10Ε`).
 - Up to 700 px: own layout. The tabs use short names ("Δείκτες", "Ύφεση") so that all four fit from 320 px; screen readers get the full ones. Statements stack, figures in two columns; each table row is name and value; the chart is full width; end labels move into the legend; controls are 44 px high.
 

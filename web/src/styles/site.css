@@ -237,3 +237,21 @@ button.hh-row .hh-name { padding-left: 26px; } button.hh-row .hh-name::before { 
   .overview .fig .fig-go { position: static; }
   .charts-find { display: block; margin-top: 12px; } .charts-find .seg { margin-left: -8px; } .charts-find .filters { margin-top: 8px; }
 }
+/* Reading room: a clear step between a title, its explanation and the next thing. */
+.main-chart figcaption div p, .tile h3 + p, .mfig h3 + .fig-note, .fig h3 + .fig-note { margin-top: 4px; }
+@container page (max-width: 700px) {
+  .page .main-chart figcaption div p, .page .tile h3 + p { margin-top: 8px; line-height: 1.5; } .main-chart .keys { margin-top: 12px; }
+  .say-text strong { margin-bottom: 6px; } .page .says button { padding: 18px 16px; } .says { gap: 12px; } .say-foot { margin-top: 10px; } .page .say-foot .say-go { display: block; padding-block: 4px; }
+  .overview .part, .overview .versus { margin-top: 36px; padding-top: 36px; } .part-sub { margin-top: 10px; line-height: 1.5; }
+  .overview .main-foot { margin-top: 18px; gap: 14px; } .main-foot > p { line-height: 1.55; } .overview .explore { padding-block: 10px; }
+  .overview .strip { padding-top: 24px; margin-bottom: -34px; gap: 0 24px; } .overview .fig { margin-bottom: 34px; } .overview .fig h3 + .fig-note { margin-top: 6px; } .overview .fig-value { margin-top: 8px; } .overview .fig-delta { margin-top: 4px; } .overview .fig-when { margin-top: 8px; }
+  .overview .strip-3 { margin-bottom: 0; padding-top: 12px; } .overview .strip-3 .fig { padding-block: 20px; margin-bottom: 0; } .overview .strip-3 .fig-value { margin-top: 0; } .overview .strip-3 .fig-delta { margin-top: 6px; }
+  .minis { gap: 36px; margin-top: 24px; } .minis-pay { margin-top: 32px; padding-top: 30px; } .mfig h3 + .fig-note { margin-top: 6px; } .mfig-values { margin-top: 12px; } .mfig .mfig-canvas { margin-top: 12px; }
+  .conv { margin-top: 18px; } .conv-row { row-gap: 12px; padding-block: 18px 20px; } .conv-row.conv-top { padding-block: 0; } .page h1 + .lede { margin-top: 12px; } .conv-row h3 small { margin-top: 5px; line-height: 1.4; }
+  .versus-keys { margin-top: 12px; } .db { margin-top: 18px; } .db-row:not(.db-top):not(.db-axis) { padding-block: 18px 12px; row-gap: 8px; } .db-name small { margin-top: 5px; line-height: 1.45; }
+  .hh .lede, .households .lede { line-height: 1.6; } .page button.hh-row, .page .hh-row { padding-block: 16px !important; row-gap: 10px; } .hh-name small { margin-top: 4px; line-height: 1.4; } .page .seg + .lede { margin-top: 18px; }
+  .page .tile > .tile-last { margin-top: 12px; } .page .tile > .tile-from { margin-top: 12px; line-height: 1.5; } .tile { padding-bottom: 44px; } .page .tile .tile-go { padding-block: 6px; }
+  .page button.risk-row { padding-block: 20px; row-gap: 14px; } .risk-row small { margin-top: 6px; line-height: 1.45; }
+  .filters { grid-template-columns: 1fr; gap: 10px; } .charts-find .filters { margin-top: 14px; } .charts-bar { margin-top: 14px; gap: 10px; }
+  .end-note { margin-top: 18px; line-height: 1.6; } .end-links { display: block; margin-top: 12px; font-size: 15px; } .end-links a { display: inline-block; padding-block: 8px; }
+}
