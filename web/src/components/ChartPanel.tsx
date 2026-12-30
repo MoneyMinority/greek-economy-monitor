@@ -7,6 +7,7 @@ import { period, value, when } from "../lib/format";
 import { addCountry, chosen, colourKey, FIRST, geoName, MAX_EXTRA, removeCountry, useSlots } from "../lib/countries";
 import { chartView, slug, subtitleOf, titleOf, type Indicator } from "../lib/indicators";
 import { href, keepInAddress, useStored } from "../lib/navigation";
+import { track } from "../lib/visits";
 import { ChartCanvas, LoadFailed } from "./ChartCanvas";
 import { RangeStrip } from "./Figures";
 import { Ranges } from "./Ranges";
@@ -79,6 +80,7 @@ function Panel({ ind, height, heading: Title = "h3", plain }: Props) {
   useEffect(() => () => clearTimeout(clear.current), []);
   const share = async () => {
     const ok = await copyText(new URL(href(slug(ind.id), choice), location.href).href);
+    if (ok) track("chart_link", { indicator: ind.id });
     setCopied(ok ? "Ο σύνδεσμος αντιγράφηκε" : "Η αντιγραφή δεν έγινε");
     clearTimeout(clear.current);
     clear.current = window.setTimeout(() => setCopied(""), 2500);
@@ -103,7 +105,7 @@ function Panel({ ind, height, heading: Title = "h3", plain }: Props) {
       })}
       {ind.refLine && spec === ind.views[0] && <span className="ref-key"><i className="key" aria-hidden="true" />{ind.refLine.label}</span>}
       {offered.length > 0 && extras.length < MAX_EXTRA && (
-        <select className="add-country" aria-label="Πρόσθεσε χώρα στη σύγκριση" value="" onPointerEnter={() => void loadCountries(ind.id).catch(() => {})} onChange={(e) => addCountry(e.target.value)}>
+        <select className="add-country" aria-label="Πρόσθεσε χώρα στη σύγκριση" value="" onPointerEnter={() => void loadCountries(ind.id).catch(() => {})} onChange={(e) => { addCountry(e.target.value); track("compare_country", { country: e.target.value, indicator: ind.id }); }}>
           <option value="">Πρόσθεσε χώρα</option>
           {FIRST.filter((c) => offered.includes(c) && !extras.includes(c)).map(option)}
           <optgroup label="Όλες οι άλλες">{offered.filter((c) => !FIRST.includes(c) && !extras.includes(c)).sort((a, b) => geoName(a).localeCompare(geoName(b), "el")).map(option)}</optgroup>
@@ -161,7 +163,7 @@ function Panel({ ind, height, heading: Title = "h3", plain }: Props) {
             <div className="actions">
               {document.fullscreenEnabled && <button type="button" className="full" onClick={() => void (document.fullscreenElement ? document.exitFullscreen() : root.current!.requestFullscreen())}>Πλήρης οθόνη</button>}
               <span className="share"><button type="button" onClick={share}>Κοινοποίηση</button><span role="status" className={copied ? "copied" : "sr-only"}>{copied}</span></span>
-              <button type="button" disabled={!rows.length} onClick={() => csv(ind, rows)}>CSV</button>
+              <button type="button" disabled={!rows.length} onClick={() => { csv(ind, rows); track("chart_csv", { indicator: ind.id }); }}>CSV</button>
               <button type="button" disabled={!rows.length} onClick={openExport}>Λήψη εικόνας</button>
             </div>
           </div>

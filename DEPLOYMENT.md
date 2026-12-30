@@ -64,7 +64,7 @@ A and B cannot both use `/greek-economy/`: a real folder hides the WordPress pag
 | LiteSpeed Cache | Caches WordPress pages only | Purge the page after changing the shortcode |
 | Cloudflare | Does not cache HTML on this site today. Keeps `assets/` for long, which is safe because names change. If a rule "Cache everything" is ever added, exclude `/greek-economy/` | Same |
 | Security plugins | May block JSON or unknown folders. Our data are inside `.js` files, so this is not expected | May block frames |
-| Analytics and ads | The site's Google Analytics and AdSense do not run here. Adding them needs the same cookie consent as the site | They run on the page around the frame |
+| Analytics and ads | Own code for Google Analytics, only after the reader agrees (below). AdSense does not run here | They run on the page around the frame |
 
 ## New data on the live page
 
@@ -87,6 +87,15 @@ git commit -m "Approve website version" .github/website-version && git push
 **Warning:** Hostinger deletes files that are not in the repository. The root directory must never be `public_html`, because WordPress itself would be deleted.
 
 **To stop it:** disconnect the repository in hPanel, or disable **Publish website** on GitHub. Uploading by hand still works.
+
+## Visits
+
+The page uses the Google Analytics property of moneyminority.com, so its visits appear next to those of the site, under paths that start with `/greek-economy/`. The code is `web/src/lib/visits.ts` and the question to the reader `web/src/components/Consent.tsx`.
+
+- Nothing loads from Google before the reader agrees. Both answers are kept for 180 days, and "Cookies" in the footer changes them. Advertising storage stays denied.
+- It works only on `moneyminority.com`, not in previews, tests or local copies.
+- Page views come from the property's setting **Page changes based on browser history events**. If somebody turns it off, only the first page of every visit is counted.
+- Events: `chart_image`, `chart_csv`, `chart_link`, `compare_country`, `household_choice`, with the parameters `indicator`, `country` and `choice`. The parameters appear in reports after they are registered in Analytics as custom dimensions (scope: event).
 
 ## What was tested
 

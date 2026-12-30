@@ -7,6 +7,7 @@ import { figure, num, signed, value, when } from "../lib/format";
 import { hardship, HARDSHIPS } from "../lib/households";
 import { byId, slug } from "../lib/indicators";
 import { href, useStored } from "../lib/navigation";
+import { track } from "../lib/visits";
 import { Tip } from "./Tip";
 
 /** Latest period that both have, so the comparison is like for like. */
@@ -115,7 +116,7 @@ export function Versus() {
   return (
     <section className={`versus${ea ? "" : " versus-country"}`} aria-labelledby="ov-versus">
       <div className="versus-head"><h2 id="ov-versus">Ελλάδα και {list.length > 0
-        ? <span className="versus-with">{name}<select aria-label="Σύγκριση της Ελλάδας με" value={other} onChange={(e) => setOther(e.target.value)}><option value="EA">Ευρωζώνη</option>{list.filter((g) => FIRST.includes(g)).map(option)}<optgroup label="Όλες οι άλλες">{rest.map(option)}</optgroup></select></span>
+        ? <span className="versus-with">{name}<select aria-label="Σύγκριση της Ελλάδας με" value={other} onChange={(e) => { setOther(e.target.value); track("compare_country", { country: e.target.value }); }}><option value="EA">Ευρωζώνη</option>{list.filter((g) => FIRST.includes(g)).map(option)}<optgroup label="Όλες οι άλλες">{rest.map(option)}</optgroup></select></span>
         : name}</h2>
         <Tip label="Πώς διαβάζεται το διάγραμμα;" tip={<>
           <span>Κάθε τελεία αντιστοιχεί στην τιμή ενός δείκτη. Η γραμμή δείχνει τη διαφορά μεταξύ της Ελλάδας και της επιλεγμένης χώρας ή περιοχής.</span>

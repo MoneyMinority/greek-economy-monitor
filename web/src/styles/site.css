@@ -260,3 +260,9 @@ button.hh-row .hh-name { padding-left: 26px; } button.hh-row .hh-name::before { 
 /* A new country moves the dots. The bars of the households page move in lib/glide.ts. */
 .db-line, .db-plot > .dot { transition: left .6s cubic-bezier(.3, .7, .2, 1), width .6s cubic-bezier(.3, .7, .2, 1); }
 @media (prefers-reduced-motion: reduce) { .page .db-line, .page .db-plot > .dot { transition: none; } }
+/* Question about cookies: over the end of the page, the two answers alike. */
+.consent { position: fixed; inset: auto 0 0; z-index: 10; background: var(--page); border-top: 1px solid var(--axis); font-size: 15px; line-height: 1.5; } .consent .wrap { display: flex; align-items: center; justify-content: space-between; gap: 12px 40px; padding-block: 16px; }
+.consent p { max-width: 78ch; } .consent strong { font-weight: 600; } .page .consent a { text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; white-space: nowrap; }
+.consent-answers { display: flex; flex: none; gap: 12px; } .page .consent-answers button { min-width: 130px; height: 44px; padding-inline: 16px; background: var(--page); border: 1px solid var(--ink); border-radius: var(--radius); font-weight: 600; } .page .consent-answers button:hover { background: var(--tint); }
+.page .end-links button { padding: 0; background: none; border: 0; }
+@container page (max-width: 700px) { .consent { font-size: 14px; } .consent .wrap { display: block; padding-block: 12px 14px; } .consent-answers { margin-top: 10px; } .page .consent-answers button { flex: 1; min-width: 0; } .page .end-links button { padding-block: 8px; } .end-links { white-space: normal; } }

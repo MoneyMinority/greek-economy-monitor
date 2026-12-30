@@ -9,6 +9,7 @@ import { geoName } from "../lib/countries";
 import { useGlide } from "../lib/glide";
 import { byId, slug } from "../lib/indicators";
 import { href, keepInAddress, useStored } from "../lib/navigation";
+import { track } from "../lib/visits";
 import { ChartCanvas } from "./ChartCanvas";
 import { Tile } from "./Charts";
 import { usePopover } from "./Tip";
@@ -124,11 +125,11 @@ function WagesAndPrices() {
     <section className="hh" aria-labelledby="hh-costs">
       <h2 id="hh-costs">Τι αυξήθηκε περισσότερο; Οι μισθοί ή οι τιμές;</h2>
       <div className="seg hh-pay" role="group" aria-label="Ποιος μισθός συγκρίνεται με τις τιμές">
-        {PAYS.map((p) => <button key={p} type="button" aria-pressed={p === pay} onClick={() => setPay(p)}>{PAY[p].name}</button>)}
+        {PAYS.map((p) => <button key={p} type="button" aria-pressed={p === pay} onClick={() => { setPay(p); track("household_choice", { choice: p }); }}>{PAY[p].name}</button>)}
       </div>
       <p className="lede" aria-live="polite">{opening(pay, base, end, wages, prices).map((t, i) => (i % 2 ? <strong key={i}>{t}</strong> : t))}</p>
       <div className="hh-base">
-        <p>Μεταβολή από το <span className="pick">{base}<select aria-label="Έτος αφετηρίας" value={base} onChange={(e) => setBase(e.target.value)}>
+        <p>Μεταβολή από το <span className="pick">{base}<select aria-label="Έτος αφετηρίας" value={base} onChange={(e) => { setBase(e.target.value); track("household_choice", { choice: e.target.value }); }}>
           {offered.map(([y, why]) => <option key={y} value={y}>{why ? `${y} — ${why}` : y}</option>)}
           <optgroup label="Άλλο έτος">{others.map((y) => <option key={y} value={y}>{y}</option>)}</optgroup>
         </select></span></p>
