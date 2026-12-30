@@ -11,6 +11,7 @@ cd web
 npm install
 npm run dev            # http://localhost:5173, updates while you edit
 npm test               # checks that the site shows what the pipeline calculated
+npm run test:browser   # after a build: widths, links, filters and downloads in Chrome
 npm run build          # dist/, ready for /greek-economy/
 npm run preview        # shows dist/ at http://localhost:4173/greek-economy/
 npm run build:single   # dist-single/index.html, one file that opens with a double click
@@ -27,9 +28,12 @@ Another folder on the server: `BASE_PATH=/other/ npm run build`. New data needs 
 | `/greek-economy/charts/`, `households/`, `recession/` | The other tabs |
 | `/greek-economy/methodology/` | Sources and rules |
 | `/greek-economy/real-gdp/` | One indicator: the ID with hyphens |
-| `/greek-economy/real-gdp/#DE-IT` | The same, compared with Germany and Italy |
+| `/greek-economy/real-gdp/#countries=EL,DE,IT&range=20y` | The same with the reader's choices |
+| `/greek-economy/households/#base=2015&compare=food` | Households from 2015, food next to pay |
 
-Each address is a real file, `dist/<view>/index.html`, written by `prerender.mjs` with its own text, title and description (`src/lib/pages.ts`). WordPress therefore does not have to route anything below the folder. Links are made with `href()` in `src/lib/navigation.ts`. The first addresses were hashes (`#real-gdp/DE-IT`, `#economy`); they still open the right view. The one-file version keeps hashes, because it has no folders.
+Choices on an indicator page: `countries` (EL, EA, EU27 and EU codes, up to four besides Greece and the euro area), `range` (`1y`, `3y`, `5y`, `10y`, `20y`, `all`) or `from` and `to` (years), `view` (`yoy`, `yoy-3m`, `qoq`, `index`, `sum-12m`, `level`), `show=table`. They sit after `#`, so the server needs no rules. `src/lib/share.ts` writes and checks them; a part that makes no sense is dropped. A link without fixed years always shows the newest data.
+
+Each address is a real file, `dist/<view>/index.html`, written by `prerender.mjs` with its own text, title and description (`src/lib/pages.ts`). WordPress therefore does not have to route anything below the folder. Links are made with `href()` in `src/lib/navigation.ts`. Older forms still open the right view: `/greek-economy/#real-gdp/DE-IT`, `#economy` and `/greek-economy/real-gdp/#DE-IT`. `/greek-economy/#real-gdp?countries=EL,DE` works too. The one-file version keeps hashes, because it has no folders.
 
 `dist/sitemap.xml` lists all the addresses.
 
@@ -40,6 +44,8 @@ Each address is a real file, `dist/<view>/index.html`, written by `prerender.mjs
 | `data-summary.ts` | Build step. Puts headline values and recent history into `index.html` and the full series into `dist/data/`. Calculates nothing |
 | `src/lib/data.ts` | Reads the summary, loads a full series when an indicator opens, detects late releases |
 | `src/lib/navigation.ts` | Addresses, back links, scroll position, and choices that survive a visit to another view |
+| `src/lib/share.ts` | Choices in shared links |
+| `src/lib/households.ts` | Pay and prices from any base year |
 | `src/lib/about.ts` | "Τι σημαίνει αυτός ο δείκτης;", 60 to 100 words per indicator |
 | `src/lib/countries.ts` | Countries the reader adds: names, order, colours. Data in `../data/processed/countries` |
 | `src/lib/indicators.ts` | Greek names, titles, views, good or bad direction |

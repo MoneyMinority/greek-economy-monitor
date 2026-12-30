@@ -5,7 +5,7 @@ import * as echarts from "echarts/core";
 import { CanvasRenderer } from "echarts/renderers";
 import { chartSeries, spikeLimit, type ChartInput } from "./chart-data";
 import { END, type Geo } from "./data";
-import { num, period, value, when } from "./format";
+import { drawn, num, period, value, when } from "./format";
 import { chosen, colourKey, geoName } from "./countries";
 
 echarts.use([LineChart, GridComponent, MarkAreaComponent, MarkLineComponent, GraphicComponent, TooltipComponent, CanvasRenderer]);
@@ -74,7 +74,7 @@ export function buildOption(input: ChartInput, th: Theme, width: number, scale =
         const head = document.createElement("div");
         head.style.cssText = `font-size:12px;color:${th.muted};margin-bottom:4px`;
         const p = names.get(rows[0]?.value[0]);
-        head.textContent = p ? (ind.step ? `Από ${period(p, true)}` : when(p, spec, true)) : "";
+        head.textContent = p ? (ind.step ? `Από ${period(p)}` : when(p, spec)) : "";
         box.append(head);
         for (const r of rows) {
           const row = document.createElement("div");
@@ -162,7 +162,7 @@ function noteShapes(chart: echarts.ECharts, input: ChartInput, th: Theme, width:
     if (!w.length || w[0].p > n.from && el.pts[0].p > n.from) return [];
     const x = w.reduce((a, b) => ((n.pick === "max" ? b.v! > a.v! : b.v! < a.v!) ? b : a));
     const [cx, cy] = at(x.t, x.v!);
-    const second = `${value(x.v, input.spec.unit, input.spec.decimals)}, ${period(x.p)}`;
+    const second = `${value(x.v, input.spec.unit, input.spec.decimals)}, ${drawn(period(x.p))}`;
     const wide = Math.max(n.text.length * 8.4, second.length * 7.4) * k;
     const side = n.side === "left" ? -1 : 1, base = narrow ? 30 : 46;
     const spots = [base, base * 1.8, base * 3].flatMap((r) => [side, -side].flatMap((dir) => [n.dy, 0, 26, -26, 60, -60].map((dy) => ({ dir, tx: cx + dir * r * k, ty: cy + dy * k }))));

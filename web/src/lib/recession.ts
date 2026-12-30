@@ -1,5 +1,5 @@
 /**
- * The recession page: one plain list of indicators for Greece. The page describes and never predicts, so it has no threshold, signal or
+ * The recession page: indicators for Greece in three groups by kind. The page describes and never predicts, so it has no threshold, signal or
  * probability. The pipeline writes every value.
  */
 import summary from "virtual:data-summary";
@@ -22,29 +22,35 @@ export const RECESSIONS: Shade[] = (monitor?.recessions ?? []).map((r) => {
 });
 export const shown = RECESSIONS.filter((r) => r.from > START);
 
-interface Text { id: string; /** Under the name: what the number counts. */ note: string; /** Opens with the chart. */ read: string; /** Which end is bad. */ worst: "min" | "max" }
+/** For reading only. Neither the groups nor the order inside them say how well an indicator warned of a recession. */
+export const RISK_GROUPS = [
+  { id: "leading", name: "Πρόδρομες ενδείξεις" },
+  { id: "real", name: "Πραγματική οικονομία" },
+  { id: "financial", name: "Χρηματοπιστωτικές συνθήκες" },
+] as const;
+interface Text { id: string; group: (typeof RISK_GROUPS)[number]["id"]; /** Under the name: what the number counts. */ note: string; /** Opens with the chart. */ read: string; /** Which end is bad. */ worst: "min" | "max" }
 interface Own extends Text { name: string; unit: Unit; growth?: boolean }
 
 const TEXTS: (Text | Own)[] = [
-  { id: "real_gdp", note: "σε σταθερές τιμές, σε σχέση με πέρυσι", worst: "min", read: "Μετράει το μέγεθος όλης της οικονομίας. Από αυτό υπολογίζουμε και τις υφέσεις που φαίνονται με γκρι. Βγαίνει κάθε τρίμηνο και αναθεωρείται." },
-  { id: "employment", note: "απασχολούμενοι, σε σχέση με πέρυσι", worst: "min", read: "Δείχνει αν οι εργαζόμενοι γίνονται περισσότεροι ή λιγότεροι." },
-  { id: "unemployment_rise", name: "Άνοδος της ανεργίας", unit: "pp", growth: true, worst: "max", note: "πάνω από το χαμηλότερο σημείο του προηγούμενου έτους",
-    read: "Συγκρίνει την ανεργία με το πρόσφατο χαμηλό της, με μέσους όρους τριών μηνών. Στις ΗΠΑ το +0,5 θεωρείται σήμα ύφεσης, αλλά στην Ελλάδα έδωσε λάθος συναγερμό το 2023 και το 2024." },
-  { id: "real_income", note: "ανά κάτοικο, σε σχέση με πέρυσι", worst: "min", read: "Είναι όσα μένουν στα νοικοκυριά μετά τους φόρους, χωρίς τον πληθωρισμό. Περιλαμβάνει και συντάξεις και επιδόματα." },
-  { id: "retail_sales_volume", note: "χωρίς τον πληθωρισμό, σε σχέση με πέρυσι", worst: "min", read: "Δείχνει αν αγοράζουμε περισσότερα ή λιγότερα προϊόντα." },
-  { id: "industrial_production", note: "όγκος, σε σχέση με πέρυσι", worst: "min", read: "Δείχνει πόσο παράγει η βιομηχανία. Αλλάζει πολύ από μήνα σε μήνα." },
-  { id: "profits", name: "Κέρδη επιχειρήσεων", unit: "percent", growth: true, worst: "min", note: "πριν από τόκους, φόρους και αποσβέσεις, σε σχέση με πέρυσι",
+  { id: "building_permits", group: "leading", note: "νέες κατοικίες, μέσος όρος 3 μηνών σε σχέση με πέρυσι", worst: "min", read: "Σήμερα βγαίνουν πολύ λιγότερες άδειες από το 2007, οπότε μικρές αλλαγές δίνουν μεγάλα ποσοστά." },
+  { id: "economic_sentiment", group: "leading", note: "μακροχρόνιος μέσος όρος 100", worst: "min", read: "Συνοψίζει τι λένε οι ελληνικές επιχειρήσεις και οι καταναλωτές. Βγαίνει κάθε μήνα, από τα πρώτα στοιχεία που έχουμε." },
+  { id: "consumer_confidence", group: "leading", note: "θετικές μείον αρνητικές απαντήσεις", worst: "min", read: "Στην Ελλάδα είναι σχεδόν πάντα κάτω από το μηδέν, και στα καλά χρόνια. Μετράει περισσότερο η πορεία παρά το πρόσημο." },
+  { id: "real_gdp", group: "real", note: "σε σταθερές τιμές, σε σχέση με πέρυσι", worst: "min", read: "Μετράει το μέγεθος όλης της οικονομίας. Από αυτό υπολογίζουμε και τις υφέσεις που φαίνονται με γκρι. Βγαίνει κάθε τρίμηνο και αναθεωρείται." },
+  { id: "employment", group: "real", note: "απασχολούμενοι, σε σχέση με πέρυσι", worst: "min", read: "Δείχνει αν οι εργαζόμενοι γίνονται περισσότεροι ή λιγότεροι." },
+  { id: "unemployment_rise", group: "real", name: "Ανεργία σε σχέση με το χαμηλό 12μήνου", unit: "pp", growth: true, worst: "max", note: "μέσος όρος 3 μηνών μείον τον χαμηλότερο των 12 προηγούμενων μηνών",
+    read: "Παίρνουμε τον μέσο όρο της ανεργίας σε τρεις μήνες και αφαιρούμε τον χαμηλότερο τέτοιο μέσο όρο των 12 προηγούμενων μηνών. Αν ο αριθμός είναι αρνητικός, η ανεργία έπεσε κάτω από εκείνο το χαμηλό. Στις ΗΠΑ το +0,5 θεωρείται σήμα ύφεσης, αλλά στην Ελλάδα έδωσε λάθος συναγερμό το 2023 και το 2024." },
+  { id: "real_income", group: "real", note: "ανά κάτοικο, σε σχέση με πέρυσι", worst: "min", read: "Είναι όσα μένουν στα νοικοκυριά μετά τους φόρους, χωρίς τον πληθωρισμό. Περιλαμβάνει και συντάξεις και επιδόματα." },
+  { id: "retail_sales_volume", group: "real", note: "χωρίς τον πληθωρισμό, σε σχέση με πέρυσι", worst: "min", read: "Δείχνει αν αγοράζουμε περισσότερα ή λιγότερα προϊόντα." },
+  { id: "industrial_production", group: "real", note: "όγκος, σε σχέση με πέρυσι", worst: "min", read: "Δείχνει πόσο παράγει η βιομηχανία. Αλλάζει πολύ από μήνα σε μήνα." },
+  { id: "profits", group: "real", name: "Κέρδη επιχειρήσεων", unit: "percent", growth: true, worst: "min", note: "πριν από τόκους, φόρους και αποσβέσεις, σε σχέση με πέρυσι",
     read: "Είναι το λειτουργικό πλεόνασμα των εταιρειών, εκτός από τις τράπεζες και τις ασφαλιστικές. Ο πληθωρισμός δεν έχει αφαιρεθεί." },
-  { id: "building_permits", note: "νέες κατοικίες, μέσος όρος 3 μηνών σε σχέση με πέρυσι", worst: "min", read: "Σήμερα βγαίνουν πολύ λιγότερες άδειες από το 2007, οπότε μικρές αλλαγές δίνουν μεγάλα ποσοστά." },
-  { id: "economic_sentiment", note: "μακροχρόνιος μέσος όρος 100", worst: "min", read: "Συνοψίζει τι λένε οι ελληνικές επιχειρήσεις και οι καταναλωτές. Βγαίνει κάθε μήνα, από τα πρώτα στοιχεία που έχουμε." },
-  { id: "consumer_confidence", note: "θετικές μείον αρνητικές απαντήσεις", worst: "min", read: "Στην Ελλάδα είναι σχεδόν πάντα κάτω από το μηδέν, και στα καλά χρόνια. Μετράει περισσότερο η πορεία παρά το πρόσημο." },
-  { id: "credit_growth", name: "Τραπεζικά δάνεια", unit: "percent", growth: true, worst: "min", note: "δάνεια στον ιδιωτικό τομέα, σε σχέση με πέρυσι",
+  { id: "credit_growth", group: "financial", name: "Τραπεζικά δάνεια", unit: "percent", growth: true, worst: "min", note: "δάνεια στον ιδιωτικό τομέα, σε σχέση με πέρυσι",
     read: "Δείχνει αν τα δάνεια σε επιχειρήσεις και νοικοκυριά αυξάνονται ή μειώνονται. Στην κρίση χρέους άρχισαν να μειώνονται αργά, ενώ η ύφεση είχε ήδη προχωρήσει." },
-  { id: "lending_standards", name: "Πόσο δύσκολα δανείζουν οι τράπεζες", unit: "percent", growth: true, worst: "max", note: "τράπεζες που έγιναν αυστηρότερες μείον όσες χαλάρωσαν",
+  { id: "lending_standards", group: "financial", name: "Πόσο δύσκολα δανείζουν οι τράπεζες", unit: "percent", growth: true, worst: "max", note: "τράπεζες που έγιναν αυστηρότερες μείον όσες χαλάρωσαν",
     read: "Αφορά δάνεια σε επιχειρήσεις. Πάνω από το μηδέν, περισσότερες τράπεζες έγιναν αυστηρότερες. Στην έρευνα απαντούν λίγες ελληνικές τράπεζες, οπότε η τιμή αλλάζει απότομα." },
-  { id: "financial_stress", name: "Πίεση στις αγορές", unit: "index", worst: "max", note: "δείκτης της ΕΚΤ για την Ελλάδα, από 0 έως 1",
+  { id: "financial_stress", group: "financial", name: "Πίεση στις αγορές", unit: "index", worst: "max", note: "δείκτης της ΕΚΤ για την Ελλάδα, από 0 έως 1",
     read: "Μετράει την αναταραχή σε μετοχές, ομόλογα και συνάλλαγμα. Στην Ελλάδα ανέβηκε πολύ στην κρίση χρέους, το 2015 και στην πανδημία." },
-  { id: "bond_spread", note: "ελληνικό 10ετές μείον γερμανικό", worst: "max", read: "Δείχνει πόσο πρόσθετο ρίσκο βλέπουν οι επενδυτές στην Ελλάδα. Ήταν στο κέντρο της κρίσης χρέους." },
+  { id: "bond_spread", group: "financial", note: "ελληνικό 10ετές μείον γερμανικό", worst: "max", read: "Δείχνει πόσο πρόσθετο ρίσκο βλέπουν οι επενδυτές στην Ελλάδα. Ήταν στο κέντρο της κρίσης χρέους." },
 ];
 
 export interface Row extends Text { name: string; ind: Indicator; geo: Geo; pts: Point[]; last: { p: string; v: number }; source: { label: string; url: string }; computed: boolean; /** Address of its own page, when it is one of the site's indicators. */ page?: string }

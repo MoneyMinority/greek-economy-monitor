@@ -83,7 +83,8 @@ def build(series, sources, now):
     lookup = {n: dict(series[n]) for n in ORDER}
     period = min(max(v) for v in lookup.values())
     periods = sorted({p for v in lookup.values() for p in v if START <= p <= period})
-    values = {n: [None if p not in v else round(v[p], 2) for p in periods] for n, v in lookup.items()}
+    # Six decimals: the page measures changes from any base year, and two would move the first decimal it shows.
+    values = {n: [None if p not in v else round(v[p], 6) for p in periods] for n, v in lookup.items()}
     return {"base": BASE_YEAR, "period": period, "periods": periods, "values": values,
             "change": {n: round(v[period] - 100, 1) for n, v in lookup.items()}, "sources": sources, "retrieved_at": now}
 

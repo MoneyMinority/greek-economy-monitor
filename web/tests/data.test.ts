@@ -5,18 +5,18 @@ import { info, isOverdue, lastPoint, load, loadCountries, series, toPoints, type
 import { readFileSync } from "node:fs";
 import { addCountry, chosen, colourKey, COUNTRY_NAME, geoName, removeCountry, setCountries } from "../src/lib/countries";
 import { num, period, signed, value, when } from "../src/lib/format";
-import { bySlug, INDICATORS, slug } from "../src/lib/indicators";
+import { bySlug, byId, chartView, GROUPS, INDICATORS, slug } from "../src/lib/indicators";
 import type { Transformation } from "../src/lib/types";
 import { headline } from "../src/components/Figures";
-import { LEADS, statement } from "../src/components/Overview";
-import { comparable, pair } from "../src/components/Versus";
+import { LEADS, statement, STRIP } from "../src/components/Overview";
+import { comparable, pair, VERSUS } from "../src/components/Versus";
 import { pace } from "../src/components/Figures";
-import { verdict } from "../src/components/Households";
-import { COSTS, costs, HARDSHIPS, hardship, line } from "../src/lib/households";
+import { BASES, changeSince, COSTS, costs, HARDSHIPS, hardship, KNOWN_BASES, line, opening, yearlyPay } from "../src/lib/households";
 import { ABOUT } from "../src/lib/about";
 import { href, readAddress, VIEWS } from "../src/lib/navigation";
+import { parseParams, readChart, writeChart, writeParams, type ChartState, type Params } from "../src/lib/share";
 import { pageOf } from "../src/lib/pages";
-import { episodes, RECESSIONS, ROWS as rows, shown } from "../src/lib/recession";
+import { episodes, RECESSIONS, RISK_GROUPS, ROWS as rows, shown } from "../src/lib/recession";
 
 const GEOS: Geo[] = ["EL", "EA"];
 
@@ -39,7 +39,6 @@ describe("summary, before the full file loads", () => {
   // These run with new data every day, so they check rules and no particular values.
   it("compares two countries at a period both have", () => {
     for (const l of LEADS) { const x = pair(l)!; for (const g of GEOS) expect(series(l, g, x.spec.view).find((p) => p.p === x.p)?.v).toBeCloseTo(g === "EL" ? x.el : x.ea, 1); }
-    for (const g of comparable()) { const c = info("hicp_inflation")!.comparison!; if (c.values[g] != null) expect(pair("hicp_inflation", g)).toMatchObject({ p: c.period, ea: Number(c.values[g].toFixed(1)) }); }
   });
 });
 
@@ -98,8 +97,16 @@ describe("rules", () => {
     expect(period("2026-Q3", true)).toBe("Ιούλιος έως Σεπτέμβριος 2026");
     expect(when("2026-01", { view: "yoy_pct_avg3" }, true)).toBe("Νοέμβριος 2025 έως Ιανουάριος 2026");
     expect(when("2026-09", { view: "yoy_pct_avg3" }, true)).toBe("Ιούλιος έως Σεπτέμβριος 2026");
-    expect(when("2026-Q2", { view: "original", year: true })).toBe("12 μήνες έως Ιουν 2026");
+    expect(when("2026-Q2", { view: "original", year: true }, true)).toBe("12 μήνες έως Ιούνιο 2026");
     expect(period("2026-12-23", true)).toBe("23 Δεκεμβρίου 2026");
+  });
+  it("writes compact dates that do not break across lines", () => {
+    const plain = (s: string) => { expect(s).not.toMatch(/ /); return s.replaceAll("\u00a0", " ").replaceAll("\u2060", ""); };
+    expect(["2026-Q1", "2026-Q2", "2026-Q3", "2026-Q4"].map((p) => plain(period(p)))).toEqual(["Ιαν. – Μάρ. 2026", "Απρ. – Ιούν. 2026", "Ιούλ. – Σεπ. 2026", "Οκτ. – Δεκ. 2026"]);
+    expect(["2026-01", "2026-03", "2026-07", "2026-09", "2026-12"].map((p) => plain(period(p)))).toEqual(["Ιαν. 2026", "Μάρ. 2026", "Ιούλ. 2026", "Σεπ. 2026", "Δεκ. 2026"]);
+    expect(plain(period("2026-12-23"))).toBe("23 Δεκ. 2026");
+    expect(plain(when("2026-01", { view: "yoy_pct_avg3" }))).toBe("Νοέ. 2025 – Ιαν. 2026");
+    for (const [p, s] of [["2026-Q2", { view: "original", year: true }], ["2026-06", { view: "rolling_sum_12" }]] as const) expect(when(p, s).replaceAll("\u00a0", " ")).toBe("12 μήνες έως Ιούν. 2026");
   });
 });
 
@@ -128,26 +135,83 @@ describe("other countries", () => {
 });
 
 describe("households", () => {
-  it.each(["wages" as const, ...COSTS.map((c) => c.id)])("%s: the line ends at the change the pipeline wrote", (id) => {
-    const end = line(id).at(-1)!;
-    expect(end.p).toBe(costs!.period);
-    expect(end.v! - 100).toBeCloseTo(costs!.change[id], 0);
+  const ALL = ["wages" as const, ...COSTS.map((c) => c.id)];
+  it.each(ALL)("%s: the default base year gives the change the pipeline wrote", (id) => {
+    expect(line(id, costs!.base).at(-1)!.p).toBe(costs!.period);
+    expect(Math.abs(changeSince(id, costs!.base)! - costs!.change[id])).toBeLessThanOrEqual(0.05 + 1e-4);
     expect(costs!.sources[id].url).toMatch(/^https:/);
   });
-  it("gives hourly and yearly pay, whichever way they point", () => {
-    const c = (wages: number, pay: number) => ({ ...costs!, base: "2021", change: { ...costs!.change, prices: 20, wages }, full_time_pay: { year: 2025, change: pay, prices_change: 18 } });
-    expect(verdict(c(30, 15))).toBe("Από το 2021 οι τιμές ανέβηκαν 20,0% και οι μισθοί ανά ώρα ανέβηκαν 30,0%. Οι ετήσιοι μισθοί πλήρους απασχόλησης, όμως, ανέβηκαν λιγότερο από τις τιμές: 15,0% έναντι 18,0% έως το 2025.");
-    expect(verdict(c(30, 25))).toContain("απασχόλησης ανέβηκαν περισσότερο");
-    expect(verdict(c(30, -2))).toContain("έπεσαν 2,0% έως το 2025");
-    expect(verdict(c(-1, 25))).toContain("έπεσαν 1,0%");
+  it("offers whole years only, and the owner's years among them", () => {
+    expect(BASES).toEqual(expect.arrayContaining(["2009", "2015", "2019", "2021", "2023"]));
+    expect(BASES).not.toContain(costs!.period.slice(0, 4));
+    expect(BASES).not.toContain("2005");
+    expect(KNOWN_BASES.map(([y]) => y)).toEqual(["2009", "2015", "2019", "2021", "2023"]);
   });
-  it("hides nothing when yearly pay is missing", () => { expect(verdict({ ...costs!, full_time_pay: undefined })).toMatch(/ώρα (ανέβηκαν|έπεσαν) [\d,]+%\.$/); });
+  it("puts the average of every base year at 100 and ends the line at the change next to the bar", () => {
+    for (const base of BASES) for (const id of ALL) {
+      const pts = line(id, base), year = pts.filter((p) => p.p.startsWith(base)).map((p) => p.v!);
+      expect(year.length).toBe(4);
+      expect(year.reduce((a, v) => a + v, 0) / 4).toBeCloseTo(100, 8);
+      expect(pts.at(-1)!.v! - 100).toBeCloseTo(changeSince(id, base)!, 8);
+    }
+  });
+  it("agrees with a calculation by hand from the stored file", () => {
+    const f = JSON.parse(readFileSync("../data/households/costs.json", "utf8")) as { periods: string[]; period: string; values: Record<string, number[]> };
+    for (const base of ["2009", "2015", "2019"]) for (const [id, v] of Object.entries(f.values)) {
+      const i = f.periods.indexOf(`${base}-Q1`), mean = (v[i] + v[i + 1] + v[i + 2] + v[i + 3]) / 4;
+      expect(changeSince(id as "wages", base)).toBeCloseTo((v[f.periods.indexOf(f.period)] / mean - 1) * 100, 8);
+    }
+  });
+  it("gives no number for a year without data", () => {
+    for (const y of ["1999", "2099"]) { expect(line("food", y)).toEqual([]); expect(changeSince("food", y)).toBeNull(); expect(yearlyPay(y)).toBeNull(); }
+  });
+  it("compares yearly pay with prices over the same years", () => {
+    const f = costs!.full_time_pay!, x = yearlyPay(costs!.base)!;
+    expect(x.year).toBe(String(f.year));
+    expect(Math.abs(x.pay - f.change)).toBeLessThanOrEqual(0.0501);
+    expect(Math.abs(x.prices - f.prices_change)).toBeLessThanOrEqual(0.0501);
+    expect(yearlyPay(String(f.year))).toBeNull();
+  });
+  it("writes the opening in correct Greek whichever way things move", () => {
+    const end = ". Τι συνέβη όμως με τα τρόφιμα, την ενέργεια και τη στέγαση;", say = (w: number, p: number) => opening("2021", w, p).join("");
+    expect(say(31.9, 26.2)).toBe(`Από το 2021, το μέσο μικτό ωρομίσθιο στην Ελλάδα αυξήθηκε κατά 31,9%, ενώ οι τιμές κατά 26,2%${end}`);
+    expect(say(-3, 2)).toContain("μειώθηκε κατά 3,0%, ενώ οι τιμές αυξήθηκαν κατά 2,0%.");
+    expect(say(3, -2)).toContain("αυξήθηκε κατά 3,0%, ενώ οι τιμές μειώθηκαν κατά 2,0%.");
+    expect(say(-3, -2)).toContain("μειώθηκε κατά 3,0%, ενώ οι τιμές κατά 2,0%.");
+    expect(say(0.04, 2)).toContain("έμεινε σχεδόν αμετάβλητο, ενώ οι τιμές αυξήθηκαν κατά 2,0%.");
+    expect(say(3, 0)).toContain("ενώ οι τιμές έμειναν σχεδόν αμετάβλητες.");
+    expect(say(0, 0)).not.toMatch(/\d%/);
+    for (const b of BASES) expect(opening(b, changeSince("wages", b)!, changeSince("prices", b)!).join("")).not.toMatch(/κατά [−-]/);
+  });
   it.each(HARDSHIPS.map((h) => h.id))("%s: Greece and the euro area have a share for the year shown", (id) => {
     for (const g of ["EL", "EA"]) { const v = hardship!.indicators[id].values[g][hardship!.year]; expect(v).toBeGreaterThan(0); expect(v).toBeLessThan(100); }
   });
 });
 
+describe("overview", () => {
+  it("shows the four figures in the owner's order", () => { expect(STRIP).toEqual(["real_income", "wages", "house_prices", "government_debt"]); for (const id of STRIP) expect(headline(byId(id)).last).toBeDefined(); });
+  it("compares the six indicators in the owner's order", () => { expect(VERSUS).toEqual(["real_gdp", "unemployment_rate", "hicp_inflation", "real_income", "household_saving_rate", "current_account"]); });
+  it.each(VERSUS)("%s: both values belong to the period next to them, for every country", async (id) => {
+    await Promise.all([load(id), loadCountries(id)]);
+    const view = byId(id).views[0].view, at = (g: Geo, p: string) => series(id, g, view).find((x) => x.p === p)?.v;
+    expect(pair(id)).not.toBeNull();
+    for (const g of ["EA", ...comparable()]) {
+      const x = pair(id, g);
+      if (!x) continue;
+      expect(Math.abs(at("EL", x.p)! - x.el), g).toBeLessThanOrEqual(0.0501);
+      expect(Math.abs(at(g, x.p)! - x.ea), g).toBeLessThanOrEqual(0.0501);
+      const both = series(id, "EL", view).filter((p) => p.v != null && at(g, p.p) != null).at(-1)!;
+      expect(x.p, g).toBe(both.p);
+    }
+  });
+  it("keeps every indicator in one topic of the filter", () => { for (const i of INDICATORS) expect(GROUPS.filter((g) => g.id === i.group).length).toBe(1); });
+});
+
 describe("recession risk", () => {
+  it("puts every indicator in one group", () => {
+    expect(RISK_GROUPS.map((g) => g.name)).toEqual(["Πρόδρομες ενδείξεις", "Πραγματική οικονομία", "Χρηματοπιστωτικές συνθήκες"]);
+    expect(RISK_GROUPS.flatMap((g) => rows.filter((r) => r.group === g.id)).length).toBe(rows.length);
+  });
   it("has every indicator once", () => { expect(rows.length).toBe(14); expect(new Set(rows.map((r) => r.id)).size).toBe(14); });
   it("dates are in order and do not overlap", () => RECESSIONS.forEach((r, i) => { expect(r.to).toBeGreaterThan(r.from); if (i) expect(r.from).toBeGreaterThan(RECESSIONS[i - 1].to); }));
   it.each(rows.map((r) => [r.id, r] as const))("%s: the line ends at the figure next to it", (_, r) => {
@@ -164,15 +228,34 @@ describe("recession risk", () => {
 describe("addresses", () => {
   const base = import.meta.env.BASE_URL;
   it("reads back every address it writes, with and without countries", () => {
-    for (const v of ["", "indicators", ...VIEWS]) for (const c of v === "" || v === "indicators" ? [[]] : [[], ["DE", "IT"]]) {
+    for (const v of ["", "indicators", ...VIEWS]) for (const c of (v === "" || v === "indicators" ? [{}] : [{}, { countries: "EL,ES,PT", range: "20y" }]) as Params[]) {
       const u = new URL(href(v, c), "https://example.org");
-      expect(readAddress(u.pathname, u.hash)).toEqual({ view: v, countries: c, old: false });
+      expect(readAddress(u.pathname, u.hash)).toEqual({ view: v, params: c, old: false });
+    }
+    expect(href("unemployment-rate", { countries: "EL,ES,PT", range: "20y" })).toBe(`${base}unemployment-rate/#countries=EL,ES,PT&range=20y`);
+  });
+  it("still opens every older form of link", () => {
+    const both = { countries: "EL,EA,DE,IT" };
+    expect(readAddress(base, "#real-gdp/DE-IT")).toEqual({ view: "real-gdp", params: both, old: true });
+    expect(readAddress(`${base}real-gdp/`, "#DE-IT")).toEqual({ view: "real-gdp", params: both, old: false });
+    for (const v of ["charts", "households", "recession", "building-permits"]) expect(readAddress(base, `#${v}`)).toEqual({ view: v, params: {}, old: true });
+    expect(readAddress(base, "#economy")).toMatchObject({ view: "charts", old: true });
+    expect(readAddress(base, "#unemployment-rate?countries=EL,ES&range=20y")).toEqual({ view: "unemployment-rate", params: { countries: "EL,ES", range: "20y" }, old: true });
+  });
+  it("reads back every chart configuration it writes", () => {
+    for (const ind of INDICATORS) for (const v of ind.views) for (const x of [{ years: 20, own: null, table: false }, { years: 0, own: null, table: true }, { years: 10, own: [2008, 2012] as [number, number], table: false }]) {
+      const state: ChartState = { geos: ["EL", "ES", "PT"], view: v.view, ...x };
+      const back = readChart(ind, parseParams(writeParams(writeChart(ind, state, chartView(ind).view))));
+      expect({ view: chartView(ind).view, table: false, own: null, years: x.years, ...back }).toEqual(state);
     }
   });
-  it("still opens the hash links shared before every view had a folder", () => {
-    expect(readAddress(base, "#real-gdp/DE-IT")).toEqual({ view: "real-gdp", countries: ["DE", "IT"], old: true });
-    expect(readAddress(base, "#recession")).toMatchObject({ view: "recession", old: true });
-    expect(readAddress(base, "#economy")).toMatchObject({ view: "charts", old: true });
+  it("drops what makes no sense in a link and keeps the rest", () => {
+    const ind = byId("unemployment_rate"), read = (t: string) => readChart(ind, parseParams(t));
+    expect(read("countries=EL,XX,es,ES,constructor&range=20y")).toEqual({ geos: ["EL", "ES"], years: 20 });
+    expect(read("countries=<script>&range=7y&view=index&from=2012&to=2008&show=x")).toEqual({});
+    expect(read("from=1800&to=2010")).toEqual({});
+    expect(read("range=&&=&%E0%A4%A&countries=%E0%A4%A")).toEqual({});
+    expect(read("countries=DE,IT,ES,PT,FR,EL").geos).toEqual(["DE", "IT", "ES", "PT", "EL"]);
   });
   it("accepts the address without the last slash and with the file name", () => {
     for (const p of ["wages", "wages/", "wages/index.html"]) expect(readAddress(base + p, "").view).toBe("wages");

@@ -1,11 +1,12 @@
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { chartSeries, spikeLimit, type ChartInput } from "../lib/chart-data";
 import { countriesLoaded, countryNotes, info, isLoaded, isOverdue, lastPoint, load, ours, loadCountries, series, sourceName, type Geo } from "../lib/data";
-import { saveBlob } from "../lib/save";
+import { copyText, saveBlob } from "../lib/save";
+import { DEFAULT_YEARS, RANGES, writeChart } from "../lib/share";
 import { period, value, when } from "../lib/format";
 import { addCountry, chosen, colourKey, FIRST, geoName, MAX_EXTRA, removeCountry, useSlots } from "../lib/countries";
 import { chartView, slug, titleOf, type Indicator } from "../lib/indicators";
-import { href, useStored } from "../lib/navigation";
+import { href, keepInAddress, useStored } from "../lib/navigation";
 import { ChartCanvas, LoadFailed } from "./ChartCanvas";
 import { RangeStrip } from "./Figures";
 import { Ranges } from "./Ranges";
@@ -30,14 +31,14 @@ export function ChartPanel(props: Props) {
 }
 
 function Panel({ ind, height, heading: Title = "h3", plain }: Props) {
-  const [years, setYears] = useStored(`years:${ind.id}`, 10);
+  const [years, setYears] = useStored(`years:${ind.id}`, DEFAULT_YEARS);
   const [own, setOwn] = useStored<[number, number] | null>(`own:${ind.id}`, null);
   const [viewIx, setViewIx] = useStored(`view:${ind.id}`, ind.views.indexOf(chartView(ind)));
-  const [mode, setMode] = useState<"chart" | "table">("chart");
+  const [table, setTable] = useStored(`table:${ind.id}`, false), mode = table ? "table" : "chart";
   const [more, setMore] = useStored(`more:${ind.id}`, false);
   const [Export, setExport] = useState<Dialog | null>(null), [exportFailed, setExportFailed] = useState(false);
   const openExport = () => { setExportFailed(false); import("./ExportDialog").then((m) => setExport(() => m.ExportDialog), () => setExportFailed(true)); };
-  const [copied, setCopied] = useState(false);
+  const [copied, setCopied] = useState("");
   const spec = ind.views[viewIx] ?? ind.views[0];
   const slots = useSlots();
   const [extraState, setExtraState] = useState<"ready" | "failed" | null>(countriesLoaded(ind.id) ? "ready" : null);
@@ -51,7 +52,7 @@ function Panel({ ind, height, heading: Title = "h3", plain }: Props) {
     return () => { live = false; };
   }, [ind.id, slots, extraState]);
   const available = ["EL", "EA", ...extras].filter((g) => series(ind.id, g, spec.view).length);
-  const [hidden, setHidden] = useState<Geo[]>([]);
+  const [hidden, setHidden] = useStored<Geo[]>(`hidden:${ind.id}`, []);
   const visible = available.filter((g) => !hidden.includes(g)), geos = visible.length ? visible : available;
   const missing = offered.length ? chosen().filter((c) => !available.includes(c) && (!offered.includes(c) || extraState === "ready")) : [];
   const root = useRef<HTMLElement>(null);
@@ -61,13 +62,25 @@ function Panel({ ind, height, heading: Title = "h3", plain }: Props) {
   const file = info(ind.id)!;
   const allYears = available.flatMap((g) => series(ind.id, g, spec.view).map((p) => new Date(p.t).getUTCFullYear()));
   const [y0, y1] = [Math.min(...allYears), Math.max(...allYears)];
-  const yearList = Array.from({ length: y1 - y0 + 1 }, (_, i) => y0 + i);
+  // A link can hold years outside the series. They stay visible in the lists, and the chart says what is missing.
+  const yearList = [...new Set([...Array.from({ length: y1 - y0 + 1 }, (_, i) => y0 + i), ...(own ?? [])])].sort((a, b) => a - b);
   const late = available.filter((g) => isOverdue(ind.id, g));
 
-  const toggle = (g: Geo) => setHidden((h) => (h.includes(g) ? h.filter((x) => x !== g) : geos.length > 1 ? [...h, g] : h));
+  const toggle = (g: Geo) => setHidden(hidden.includes(g) ? hidden.filter((x) => x !== g) : geos.length > 1 ? [...hidden, g] : hidden);
   const rows = chartSeries(input);
+  // The address of the indicator's own page follows the choices, and the share button writes the same thing.
+  const both = ["EL", "EA"].filter((g) => series(ind.id, g, spec.view).length), kept = [...both.filter((g) => !hidden.includes(g)), ...chosen()];
+  const start = chartView(ind).view, choice = writeChart(ind, { geos: kept.length ? kept : both, years, own, view: spec.view, table }, start);
+  const asItOpens = !own && years === DEFAULT_YEARS && spec.view === start && !table && choice.countries === both.join();
+  const address = JSON.stringify(asItOpens ? {} : choice);
+  useEffect(() => { if (plain) keepInAddress(slug(ind.id), JSON.parse(address)); }, [plain, ind.id, address]);
+  const clear = useRef(0);
+  useEffect(() => () => clearTimeout(clear.current), []);
   const share = async () => {
-    try { await navigator.clipboard.writeText(new URL(href(slug(ind.id), extras), location.href).href); setCopied(true); setTimeout(() => setCopied(false), 2000); } catch { setCopied(false); }
+    const ok = await copyText(new URL(href(slug(ind.id), choice), location.href).href);
+    setCopied(ok ? "Ο σύνδεσμος αντιγράφηκε" : "Η αντιγραφή δεν έγινε");
+    clearTimeout(clear.current);
+    clear.current = window.setTimeout(() => setCopied(""), 2500);
   };
 
   const lastOf = (g: Geo) => lastPoint(rows.find((r) => r.geo === g)?.pts ?? series(ind.id, g, spec.view));
@@ -120,7 +133,7 @@ function Panel({ ind, height, heading: Title = "h3", plain }: Props) {
         <p className="chart-sub">{ind.name}, {spec.note}</p>
       </figcaption>
       <div className="chart-controls">
-        <Ranges years={more ? [1, 3, 5, 10, 20, 0] : [5, 10, 20, 0]} value={own ? null : years} onChange={(y) => { setYears(y); setOwn(null); }}>
+        <Ranges years={more || [1, 3].includes(years) && !own ? RANGES : [5, 10, 20, 0]} value={own ? null : years} onChange={(y) => { setYears(y); setOwn(null); }}>
           {(more || own) && <button type="button" aria-pressed={own != null} onClick={() => setOwn(own ? null : [Math.max(y0, y1 - 10), y1])}>{own && !more ? `${own[0]} έως ${own[1]}` : "Διάστημα"}</button>}
         </Ranges>
         <button type="button" className="more" aria-expanded={more} aria-controls={`${uid}-m`} onClick={() => setMore(!more)}>{more ? "Λιγότερα" : "Περισσότερα"}</button>
@@ -141,12 +154,12 @@ function Panel({ ind, height, heading: Title = "h3", plain }: Props) {
               </label>
             )}
             <div className="seg" role="group" aria-label="Μορφή">
-              <button type="button" aria-pressed={mode === "chart"} onClick={() => setMode("chart")}>Διάγραμμα</button>
-              <button type="button" aria-pressed={mode === "table"} onClick={() => setMode("table")}>Πίνακας</button>
+              <button type="button" aria-pressed={mode === "chart"} onClick={() => setTable(false)}>Διάγραμμα</button>
+              <button type="button" aria-pressed={mode === "table"} onClick={() => setTable(true)}>Πίνακας</button>
             </div>
             <div className="actions">
               {document.fullscreenEnabled && <button type="button" className="full" onClick={() => void (document.fullscreenElement ? document.exitFullscreen() : root.current!.requestFullscreen())}>Πλήρης οθόνη</button>}
-              <button type="button" onClick={share}>{copied ? "Αντιγράφηκε" : "Κοινοποίηση"}</button>
+              <span className="share"><button type="button" onClick={share}>Κοινοποίηση</button><span role="status" className={copied ? "copied" : "sr-only"}>{copied}</span></span>
               <button type="button" disabled={!rows.length} onClick={() => csv(ind, rows)}>CSV</button>
               <button type="button" disabled={!rows.length} onClick={openExport}>Λήψη εικόνας</button>
             </div>
@@ -161,7 +174,7 @@ function Panel({ ind, height, heading: Title = "h3", plain }: Props) {
           ? <ChartCanvas input={input} className="chart-canvas" height={height} label={`${ind.name}: ${rows.map((r) => { const l = r.pts.filter((p) => p.v != null).at(-1)!; return `${geoName(r.geo)} ${value(l.v, spec.unit, spec.decimals)}, ${when(l.p, spec, true)}`; }).join(". ")}. Οι τιμές υπάρχουν και σε πίνακα, στα «Περισσότερα».`} />
           : <DataTable rows={rows} height={height} fmt={(v) => value(v, spec.unit, spec.decimals)} />}
         {spike && mode === "chart" && spike.clipped.length > 0 && (
-          <p className="chart-note">Ο άξονας σταματά στο {value(spike.limit, spec.unit, 0)}. Εκτός κλίμακας: {when(spike.clipped[0].p, spec, true)}, {value(spike.clipped[0].v, spec.unit, 0)}{spike.clipped.length > 1 ? ` και ${spike.clipped.length - 1} ακόμη τιμές` : ""}.</p>
+          <p className="chart-note">Ο άξονας σταματά στο {value(spike.limit, spec.unit, 0)}. Εκτός κλίμακας: {when(spike.clipped[0].p, spec)}, {value(spike.clipped[0].v, spec.unit, 0)}{spike.clipped.length > 1 ? ` και ${spike.clipped.length - 1} ακόμη τιμές` : ""}.</p>
         )}
       </div>
       <div className="chart-foot">
@@ -169,7 +182,7 @@ function Panel({ ind, height, heading: Title = "h3", plain }: Props) {
         {notes.length > 0 && <details className="country-notes"><summary>Σημειώσεις για τη σύγκριση</summary><ul>{notes.map((n) => <li key={n.geo}>{n.geo && <strong>{geoName(n.geo)}. </strong>}{n.text}</li>)}</ul></details>}
         {late.length > 0 && <p className="late">Τα νέα στοιχεία από την πηγή έχουν καθυστερήσει. Δείχνουμε τα τελευταία επιβεβαιωμένα.</p>}
         <div className="chart-meta">
-          <p>Πηγή: <a href={file.source_url} target="_blank" rel="noreferrer">{sourceName(file)} ({file.retrieval.dataset ?? file.retrieval.flow ?? file.source_url.split("/").pop()})</a>{ours(file, spec.view) ? ", υπολογισμοί MoneyMinority" : ""}. Τελευταία παρατήρηση: {when(lastPoint(series(ind.id, available[0], spec.view))!.p, spec, true)}.</p>
+          <p>Πηγή: <a href={file.source_url} target="_blank" rel="noreferrer">{sourceName(file)} ({file.retrieval.dataset ?? file.retrieval.flow ?? file.source_url.split("/").pop()})</a>{ours(file, spec.view) ? ", υπολογισμοί MoneyMinority" : ""}. Τελευταία παρατήρηση: {when(lastPoint(series(ind.id, available[0], spec.view))!.p, spec)}.</p>
           {!plain && <a className="explore" href={href(slug(ind.id))}>Όλα για τον δείκτη →</a>}
         </div>
       </div>
@@ -190,7 +203,7 @@ function DataTable({ rows, height, fmt }: { rows: Rows; height: number; fmt: (v:
     <div className="data-scroll" style={{ maxHeight: height }} tabIndex={0} role="region" aria-label="Πίνακας τιμών">
       <table className="data-table">
         <thead><tr><th scope="col">Περίοδος</th>{rows.map((r) => <th key={r.geo} scope="col">{geoName(r.geo)}</th>)}</tr></thead>
-        <tbody>{merge(rows).map(([p, v]) => <tr key={p}><th scope="row">{period(p, true)}</th>{rows.map((r) => <td key={r.geo} className="num">{fmt(v[r.geo])}</td>)}</tr>)}</tbody>
+        <tbody>{merge(rows).map(([p, v]) => <tr key={p}><th scope="row">{period(p)}</th>{rows.map((r) => <td key={r.geo} className="num">{fmt(v[r.geo])}</td>)}</tr>)}</tbody>
       </table>
     </div>
   );

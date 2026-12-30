@@ -4,7 +4,8 @@
  */
 import { useState, useSyncExternalStore } from "react";
 import { setCountries } from "./countries";
-import { INDICATORS, slug } from "./indicators";
+import { bySlug, chartView, INDICATORS, slug } from "./indicators";
+import { parseParams, readChart, writeParams, type Params } from "./share";
 
 const PREFIX = "gem:";
 const memory = new Map<string, unknown>();
@@ -15,6 +16,11 @@ function get<T>(key: string, initial: T): T {
 function put(key: string, value: unknown) {
   memory.set(key, value);
   try { sessionStorage.setItem(PREFIX + key, JSON.stringify(value)); } catch { /* as above */ }
+}
+
+function drop(key: string) {
+  memory.delete(key);
+  try { sessionStorage.removeItem(PREFIX + key); } catch { /* as above */ }
 }
 
 /** useState that is still there when the view opens again. */
@@ -38,27 +44,66 @@ const listeners = new Set<() => void>();
  * The one-file version has no folders, so there a view is a hash: #wages.
  */
 const FOLDERS = import.meta.env.MODE !== "single", BASE = import.meta.env.BASE_URL;
-/** Link to a view: "" is the overview, "indicators" the table on it. `countries` opens the chart with them. */
-export function href(view: string, countries: string[] = []): string {
-  const extra = countries.join("-");
-  if (!FOLDERS) return `#${view}${extra && `/${extra}`}`;
+/** Link to a view: "" is the overview, "indicators" the table on it. `params` opens the view as the reader had it (share.ts). */
+export function href(view: string, params: Params = {}): string {
+  const extra = writeParams(params);
+  if (!FOLDERS) return `#${view}${extra && `?${extra}`}`;
   return view === "" ? BASE : view === "indicators" ? `${BASE}#indicators` : `${BASE}${view}/${extra && `#${extra}`}`;
 }
-/** Reads an address. Until 2026-12-29 every view was a hash on the overview, and those links must keep working. */
-export function readAddress(path: string, hash: string, base = BASE): { view: string; countries: string[]; old: boolean } {
+/**
+ * Reads an address: /wages/#countries=EL,DE&range=20y, or on the overview and in the one-file version #wages?countries=EL,DE&range=20y.
+ * Two older forms are out there in shared links and must keep working: #wages/DE-IT (until 2026-12-29) and /wages/#DE-IT (until
+ * the choices had names). Both meant Greece, the euro area and those countries.
+ */
+export function readAddress(path: string, hash: string, base = BASE): { view: string; params: Params; old: boolean } {
   const folder = FOLDERS && path.startsWith(base) ? path.slice(base.length).replace(/(^|\/)index\.html$/, "").replace(/\/$/, "") : "";
-  const [first = "", second = ""] = hash.replace(/^#/, "").split("/");
-  const list = (s: string) => s.split("-").filter(Boolean);
-  if (folder) return { view: folder, countries: list(first), old: false };
+  const text = hash.replace(/^#/, "");
+  const read = (s: string): Params => (s.includes("=") ? parseParams(s) : s ? { countries: ["EL", "EA", ...s.split("-").filter(Boolean)].join(",") } : {});
+  if (folder) return { view: folder, params: read(text), old: false };
+  const [, first = "", second = ""] = text.match(/^([^/?]*)[/?]?(.*)$/)!;
   const view = first === "economy" ? "charts" : first;
-  return { view, countries: list(second), old: FOLDERS && view !== "" && view !== "indicators" };
+  return { view, params: read(second), old: FOLDERS && view !== "" && view !== "indicators" };
 }
 export const collectionOf = (view: string): Collection | null => (view === "charts" || view === "households" || view === "recession" ? view : view === "" || view === "indicators" ? "overview" : null);
+
+/** Rises when an address brings its own choices, so that a view that is already open starts again with them. */
+let applied = 0;
+/**
+ * Puts the choices of an address where the view looks for them. An address without any says "as it opens", but only for
+ * a history entry that was seen before: a new visit keeps what the reader last chose.
+ */
+function apply(view: string, params: Params, known: boolean) {
+  const has = Object.keys(params).length > 0, ind = bySlug(view);
+  if ((!ind && view !== "households") || (!has && !known)) return;
+  applied++;
+  if (!ind) {
+    put("household-base", params.base ?? null);
+    if (params.compare) put("household-cost", params.compare.replaceAll("-", "_")); else drop("household-cost");
+    return;
+  }
+  const s = readChart(ind, params), id = ind.id;
+  if (s.geos || !has) {
+    const geos = s.geos ?? ["EL", "EA"];
+    setCountries(geos.filter((g) => g !== "EL" && g !== "EA"));
+    put(`hidden:${id}`, ["EL", "EA"].filter((g) => !geos.includes(g)));
+  }
+  if (s.years == null) drop(`years:${id}`); else put(`years:${id}`, s.years);
+  put(`own:${id}`, s.own ?? null);
+  put(`view:${id}`, ind.views.findIndex((v) => v.view === (s.view ?? chartView(ind).view)));
+  put(`table:${id}`, s.table ?? false);
+}
+/** Writes the reader's choices into the address of the open view, without a new history entry. Default choices leave it clean. */
+export function keepInAddress(view: string, params: Params) {
+  if (address !== view) return;
+  const to = href(view, params);
+  if ((FOLDERS ? location.pathname + location.hash : location.hash) === to) return;
+  try { history.replaceState(history.state, "", to); } catch { /* embedded page */ }
+}
 
 function enter(): boolean {
   const known = history.state?.gem as Entry | undefined;
   const now = readAddress(location.pathname, location.hash);
-  if (now.old && KNOWN.has(now.view)) try { history.replaceState(history.state, "", href(now.view, now.countries)); } catch { /* embedded page */ }
+  if (now.old && KNOWN.has(now.view)) try { history.replaceState(history.state, "", href(now.view, now.params)); } catch { /* embedded page */ }
   if (known) entry = known;
   else {
     entry = { id: get("last-id", 0) + 1, at: address === "" && entry.id === 0 ? 0 : entry.at + 1 };
@@ -66,7 +111,7 @@ function enter(): boolean {
     if (entry.at === 0) put("from", null); // a link opened from elsewhere has no collection behind it
     try { history.replaceState({ ...history.state, gem: entry }, ""); } catch { /* embedded page */ }
   }
-  if (now.countries.length && !known) setCountries(now.countries);
+  apply(now.view, now.params, known != null);
   address = now.view;
   const c = collectionOf(address);
   if (c) put("from", { collection: c, entry });
@@ -86,13 +131,17 @@ export function startNavigation() {
     const to = (e.target as Element).closest?.("a")?.getAttribute("href");
     if (e.defaultPrevented || !to?.startsWith(FOLDERS ? BASE : "#") || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     e.preventDefault();
-    if (FOLDERS) {
-      if (location.pathname + location.hash === to) scrollTo(0, 0); else { save(); history.pushState(null, "", to); enter(); listeners.forEach((f) => f()); }
+    // A link to the open view goes to its top and leaves the reader's choices alone.
+    const next = FOLDERS ? readAddress(to.split("#")[0], to.includes("#") ? to.slice(to.indexOf("#")) : "") : readAddress("", to);
+    if (next.view === address && !Object.keys(next.params).length) return scrollTo(0, 0);
+    if (FOLDERS) { save(); history.pushState(null, "", to); enter(); listeners.forEach((f) => f()); }
     // Inside an embedded frame "#x" can resolve against the host page, so set the hash directly.
-    } else if (location.hash.slice(1) === to.slice(1)) scrollTo(0, 0); else { save(); saved = true; location.hash = to; }
+    else { save(); saved = true; location.hash = to; }
   });
 }
 export const useAddress = () => useSyncExternalStore((f) => { listeners.add(f); return () => listeners.delete(f); }, () => address, () => address);
+/** Changes when the open view has to start again with the choices of an address. */
+export const useApplied = () => useSyncExternalStore((f) => { listeners.add(f); return () => listeners.delete(f); }, () => applied, () => applied);
 /** For the build, which writes one file per view. */
 export const setAddress = (view: string) => { address = view; };
 /** Where this history entry was left, or undefined on a first visit. */

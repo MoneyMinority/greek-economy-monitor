@@ -8,7 +8,8 @@
     "build": "tsc --noEmit && vite build && node prerender.mjs",
     "build:single": "tsc --noEmit && vite build --mode single",
     "preview": "vite preview",
-    "test": "vitest run"
+    "test": "vitest run",
+    "test:browser": "node tests/browser.mjs"
   },
   "dependencies": {
     "@fontsource-variable/inter": "^6.0.1",

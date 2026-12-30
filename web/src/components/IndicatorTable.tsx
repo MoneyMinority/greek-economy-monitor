@@ -4,6 +4,7 @@ import { isOverdue, load } from "../lib/data";
 import { figure, lowerFirst, normalize, when } from "../lib/format";
 import { GROUPS, INDICATORS, type Indicator } from "../lib/indicators";
 import { useStored } from "../lib/navigation";
+import { CategorySelect } from "./CategorySelect";
 import { ChartPanel } from "./ChartPanel";
 import { headline, Sparkline } from "./Figures";
 
@@ -22,9 +23,7 @@ export function IndicatorTable() {
         <h2>Όλοι οι δείκτες</h2>
         <div className="filters">
           <label><span className="sr-only">Αναζήτηση δείκτη</span><input type="search" placeholder="Αναζήτηση δείκτη" value={query} onChange={(e) => setQuery(e.target.value)} /></label>
-          <label><span className="sr-only">Κατηγορία</span>
-            <select value={group} onChange={(e) => setGroup(e.target.value)}><option value="">Όλες οι κατηγορίες</option>{GROUPS.map((g) => <option key={g.id} value={g.id}>{g.name}</option>)}</select>
-          </label>
+          <CategorySelect value={group} onChange={setGroup} />
         </div>
       </div>
       {groups.length === 0 ? (

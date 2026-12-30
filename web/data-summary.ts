@@ -15,6 +15,19 @@ import type { Costs, CountryFile, DataFile, Hardship, Monitor, Status, Summary }
 const FULL_HISTORY = ["real_gdp", "unemployment_rate", "hicp_inflation"];
 const YEARS = 21;
 
+/**
+ * Countries whose newest period in common with Greece is not the one of the comparison, for example because they publish later.
+ * Not older than a year before it. Selects, never fills in.
+ */
+function shared(f: DataFile, other: CountryFile) {
+  const { view, period } = other.comparison, greek = new Map((view === "original" ? f.series : f.derived[view] ?? {}).EL?.map(([p, v]) => [p, v]));
+  const from = String(Number(period.slice(0, 4)) - 1) + period.slice(4);
+  return Object.fromEntries(Object.entries(other.values[view] ?? {}).flatMap(([geo, obs]) => {
+    const i = other.periods.findLastIndex((p, k) => p >= from && obs[k] != null && greek.get(p) != null);
+    return i < 0 || other.periods[i] === period ? [] : [[geo, { period: other.periods[i], el: greek.get(other.periods[i])!, other: obs[i]! }]];
+  }));
+}
+
 export function summarize(f: DataFile, other?: CountryFile): Summary {
   const { series, derived, ...meta } = f;
   const whole = f.frequency === "IRREGULAR" || FULL_HISTORY.includes(f.id);
@@ -23,7 +36,7 @@ export function summarize(f: DataFile, other?: CountryFile): Summary {
     [geo, obs.filter(([p]) => whole || p >= from).map(([p, v]) => [p, v] as [string, number | null])]));
   const { id, name_el, explanation_el, why_it_matters_el, source_url, source_label_el, computed, retrieval, frequency, seasonal_adjustment, headline, headline_values, transformations, next_release_by, retrieved_at } = meta;
   const view = CHART_VIEW[id];
-  return { id, name_el, explanation_el, why_it_matters_el, source_url, source_label_el, computed, retrieval, frequency, seasonal_adjustment, headline, headline_values, transformations, next_release_by, retrieved_at, recent: cut(headline), line: view && { view, recent: cut(view) }, countries: Object.keys(other?.values[f.headline] ?? {}).sort(), comparison: other?.comparison };
+  return { id, name_el, explanation_el, why_it_matters_el, source_url, source_label_el, computed, retrieval, frequency, seasonal_adjustment, headline, headline_values, transformations, next_release_by, retrieved_at, recent: cut(headline), line: view && { view, recent: cut(view) }, countries: Object.keys(other?.values[f.headline] ?? {}).sort(), comparison: other && { ...other.comparison, shared: shared(f, other) } };
 }
 
 /** The recession page shows 20 years, so older values stay out of the page. */

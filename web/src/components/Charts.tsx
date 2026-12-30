@@ -5,6 +5,7 @@ import { info, isLoaded, load, series, type Geo } from "../lib/data";
 import { figure, lowerFirst, when } from "../lib/format";
 import { chartView, GROUPS, INDICATORS, slug, titleOf, type Indicator } from "../lib/indicators";
 import { href, useStored } from "../lib/navigation";
+import { CategorySelect } from "./CategorySelect";
 import { ChartCanvas, LoadFailed } from "./ChartCanvas";
 import { headline } from "./Figures";
 import { Ranges } from "./Ranges";
@@ -14,16 +15,17 @@ const available = INDICATORS.filter((i) => info(i.id)).length;
 /** Name of the tab. The number follows the data. */
 export const CHARTS_NAME = `${available} Δείκτες`;
 export function Charts() {
-  const [years, setYears] = useStored("charts-years", 10);
+  const [years, setYears] = useStored("charts-years", 10), [group, setGroup] = useStored("charts-group", "");
   return (
     <div className="wrap charts">
       <h1>{CHARTS_NAME}</h1>
       <p className="lede">Εξερεύνησε την πορεία κάθε δείκτη και σύγκρινε την Ελλάδα με την Ευρωζώνη.</p>
       <div className="charts-bar">
         <Ranges years={[5, 10, 20, 0]} value={years} onChange={setYears} />
+        <CategorySelect value={group} onChange={setGroup} />
         <p className="keys"><span><i className="key key-EL" />Ελλάδα</span><span><i className="key key-EA" />Ευρωζώνη</span></p>
       </div>
-      {GROUPS.map((g) => (
+      {GROUPS.filter((g) => !group || g.id === group).map((g) => (
         <section key={g.id} className="eco-group" aria-labelledby={`g-${g.id}`}>
           <h2 id={`g-${g.id}`}>{g.name}</h2>
           <div className="eco-grid">{INDICATORS.filter((i) => i.group === g.id).map((i) => <Tile key={i.id} ind={i} years={years} />)}</div>
@@ -53,7 +55,7 @@ export function Tile({ ind, years }: { ind: Indicator; years: number }) {
       {!info(ind.id) || !last ? <div className="state">Μη διαθέσιμο</div>
         : wait && failed ? <LoadFailed retry={() => setFailed(false)} height={HEIGHT} />
           : <ChartCanvas input={input} className="tile-canvas" height={HEIGHT} label={`${ind.name}, ${when(last.p, now, true)}: ${figure(last.v, now)}.`} />}
-      {last && <p className="tile-last"><strong>{figure(last.v, now)}</strong> {spec !== now && "σε σχέση με πέρυσι, "}{when(last.p, now, true)}<span className="tile-go" aria-hidden="true">Πλήρες διάγραμμα →</span></p>}
+      {last && <p className="tile-last"><strong>{figure(last.v, now)}</strong> {spec !== now && "σε σχέση με πέρυσι, "}{when(last.p, now)}<span className="tile-go" aria-hidden="true">Πλήρες διάγραμμα →</span></p>}
     </article>
   );
 }

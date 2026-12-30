@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased, fifteen changes for the owner's review
+
+- Overview: four figures instead of eight, each one link. The comparison has six rows and its explanation is behind an ⓘ.
+- Charts: topic filter. Households: new title, shorter opening, base year of the reader's choice, yearly pay in a closed section.
+- Recession page: new opening, three groups, "Ανεργία σε σχέση με το χαμηλό 12μήνου".
+- "Ωρομίσθιο" for pay per hour, compact dates everywhere, short tab names on phones.
+- Links keep countries, range, own years, unit, table, base year and chosen price. All older links still work.
+- `data/households/costs.json` has six decimals instead of two.
+- `npm run test:browser` checks widths, links, filters and downloads in Chrome.
+
 ## 2026-12-29, addresses
 
 - Every tab and indicator has its own address (`/greek-economy/wages/`), as a real file with its own title, description and text for search engines and shared links. Old `#` links still open the right view.

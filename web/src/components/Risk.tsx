@@ -1,10 +1,10 @@
-/** Recession risk: one plain list of indicators for Greece, with past recessions shaded. Describes, never predicts; the note at the bottom says so. */
+/** Recession risk: indicators for Greece in three groups by kind, with past recessions shaded. Describes, never predicts; the note at the bottom says so. */
 import { useMemo } from "react";
 import { spikeLimit } from "../lib/chart-data";
 import { END } from "../lib/data";
 import { figure, period, when } from "../lib/format";
 import { href, useStored } from "../lib/navigation";
-import { chartOf, episodes, monitor, recent, ROWS, shown, START, YEARS, type Row } from "../lib/recession";
+import { chartOf, episodes, monitor, recent, RISK_GROUPS, ROWS, shown, START, YEARS, type Row } from "../lib/recession";
 import { ChartCanvas } from "./ChartCanvas";
 
 export const RISK_NAME = "Κίνδυνος ύφεσης";
@@ -56,28 +56,32 @@ export function Risk() {
   return (
     <div className="wrap charts risk">
       <h1>{RISK_NAME}</h1>
-      <p className="lede">{ROWS.length} δείκτες που δείχνουν πώς πάει η ελληνική οικονομία, δίπλα στις παλιές υφέσεις. Δεν προβλέπουν αν θα έρθει νέα. Πάτησε έναν για να δεις το διάγραμμα.</p>
+      <p className="lede">Παρακολούθησε {ROWS.length} οικονομικούς δείκτες και σύγκρινε τη σημερινή τους πορεία με τις προηγούμενες υφέσεις στην Ελλάδα.</p>
+      <p className="risk-sub">Οι σκιασμένες περίοδοι αντιστοιχούν σε προηγούμενες υφέσεις. Οι δείκτες δεν αποτελούν πρόβλεψη.</p>
       <p className="keys risk-keys"><span><i className="key key-shade" />Παλιές υφέσεις στην Ελλάδα</span><span className="risk-span">Τελευταία {YEARS} χρόνια</span></p>
-      <div className="risk-list">
-        {ROWS.map((r) => {
+      {RISK_GROUPS.map((g) => (
+      <section key={g.id} className="risk-list" aria-labelledby={`risk-g-${g.id}`}>
+        <h2 id={`risk-g-${g.id}`}>{g.name}</h2>
+        {ROWS.filter((r) => r.group === g.id).map((r) => {
           const spec = r.ind.views[0], on = open === r.id;
           return (
               <div key={r.id} className="risk-item">
-                <h2><button type="button" className="risk-row" aria-expanded={on} aria-controls={on ? `risk-${r.id}` : undefined} onClick={() => setOpen(on ? "" : r.id)}>
+                <h3><button type="button" className="risk-row" aria-expanded={on} aria-controls={on ? `risk-${r.id}` : undefined} onClick={() => setOpen(on ? "" : r.id)}>
                   <span className="risk-name">{r.name}<small>{r.note}</small></span>
                   <span className="risk-now"><b>{figure(r.last.v, spec)}</b><small>{when(r.last.p, spec)}</small></span>
                   <Mini row={r} />
                   <i className="risk-arrow" aria-hidden="true" />
-                </button></h2>
+                </button></h3>
                 {on && <Open row={r} />}
               </div>
             );
           })}
-      </div>
+      </section>
+      ))}
       <details className="about">
         <summary><h2>Ποιοι δείκτες μπήκαν και πώς βρήκαμε τις υφέσεις;</h2></summary>
         <div>
-          <h3>Οι δείκτες</h3><p>Ξεκινήσαμε από έναν <a href={DASHBOARD} target="_blank" rel="noreferrer">πίνακα αμερικανικών δεικτών</a> του Barry Ritholtz και κρατήσαμε όσους έχουν ελληνικά στοιχεία και νόημα για την Ελλάδα. Προσθέσαμε το spread, τα τραπεζικά δάνεια και το οικονομικό κλίμα. Η καμπύλη επιτοκίων έμεινε έξω, γιατί στην Ελλάδα δεν ξεχώριζε τις υφέσεις. Η σειρά στη λίστα δεν δείχνει σημασία.</p>
+          <h3>Οι δείκτες</h3><p>Ξεκινήσαμε από έναν <a href={DASHBOARD} target="_blank" rel="noreferrer">πίνακα αμερικανικών δεικτών</a> του Barry Ritholtz και κρατήσαμε όσους έχουν ελληνικά στοιχεία και νόημα για την Ελλάδα. Προσθέσαμε το spread, τα τραπεζικά δάνεια και το οικονομικό κλίμα. Η καμπύλη επιτοκίων έμεινε έξω, γιατί στην Ελλάδα δεν ξεχώριζε τις υφέσεις. Οι ομάδες και η σειρά κάνουν τη λίστα πιο εύκολη και δεν δείχνουν ποιος δείκτης προειδοποιεί καλύτερα.</p>
           <h3>Οι υφέσεις</h3><p>Η Ελλάδα δεν έχει επίσημο ημερολόγιο υφέσεων. Τις υπολογίζουμε από το τριμηνιαίο ΑΕΠ με τον κανόνα Harding-Pagan, που βρίσκει πότε το ΑΕΠ έφτασε στο υψηλότερο και στο χαμηλότερο σημείο του. Όταν αναθεωρείται το ΑΕΠ, μπορεί να αλλάξουν και οι ημερομηνίες. Η πτώση του 2014 έως 2016 ήταν μικρή, οπότε είναι η πιο αβέβαιη.{monitor && ` Στοιχεία ΑΕΠ έως ${period(monitor.gdp_until)}.`}</p>
         </div>
       </details>

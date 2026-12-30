@@ -23,27 +23,36 @@ export function value(v: number | null | undefined, unit: Unit, d = 1): string {
 /** With a sign when the figure is itself a rate of change. */
 export const figure = (v: number | null | undefined, s: { unit: Unit; decimals: number; growth?: boolean }) => (s.growth && v != null && Number(v.toFixed(s.decimals)) > 0 ? "+" : "") + value(v, s.unit, s.decimals);
 
-const SHORT = ["Ιαν", "Φεβ", "Μαρ", "Απρ", "Μαΐ", "Ιουν", "Ιουλ", "Αυγ", "Σεπ", "Οκτ", "Νοε", "Δεκ"];
+const SHORT = ["Ιαν.", "Φεβ.", "Μάρ.", "Απρ.", "Μάι.", "Ιούν.", "Ιούλ.", "Αύγ.", "Σεπ.", "Οκτ.", "Νοέ.", "Δεκ."];
 const FULL = ["Ιανουάριος", "Φεβρουάριος", "Μάρτιος", "Απρίλιος", "Μάιος", "Ιούνιος", "Ιούλιος", "Αύγουστος", "Σεπτέμβριος", "Οκτώβριος", "Νοέμβριος", "Δεκέμβριος"];
 const GEN = ["Ιανουαρίου", "Φεβρουαρίου", "Μαρτίου", "Απριλίου", "Μαΐου", "Ιουνίου", "Ιουλίου", "Αυγούστου", "Σεπτεμβρίου", "Οκτωβρίου", "Νοεμβρίου", "Δεκεμβρίου"];
 
-/** Quarters are written as their months, because few readers know which months "Q3" covers. "2026-Q3" | "2026-11" | "2026-12-23" to Greek. */
+const NB = "\u00a0"; // compact dates never break across lines
+/** For drawings, which never wrap and may meet a font that shows the joiner. */
+export const drawn = (s: string) => s.replaceAll("\u2060", "");
+const DASH = "–\u2060"; // browsers would still break after the dash without the word joiner
+/**
+ * "2026-Q3" | "2026-11" | "2026-12-23" to Greek. Everything on screen and in images uses the compact form, "Ιούλ. – Σεπ. 2026".
+ * `long` writes the months in full, for screen readers and the methodology. Quarters are written as their months, because few
+ * readers know which months "Q3" covers.
+ */
 export function period(p: string, long = false): string {
   const q = p.match(/^(\d{4})-Q(\d)$/);
-  if (q) { const names = long ? FULL : SHORT, first = (+q[2] - 1) * 3; return [names[first], "έως", names[first + 2], q[1]].join(long ? " " : "\u00a0"); }
+  if (q) { const names = long ? FULL : SHORT, first = (+q[2] - 1) * 3; return [names[first], long ? "έως" : DASH, names[first + 2], q[1]].join(long ? " " : NB); }
   const [y, m, d] = p.split("-");
   const i = Number(m) - 1;
-  if (d) return `${Number(d)} ${long ? GEN[i] : SHORT[i]} ${y}`;
-  return `${long ? FULL[i] : SHORT[i]} ${y}`;
+  if (d) return [Number(d), long ? GEN[i] : SHORT[i], y].join(long ? " " : NB);
+  return [long ? FULL[i] : SHORT[i], y].join(long ? " " : NB);
 }
 
 /** The months a value covers: three for a 3-month average, twelve for a yearly total. */
 export function when(p: string, { view, year }: { view: string; year?: boolean }, long = false): string {
-  if (year && p.includes("-Q")) return `12 μήνες έως ${SHORT[+p.slice(-1) * 3 - 1]} ${p.slice(0, 4)}`;
-  if (view === "rolling_sum_12") return `12 μήνες έως ${period(p)}`;
+  const upTo = (month: number) => (long ? `12 μήνες έως ${FULL[month - 1].slice(0, -1)} ${p.slice(0, 4)}` : `12${NB}μήνες έως${NB}${SHORT[month - 1]}${NB}${p.slice(0, 4)}`);
+  if (year && p.includes("-Q")) return upTo(+p.slice(-1) * 3);
+  if (view === "rolling_sum_12") return upTo(+p.slice(5));
   if (view !== "yoy_pct_avg3") return period(p, long);
   const [y, m] = p.split("-").map(Number), names = long ? FULL : SHORT, first = (m + 9) % 12;
-  return [names[first], ...(m < 3 ? [y - 1] : []), "έως", names[m - 1], y].join(long ? " " : "\u00a0");
+  return [names[first], ...(m < 3 ? [y - 1] : []), long ? "έως" : DASH, names[m - 1], y].join(long ? " " : NB);
 }
 
 /** Start of the period, UTC. */

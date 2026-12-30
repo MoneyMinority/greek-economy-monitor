@@ -2,7 +2,7 @@
 
 Status: **final direction.** The owner chose version D and its airier layout on 2026-12-29.
 
-Refined on 2026-12-29 for simplicity: fewer elements, everything else one click away.
+Refined on 2026-12-29 for simplicity: fewer elements, everything else one click away. Fifteen changes the owner specified on 2026-12-30 are included below; they wait for the review of the preview.
 
 Code: tokens in `web/src/styles/tokens.css`, shared structure in `components.css`, table, charts and collections in `views.css`, frame, overview and indicator page in `site.css`.
 
@@ -23,8 +23,8 @@ The picture of the economy in 10 seconds, the main developments in 30, depth in 
 1. **Masthead** (120 px with the tabs, phone 102): logo, centred "Data Lab", two links. Only the tabs stay on screen while scrolling. A planned tab has no address in `Page.tsx` and is not shown.
 2. **Lead band** on pale blue, the only large coloured ground. Title, one sentence, then three statements written from the data. They are tabs: the chosen one is white, carries the brand line and opens into the chart below.
 3. **Main chart** with its whole history and event notes. No controls, only a link to the indicator.
-4. **Eight figures** the statements do not show, in two rows: industry, employment, debt, 10-year yield; wages, house prices, tourist nights, retail sales. "Δες περισσότερα" and the whole figure open the indicator.
-5. **Greece and the euro area** (`Versus.tsx`): five rows on one scale, filled and hollow dot, one period for both. The country in the title is a select, so another country can replace the euro area when it has values in at least two rows. The rows are indicators that appear nowhere above: **each number once on the overview**; rows without a value are named below. A name opens its indicator, a dot shows the exact difference.
+4. **Four figures**, chosen by the owner: real disposable income, hourly pay, house prices, debt. One row, two by two on tablets and phones. The whole figure is one link with a small arrow; only the explanation of the change lies above it.
+5. **Greece and the euro area** (`Versus.tsx`): six rows chosen by the owner (GDP, unemployment, inflation, real income, saving, current account) on one scale, filled and hollow dot, the newest period that both have. The country in the title is a select, so another country can replace the euro area when it has values in at least two rows. A row without a comparable value stays and says so. How to read it is behind the ⓘ next to the title. A name opens its indicator, a dot shows the exact difference.
 6. **Table** of all indicators: name with unit and period, value, sparkline. The chart opens under its row.
 7. Slim footer: MarketShots, date of the last update, methodology.
 
@@ -34,8 +34,9 @@ The owner chose this top half over a denser white version with figures, ranges a
 
 ### Other views
 
-- **"22 Δείκτες"** (`Charts.tsx`, the number follows the data): every indicator as a small chart, two per row, by topic, with one range for all of them. A click anywhere on a chart opens the indicator.
-- **"Νοικοκυριά"** (`Households.tsx`): one row per price with its rise since 2021, longest first, and a vertical line at the rise of hourly pay. A row is a button: the chosen price is drawn next to pay in the chart below. Then real income and saving, four yearly shares of the population next to the euro area (`Dumbbell`, shared with the overview), and one closed explanation. The shares count people, not households, and the page does not present the 2025 jump in "Έκτακτο έξοδο" as a trend, because the source gives no reason for it. The opening text is written by rule and always gives hourly and yearly pay together. Prices use the neutral `--other` (`#7B8A93`), because the blue is Greece's pay and amber is the euro area.
+- **"22 Δείκτες"** (`Charts.tsx`, the number follows the data): every indicator as a small chart, two per row, by topic, with one range and one topic filter for all of them (`CategorySelect.tsx`, shared with the table). A click anywhere on a chart opens the indicator.
+- **"Νοικοκυριά"** (`Households.tsx`): one row per price with its rise since the base year, longest first, and a vertical line at the rise of hourly pay. A row is a button: the chosen price is drawn next to pay in the chart below. Then real income and saving, four yearly shares of the population next to the euro area (`Dumbbell`, shared with the overview), and one closed explanation. The shares count people, not households, and the page does not present the 2025 jump in "Έκτακτο έξοδο" as a trend, because the source gives no reason for it. The base year is one select in the line above the rows: the owner's five years with their reason, then every other whole year. It moves the text, rows, line and chart. The opening text is written by rule from hourly pay and prices. Yearly full-time pay, which can point the other way (from 2009 to 2025 hourly pay rose and yearly pay fell), is in a closed section under the chart, always over the same years as the prices next to it. Prices use the neutral `--other` (`#7B8A93`), because the blue is Greece's pay and amber is the euro area.
+- **"Κίνδυνος ύφεσης"** (`Risk.tsx`): 14 rows in three groups by kind, all open. The groups are for reading; they rank nothing and predict nothing.
 - **Indicator** (`Detail.tsx`), in this order: name, value, period, difference, euro area, chart, "Τι σημαίνει αυτός ο δείκτης;" (closed; also holds the estimated next release, adjustment and last check). Related indicators at the end.
 - **Μεθοδολογία** (`Method.tsx`): nine short questions, closed except the first. The other views only link to it.
 
@@ -83,7 +84,7 @@ All six pass the red-green colour-blindness check in every pair, because lines i
 
 Fonts are self-hosted, SIL OFL 1.1, Greek and Latin subsets only. Both cover modern Greek with accents. IBM Plex Mono from the brief has no Greek letters and is not used.
 
-Numbers go through `web/src/lib/format.ts`: `1.234,5`, `7,7%`, `−1,5%` with a real minus, "σε σχέση με πέρυσι" instead of "ετήσια μεταβολή", a plus sign for rates of change in headline figures, `π.μ.` for percentage points, `μον.` for points, `Ιούλιος έως Σεπτέμβριος 2026` (short `Ιουλ έως Σεπ 2026`, never "Γ΄ τρίμηνο"), `Νοέμβριος 2026`.
+Numbers go through `web/src/lib/format.ts`: `1.234,5`, `7,7%`, `−1,5%` with a real minus, "σε σχέση με πέρυσι" instead of "ετήσια μεταβολή", a plus sign for rates of change in headline figures, `π.μ.` for percentage points, `μον.` for points, dates in one compact form everywhere on screen and in images: `Ιούλ. – Σεπ. 2026` (never "Γ΄ τρίμηνο"), `Νοέ. 2026`, `23 Δεκ. 2026`, `12 μήνες έως Ιούν. 2026`. They never wrap. Full months only for screen readers and in the methodology. Pay per hour is "ωρομίσθιο"; "μισθός" stays for yearly pay and for wages in general.
 
 ## 5. Spacing and layout
 
@@ -96,7 +97,7 @@ Numbers go through `web/src/lib/format.ts`: `1.234,5`, `7,7%`, `−1,5%` with a 
 
 **Explanation** (`Tip.tsx`): opens on hover, keyboard focus or tap, closes with Escape. In the top layer, so nothing cuts it.
 
-**Four figures** (`Figure` in `Overview.tsx`): name, unit, value, difference, period, link.
+**Four figures** (`Figure` in `Overview.tsx`): name with the link, unit, value, difference, period.
 
 **Table** (`IndicatorTable.tsx`): name with unit and period, latest value, sparkline (10 years), open button. The difference sits on the indicator page and opens both values with their periods and, for rates of change, says whether the rise or fall continues more slowly. The previous value and the place in the 20-year range are in the opened row. Sticky header, several rows can be open, the chart opens directly under its row. Search ignores accents and knows common words such as "ακρίβεια".
 
@@ -111,7 +112,9 @@ Numbers go through `web/src/lib/format.ts`: `1.234,5`, `7,7%`, `−1,5%` with a 
 - Never two y axes. No area fills.
 - Controls: 5, 10, 20 years and all. "Περισσότερα" adds 1 and 3 years, own years, unit, chart or table, countries, highest and lowest value, 20-year position, full screen (not on phones), share, CSV and image.
 
-**Country comparison** (`countries.ts`, `ChartPanel.tsx`): one select, "Πρόσθεσε χώρα", at the end of the legend. Germany, Italy, Bulgaria and Cyprus come first (the owner's choice), then the rest of the EU by name. It disappears at four countries. Breaks and definition differences sit in a closed "Σημειώσεις για τη σύγκριση". A chosen country without data says so in the legend. The choice holds for every chart and travels in the shared link (`#unemployment-rate/DE-ES`). A country keeps its colour until it is removed. With extra countries the highest and lowest values and repeated dates are hidden, to keep one line of text.
+**Country comparison** (`countries.ts`, `ChartPanel.tsx`): one select, "Πρόσθεσε χώρα", at the end of the legend. Germany, Italy, Bulgaria and Cyprus come first (the owner's choice), then the rest of the EU by name. It disappears at four countries. Breaks and definition differences sit in a closed "Σημειώσεις για τη σύγκριση". A chosen country without data says so in the legend. The choice holds for every chart. A country keeps its colour until it is removed. With extra countries the highest and lowest values and repeated dates are hidden, to keep one line of text.
+
+**Shared links** (`share.ts`): the address of an indicator page follows countries, range or own years, unit and table, without new history entries, and "Κοινοποίηση" copies it. So does the address of "Νοικοκυριά" for the base year and the chosen price. Default choices leave the address clean.
 
 **Event notes** take the first free spot next to their point, so they never cover a line, and are left out when there is none.
 
@@ -132,7 +135,7 @@ Numbers go through `web/src/lib/format.ts`: `1.234,5`, `7,7%`, `−1,5%` with a 
 ## 8. Responsive
 
 - Above 700 px: full table, three statements and four figures in a row. Between 701 and 1100 px ranges use short names (`10Ε`).
-- Up to 700 px: own layout. Statements stack, figures in two columns; each table row is name and value; the chart is full width; end labels move into the legend; controls are 44 px high.
+- Up to 700 px: own layout. The tabs use short names ("Δείκτες", "Ύφεση") so that all four fit from 320 px; screen readers get the full ones. Statements stack, figures in two columns; each table row is name and value; the chart is full width; end labels move into the legend; controls are 44 px high.
 
 ## 9. Accessibility
 
@@ -145,5 +148,4 @@ Numbers go through `web/src/lib/format.ts`: `1.234,5`, `7,7%`, `−1,5%` with a 
 
 - `web/public/og-image.png` (1200×630) is the picture for shared links: title, logo and the real GDP lines without numbers, also in the text, so it does not go out of date. After changing it, raise `?v=` in `web/index.html`, because social networks keep old pictures.
 - The logo is the 200×100 px file from the site. A vector (SVG) file is needed for sharp 1920×1080 exports.
-- "Κίνδυνος ύφεσης" comes in Phase 9.
 - First visit: about 590 KB in all, compressed, mostly fonts and the drawing library. A full series adds 2 to 55 KB.

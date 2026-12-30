@@ -27,11 +27,11 @@ export function Detail({ ind }: { ind: Indicator }) {
       <h1>{ind.name}</h1>
       {last && (
         <div className="detail-now">
-          <div><p className="detail-value">{figure(last.v, spec)}</p><p className="detail-when">{spec.growth ? "σε σχέση με πέρυσι, " : ""}{when(last.p, spec, true)}</p></div>
+          <div><p className="detail-value">{figure(last.v, spec)}</p><p className="detail-when">{spec.growth ? "σε σχέση με πέρυσι, " : ""}{when(last.p, spec)}</p></div>
           <dl>
             <div><dt>Διαφορά</dt><dd><Delta ind={ind} /></dd></div>
-            {geo === "EL" && ea && <div><dt>Ευρωζώνη</dt><dd><b>{figure(ea.value, spec)}</b> <span className="muted">{when(ea.period, spec, true)}</span></dd></div>}
-            {f?.comparison && typeof eu === "number" && <div><dt>{geoName("EU27")}</dt><dd><b>{figure(eu, spec)}</b> <span className="muted">{when(f.comparison.period, spec, true)}</span></dd></div>}
+            {geo === "EL" && ea && <div><dt>Ευρωζώνη</dt><dd><b>{figure(ea.value, spec)}</b> <span className="muted">{when(ea.period, spec)}</span></dd></div>}
+            {f?.comparison && typeof eu === "number" && <div><dt>{geoName("EU27")}</dt><dd><b>{figure(eu, spec)}</b> <span className="muted">{when(f.comparison.period, spec)}</span></dd></div>}
           </dl>
         </div>
       )}
@@ -43,9 +43,9 @@ export function Detail({ ind }: { ind: Indicator }) {
         {f && (
           <dl className="sheet">
             <div><dt>Επόμενη δημοσίευση{due && <> <Tip label="Πώς υπολογίζεται η ημερομηνία;" tip="Εκτίμηση από τη συνήθη καθυστέρηση της πηγής, με επτά ημέρες περιθώριο. Δεν είναι ανακοινωμένη ημερομηνία." /></>}</dt>
-              <dd>{!due ? "Όταν αλλάξει το επιτόκιο" : due >= updatedAt ? `Εκτίμηση: έως ${period(due, true)}` : "Έχει καθυστερήσει"}{FREQUENCY[f.frequency] && <span className="muted">, {FREQUENCY[f.frequency]}</span>}</dd></div>
+              <dd>{!due ? "Όταν αλλάξει το επιτόκιο" : due >= updatedAt ? `Εκτίμηση: έως ${period(due)}` : "Έχει καθυστερήσει"}{FREQUENCY[f.frequency] && <span className="muted">, {FREQUENCY[f.frequency]}</span>}</dd></div>
             <div><dt>Προσαρμογή δεδομένων</dt><dd>{["industrial_production", "retail_sales_volume", "wages"].includes(ind.id) ? "Ημερολογιακή στη σύγκριση με πέρυσι, και εποχική στον δείκτη" : ADJUSTED[f.seasonal_adjustment] ?? f.seasonal_adjustment}</dd></div>
-            <div><dt>Τελευταίος έλεγχος δεδομένων</dt><dd>{period(f.retrieved_at.slice(0, 10), true)}</dd></div>
+            <div><dt>Τελευταίος έλεγχος δεδομένων</dt><dd>{period(f.retrieved_at.slice(0, 10))}</dd></div>
           </dl>
         )}
         </details>

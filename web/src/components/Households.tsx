@@ -1,30 +1,15 @@
-/** Households: what rose more, pay or prices, then income and saving. Every number comes from the pipeline. */
+/** Households: what rose more, pay or prices, then income and saving. The base year is the reader's choice. */
 import { useEffect, useMemo, useRef } from "react";
 import type { ChartInput } from "../lib/chart-data";
 import { num, period, signed } from "../lib/format";
-import { COSTS, costs, HARDSHIPS, hardship, line, type Cost } from "../lib/households";
+import { BASES, changeSince, COSTS, costs, DEFAULT_BASE, HARDSHIPS, hardship, KNOWN_BASES, line, opening, yearlyPay, type Cost } from "../lib/households";
 import { byId, slug } from "../lib/indicators";
-import type { Costs } from "../lib/types";
-import { href, useStored } from "../lib/navigation";
+import { href, keepInAddress, useStored } from "../lib/navigation";
 import { ChartCanvas } from "./ChartCanvas";
 import { Tile } from "./Charts";
 import { Dumbbell } from "./Versus";
 
 const MORE = ["wages", "hicp_inflation", "food_inflation", "house_prices", "unemployment_rate", "consumer_confidence"];
-
-/**
- * Written by rule from the data, so it stays true when they change. Hourly and yearly pay can point in different
- * directions, so the text always gives both and never says that "wages" as such beat prices.
- */
-export function verdict({ base, change, full_time_pay: pay }: Costs): string {
-  const move = (x: number) => (x >= 0 ? `ανέβηκαν ${num(x, 1)}%` : `έπεσαν ${num(-x, 1)}%`);
-  const first = `Από το ${base} οι τιμές ${move(change.prices)} και οι μισθοί ανά ώρα ${move(change.wages)}.`;
-  if (!pay) return first;
-  const side = (a: number, b: number) => Math.sign(a - b), now = side(pay.change, pay.prices_change), but = now !== side(change.wages, change.prices) ? ", όμως, " : " ";
-  const than = now < 0 ? "λιγότερο από τις τιμές" : now > 0 ? "περισσότερο από τις τιμές" : "όσο και οι τιμές";
-  if (pay.change < 0) return `${first} Οι ετήσιοι μισθοί πλήρους απασχόλησης ${move(pay.change)} έως το ${pay.year}.`;
-  return `${first} Οι ετήσιοι μισθοί πλήρους απασχόλησης${but}ανέβηκαν ${than}: ${num(pay.change, 1)}% έναντι ${num(pay.prices_change, 1)}% έως το ${pay.year}.`;
-}
 
 export function Households() {
   return (
@@ -41,8 +26,8 @@ export function Households() {
       <details className="about">
         <summary><h2>Πώς διαβάζονται αυτά τα στοιχεία;</h2></summary>
         <div>
-          <h3>Οι μισθοί</h3><p>Είναι μέσοι όροι, πριν από φόρους και εισφορές. Ο μισθός ανά ώρα και ο ετήσιος μισθός προέρχονται από διαφορετικές στατιστικές και δεν κινούνται πάντα μαζί. Κανένας από τους δύο δεν δείχνει τι παίρνει κάθε εργαζόμενος.</p>
-          <h3>Οι τιμές</h3><p>Αφετηρία είναι ο μέσος όρος του {costs?.base ?? "2021"}. Τότε οι μισθοί ήταν ακόμη χαμηλότεροι από το 2009, οπότε με παλιότερη αφετηρία η εικόνα αλλάζει. Διαφορές μίας ή δύο μονάδων δεν έχουν σημασία. Τα ενοίκια είναι όσα πληρώνουν όλοι οι ενοικιαστές και όχι όσα ζητούν οι νέες αγγελίες. Οι τιμές διαμερισμάτων βασίζονται σε εκτιμήσεις τραπεζών.</p>
+          <h3>Οι μισθοί</h3><p>Το ωρομίσθιο είναι μέσος όρος, πριν από φόρους και εισφορές. Δεν δείχνει τι παίρνει κάθε εργαζόμενος. Αλλάζει και όταν αλλάζουν οι ώρες ή το είδος των θέσεων.</p>
+          <h3>Οι τιμές</h3><p>Αφετηρία είναι ο μέσος όρος του έτους που διαλέγεις, και η εικόνα αλλάζει μαζί της. Το 2021, για παράδειγμα, το ωρομίσθιο ήταν χαμηλότερο από το 2009. Διαφορές μίας ή δύο μονάδων δεν έχουν σημασία. Τα ενοίκια είναι όσα πληρώνουν όλοι οι ενοικιαστές και όχι όσα ζητούν οι νέες αγγελίες. Οι τιμές διαμερισμάτων βασίζονται σε εκτιμήσεις τραπεζών.</p>
           <h3>Το εισόδημα και οι δυσκολίες</h3><p>Το εισόδημα είναι μέσος όρος για όλη τη χώρα, οπότε δεν δείχνει πώς μοιράζεται. Τα ελληνικά στοιχεία από το 2024 είναι προσωρινά και μπορεί να αλλάξουν. Οι δυσκολίες βγαίνουν από έρευνα σε νοικοκυριά. Στην έρευνα του 2025 το έκτακτο έξοδο ήταν περίπου 500 € στην Ελλάδα. Το ποσό διαφέρει από χώρα σε χώρα.</p>
         </div>
       </details>
@@ -53,50 +38,88 @@ export function Households() {
 
 function WagesAndPrices() {
   const [picked, pick] = useStored<Cost>("household-cost", "prices");
+  const [asked, setBase] = useStored<string | null>("household-base", null);
   const chart = useRef<HTMLElement>(null), clicked = useRef(false);
   // After a click, bring the chart into view if it is below the fold.
   useEffect(() => { if (clicked.current) chart.current?.scrollIntoView({ block: "nearest", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); }, [picked]);
-  const chosen = COSTS.find((c) => c.id === picked) ?? COSTS[0];
+  const base = asked && BASES.includes(asked) ? asked : DEFAULT_BASE;
+  // A price without data for the year cannot be drawn. All prices always can (BASES).
+  const known = COSTS.filter((c) => changeSince(c.id, base) != null), unknown = COSTS.filter((c) => !known.includes(c));
+  const chosen = known.find((c) => c.id === picked) ?? COSTS[0];
+  useEffect(() => keepInAddress("households", { ...(base !== DEFAULT_BASE ? { base } : {}), ...(chosen.id !== "prices" ? { compare: slug(chosen.id) } : {}) }), [base, chosen]);
   const input = useMemo<ChartInput>(() => {
     const ind = byId("wages"), spec = ind.views.find((v) => v.view === "index_100")!;
-    return { ind, spec, geos: [], years: 0, lines: [{ geo: "EL", name: "Μισθοί ανά ώρα", pts: line("wages") }, { geo: "other", name: chosen.name, pts: line(chosen.id) }] };
-  }, [chosen]);
-  if (!costs) return <div className="state">Η σύγκριση μισθών και τιμών δεν είναι διαθέσιμη.</div>;
-  const { change, base, sources } = costs, wages = change.wages;
-  const rows = COSTS.filter((c) => change[c.id] != null).sort((a, b) => change[b.id] - change[a.id]);
-  const low = Math.min(0, wages, ...rows.map((r) => change[r.id])), high = Math.max(0, wages, ...rows.map((r) => change[r.id]));
+    return { ind, spec, geos: [], years: 0, lines: [{ geo: "EL", name: "Ωρομίσθιο", pts: line("wages", base) }, { geo: "other", name: chosen.name, pts: line(chosen.id, base) }] };
+  }, [chosen, base]);
+  const wages = changeSince("wages", base), prices = changeSince("prices", base);
+  if (!costs || wages == null || prices == null) return <div className="state">Η σύγκριση μισθών και τιμών δεν είναι διαθέσιμη.</div>;
+  const { sources } = costs, change = (id: Cost) => changeSince(id, base)!;
+  const rows = [...known].sort((a, b) => change(b.id) - change(a.id));
+  const low = Math.min(0, wages, ...rows.map((r) => change(r.id))), high = Math.max(0, wages, ...rows.map((r) => change(r.id)));
   const at = (v: number) => ((v - low) / (high - low || 1)) * 100;
   const bar = (v: number) => ({ left: `${at(Math.min(0, v))}%`, width: `${at(Math.max(0, v)) - at(Math.min(0, v))}%` });
   const used = [...new Map(["wages", chosen.id].map((k) => [sources[k]?.label_el, sources[k]])).values()].filter(Boolean);
+  const others = BASES.filter((y) => !KNOWN_BASES.some(([k]) => k === y)).reverse();
   return (
     <section className="hh" aria-labelledby="hh-costs">
-      <h2 id="hh-costs">Τι ανέβηκε περισσότερο από το {base};</h2>
-      <p className="lede">{verdict(costs)}</p>
-      <p className="hh-note">Μεταβολή από τον μέσο όρο του {base}. Τελευταία στοιχεία: {period(costs.period, true)}.</p>
+      <h2 id="hh-costs">Τι αυξήθηκε περισσότερο; Οι μισθοί ή οι τιμές;</h2>
+      <p className="lede" aria-live="polite">{opening(base, wages, prices).map((t, i) => (i % 2 ? <strong key={i}>{t}</strong> : t))}</p>
+      <div className="hh-base">
+        <p>Μεταβολή από το <span className="pick">{base}<select aria-label="Έτος αφετηρίας" value={base} onChange={(e) => setBase(e.target.value)}>
+          {KNOWN_BASES.map(([y, why]) => <option key={y} value={y}>{why ? `${y} — ${why}` : y}</option>)}
+          <optgroup label="Άλλο έτος">{others.map((y) => <option key={y} value={y}>{y}</option>)}</optgroup>
+        </select></span></p>
+        <p className="hh-note">Αφετηρία: μέσος όρος του {base}. Τελευταία στοιχεία: {period(costs.period)}.</p>
+      </div>
+      {asked && asked !== base && <p className="hh-note" role="status">Δεν υπάρχουν πλήρη στοιχεία με αφετηρία το έτος του συνδέσμου. Δείχνουμε το {base}.</p>}
       <div className="hh-rows">
-        <div className="hh-row hh-wages"><span className="hh-name">Μισθοί ανά ώρα<small>πριν από φόρους</small></span><span className="hh-plot" aria-hidden="true"><i style={bar(wages)} /></span><b>{signed(wages, 1)}%</b></div>
-        <div role="group" aria-label="Διάλεξε τι θα συγκριθεί με τους μισθούς">
+        <div className="hh-row hh-wages"><span className="hh-name">Ωρομίσθιο<small>μέσο μικτό, πριν από φόρους</small></span><span className="hh-plot" aria-hidden="true"><i style={bar(wages)} /></span><b>{signed(wages, 1)}%</b></div>
+        <div role="group" aria-label="Διάλεξε τι θα συγκριθεί με το ωρομίσθιο">
           {rows.map((r) => (
             <button key={r.id} type="button" className="hh-row" aria-pressed={r.id === chosen.id} onClick={() => { clicked.current = true; pick(r.id); }}>
               <span className="hh-name">{r.name}<small>{r.note}</small></span>
-              <span className="hh-plot" aria-hidden="true"><i style={bar(change[r.id])} /><em style={{ left: `${at(wages)}%` }} /></span>
-              <b>{signed(change[r.id], 1)}%</b>
+              <span className="hh-plot" aria-hidden="true"><i style={bar(change(r.id))} /><em style={{ left: `${at(wages)}%` }} /></span>
+              <b>{signed(change(r.id), 1)}%</b>
             </button>
           ))}
+          {unknown.map((r) => <button key={r.id} type="button" className="hh-row" disabled><span className="hh-name">{r.name}<small>χωρίς πλήρη στοιχεία για το {base}</small></span><span className="hh-plot" /><b>–</b></button>)}
         </div>
       </div>
       <figure ref={chart} className="main-chart hh-chart">
         <figcaption>
-          <div><h3>Μισθοί ανά ώρα και {chosen.name.toLocaleLowerCase("el")}</h3><p>Ελλάδα, δείκτης, μέσος όρος {base} = 100</p></div>
-          <p className="keys"><span><i className="key key-EL" />Μισθοί ανά ώρα</span><span><i className="key key-other" />{chosen.name}</span></p>
+          <div><h3>Ωρομίσθιο και {chosen.name.toLocaleLowerCase("el")}</h3><p>Ελλάδα, δείκτης, μέσος όρος {base}{"\u00a0=\u00a0100"}</p></div>
+          <p className="keys"><span><i className="key key-EL" />Ωρομίσθιο</span><span><i className="key key-other" />{chosen.name}</span></p>
         </figcaption>
-        <ChartCanvas input={input} className="main-canvas" label={`Από το ${base} έως ${period(costs.period, true)}: μισθοί ανά ώρα ${signed(wages, 1)}%, ${chosen.name} ${signed(change[chosen.id], 1)}%.`} />
+        <ChartCanvas input={input} className="main-canvas" label={`Από το ${base} έως ${period(costs.period, true)}: ωρομίσθιο ${signed(wages, 1)}%, ${chosen.name} ${signed(change(chosen.id), 1)}%.`} />
         <div className="main-foot">
           <p>Πηγή: {used.map((s, i) => <span key={s.url}>{i > 0 && " · "}<a href={s.url} target="_blank" rel="noreferrer">{s.label_el}</a></span>)} · Υπολογισμοί MoneyMinority.</p>
           <a className="explore" href={href(slug(chosen.indicator ?? "wages"))}>{byId(chosen.indicator ?? "wages").name}, περισσότερα →</a>
         </div>
       </figure>
+      <PayNote base={base} />
     </section>
+  );
+}
+
+/** Why hourly and yearly pay do not move together. Always over the same years, because the yearly figure comes out later. */
+function PayNote({ base }: { base: string }) {
+  const x = yearlyPay(base), source = costs?.full_time_pay?.source, last = costs?.full_time_pay?.year;
+  if (!costs || !last) return null;
+  const row = (name: string, v: number) => <tr key={name}><th scope="row">{name}</th><td>{signed(v, 1)}%</td></tr>;
+  return (
+    <details className="about pay-note">
+      <summary><h2>Γιατί διαφέρει το ωρομίσθιο από τον ετήσιο μισθό;</h2></summary>
+      <div>
+        <h3>Τι μετράει το καθένα;</h3><p>Το ωρομίσθιο είναι ο μέσος μικτός μισθός για κάθε ώρα εργασίας. Η πηγή δίνει δείκτη και όχι ποσό σε ευρώ. Ο ετήσιος μισθός είναι όσα θα έπαιρνε μέσα στον χρόνο ένας μέσος μισθωτός με πλήρη απασχόληση, επίσης μικτά.</p>
+        <h3>Γιατί δεν αυξάνονται το ίδιο;</h3><p>Προέρχονται από διαφορετικές στατιστικές. Το ωρομίσθιο αλλάζει και όταν αλλάζουν οι ώρες εργασίας, και δεν καλύπτει τη γεωργία. Ο ετήσιος μισθός καλύπτει όλη την οικονομία και βγαίνει από το σύνολο των μισθών και τον αριθμό των μισθωτών. Οι πηγές δεν εξηγούν πόσο μετράει κάθε λόγος.</p>
+        <h3>Τι δείχνουν για τα ίδια έτη;</h3>
+        <div>{x ? <>
+          <table className="past"><caption>Από το {base} έως το {x.year}, μέσοι όροι έτους</caption><tbody>{row("Ωρομίσθιο", x.hourly)}{row("Ετήσιος μισθός πλήρους απασχόλησης", x.pay)}{row("Τιμές", x.prices)}</tbody></table>
+          <p>Ο ετήσιος μισθός βγαίνει μία φορά τον χρόνο και φτάνει έως το {x.year}, ενώ το ωρομίσθιο έως {period(costs.period)}. Μισθοί και τιμές συγκρίνονται σωστά μόνο για το ίδιο διάστημα, γι’ αυτό εδώ οι αριθμοί διαφέρουν από το διάγραμμα.</p>
+        </> : <p>Ο ετήσιος μισθός φτάνει έως το {last}, οπότε με αφετηρία το {base} δεν υπάρχει νεότερο έτος για σύγκριση. Διάλεξε παλιότερη αφετηρία.</p>}
+          {source && <p>Πηγή: <a href={source.url} target="_blank" rel="noreferrer">{source.label_el}</a></p>}</div>
+      </div>
+    </details>
   );
 }
 

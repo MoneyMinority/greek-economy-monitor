@@ -1,0 +1,171 @@
+/**
+ * Checks in a real browser: widths, tabs, tooltips, filters, base year, shared links, history, downloads.
+ * Needs a built site and Chrome: npm run build && npm run test:browser. CHROME_PATH says where the browser is.
+ * Rules only, no particular values, so that new data do not break it.
+ */
+import { existsSync } from "node:fs";
+import { preview } from "vite";
+import puppeteer from "puppeteer-core";
+
+const executablePath = [process.env.CHROME_PATH, "/opt/pw-browsers/chromium", "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", "/usr/bin/google-chrome"].find((p) => p && existsSync(p));
+if (!executablePath) throw new Error("Chrome not found. Set CHROME_PATH.");
+const server = await preview({ preview: { port: 4199, strictPort: true }, logLevel: "error" });
+const BASE = "http://localhost:4199/greek-economy/";
+const browser = await puppeteer.launch({ executablePath, args: ["--no-sandbox"] });
+let failed = 0, passed = 0;
+const errors = [];
+const ok = (what, good, detail = "") => { if (good) passed++; else { failed++; console.log(`FAILED ${what} ${typeof detail === "string" ? detail : JSON.stringify(detail)}`); } };
+
+/** A visitor of their own: no stored choices from other checks. */
+async function visit(path, width = 1280, touch = false) {
+  const context = await browser.createBrowserContext();
+  await context.overridePermissions("http://localhost:4199", ["clipboard-read", "clipboard-write"]);
+  const page = await context.newPage();
+  page.on("pageerror", (e) => errors.push(`${path}: ${e.message}`));
+  page.on("console", (m) => m.type() === "error" && !/favicon/.test(m.text()) && errors.push(`${path}: ${m.text()}`));
+  await page.setViewport({ width, height: 900, hasTouch: touch, isMobile: touch });
+  await page.goto(BASE + path, { waitUntil: "networkidle0" });
+  const text = (s) => page.$$eval(s, (all) => all.map((e) => e.innerText.replace(/[\u00a0\s]+/g, " ").replaceAll("\u2060", "").trim()));
+  const wait = (f, ...a) => page.waitForFunction(f, { timeout: 5000 }, ...a).then(() => true, () => false);
+  return { page, text, wait, hash: async () => new URL(page.url()).hash, done: () => context.close() };
+}
+const button = (page, name) => page.evaluateHandle((n) => [...document.querySelectorAll("button")].find((b) => b.innerText.trim() === n || b.querySelector(".long")?.textContent === n), name);
+const press = async (page, name) => (await button(page, name)).evaluate((b) => b.click());
+
+const checks = {
+  async widths() {
+    await Promise.all([320, 375, 390, 430, 768, 1280, 1440, 1920].map(async (w) => {
+      for (const path of ["", "charts/", "households/", "recession/", "real-income/", "methodology/"]) {
+        const v = await visit(path, w, w < 700);
+        const r = await v.page.evaluate(() => {
+          const row = document.querySelector(".tabs .wrap"), tabs = [...row.querySelectorAll("a")].map((a) => a.getBoundingClientRect());
+          return { over: document.documentElement.scrollWidth - innerWidth, scroll: row.scrollWidth - row.clientWidth, first: tabs[0].left, last: tabs.at(-1).right, wide: innerWidth,
+            overlap: tabs.some((t, i) => i && t.left < tabs[i - 1].right + 6), size: parseFloat(getComputedStyle(row.querySelector("a")).fontSize), names: [...row.querySelectorAll("a")].map((a) => a.innerText.trim()),
+            broken: [...document.querySelectorAll(".fig-note, .risk-now small, .detail-when, .tile-last")].filter((e) => /–\s*$/.test(e.innerText)).length };
+        });
+        ok(`${w} ${path} no sideways scrolling`, r.over <= 0, r);
+        ok(`${w} ${path} all tabs fit`, r.scroll <= 0 && r.first >= 0 && r.last <= r.wide && !r.overlap && r.size >= 14, r);
+        const names = w <= 700 ? ["Επισκόπηση", "Δείκτες", "Νοικοκυριά", "Ύφεση"] : ["Επισκόπηση", /^\d+ Δείκτες$/, "Νοικοκυριά", "Κίνδυνος ύφεσης"];
+        // innerText also has the full name that only screen readers get.
+        ok(`${w} ${path} names of the tabs`, r.names.every((n, i) => (names[i] instanceof RegExp ? names[i].test(n) : n.endsWith(names[i]))), r.names);
+        await v.done();
+      }
+    }));
+  },
+  async overview() {
+    const v = await visit("");
+    ok("headline", (await v.text("h1"))[0] === "Η ελληνική οικονομία με μια ματιά");
+    ok("subtitle", (await v.text(".band-sub"))[0].startsWith("Παρακολούθησε την πορεία της ελληνικής οικονομίας μέσα από"));
+    ok("three statements", (await v.text(".says button")).length === 3);
+    ok("main chart without ranges", (await v.page.$$(".lead-chart .seg")).length === 0);
+    ok("four figures", (await v.text(".fig h2 a")).map((t) => t.replace(/ ?→/, "")).join() === "Πραγματικό διαθέσιμο εισόδημα,Ωρομίσθιο,Τιμές κατοικιών,Δημόσιο χρέος", await v.text(".fig h2 a"));
+    ok("no repeated link text", !(await v.text(".strip"))[0].includes("Δες περισσότερα"));
+    ok("six rows", JSON.stringify(await v.page.$$eval(".versus .db-name a", (a) => a.map((x) => x.textContent))) === JSON.stringify(["Πραγματικό ΑΕΠ", "Ανεργία", "Πληθωρισμός", "Πραγματικό διαθέσιμο εισόδημα", "Αποταμίευση νοικοκυριών", "Ισοζύγιο τρεχουσών συναλλαγών"]));
+    ok("table still has every indicator", (await v.page.$$(".i-row")).length >= 22);
+    const tip = ".versus-head .tip-i", open = () => document.querySelector(".versus-head .tip-box").classList.contains("is-open");
+    await v.page.hover(tip); ok("explanation on hover", await v.wait(open));
+    await v.page.mouse.move(5, 5); ok("explanation closes", await v.wait(() => !document.querySelector(".versus-head .tip-box").classList.contains("is-open")));
+    await v.page.focus(".versus-with select"); await v.page.keyboard.press("Tab"); ok("explanation on keyboard focus", await v.wait(open));
+    await v.page.keyboard.press("Escape"); ok("Escape closes it", !(await v.page.evaluate(open)));
+    await v.page.select(".versus-with select", "BG");
+    ok("unavailable rows say so", (await v.text(".db-empty")).length === 2 && (await v.page.$$(".versus .db-row:not(.db-top):not(.db-axis)")).length === 6, await v.text(".db-empty"));
+    await v.page.click(".fig .delta button"); ok("the change opens its explanation, not the page", (await v.wait(() => document.querySelector(".fig .tip-box.is-open"))) && !v.page.url().includes("real-income"));
+    await v.page.keyboard.press("Escape");
+    await v.page.click(".fig:nth-child(2) .fig-value"); ok("the whole figure is a link", v.page.url().endsWith("/wages/"), v.page.url());
+    await v.page.goBack(); ok("back to the overview", await v.wait(() => document.querySelector(".strip")));
+    await v.done();
+    const m = await visit("", 320, true);
+    await m.page.$eval(tip, (e) => e.scrollIntoView({ block: "center" })); await new Promise((r) => setTimeout(r, 200));
+    await m.page.tap(tip); ok("explanation on tap", await m.wait(open));
+    const box = await m.page.$eval(".versus-head .tip-box", (e) => { const r = e.getBoundingClientRect(); return [r.left, r.top, innerWidth - r.right, innerHeight - r.bottom]; });
+    ok("explanation stays on the screen", box.every((x) => x >= 0), box);
+    await m.page.tap(".versus-keys"); ok("a tap elsewhere closes it", await m.wait(() => !document.querySelector(".versus-head .tip-box").classList.contains("is-open")));
+    await m.done();
+  },
+  async charts() {
+    const v = await visit("charts/"), range = () => document.querySelector(".charts-bar [aria-pressed=true]").value;
+    ok("ten years first", (await v.page.evaluate(range)) === "10");
+    const all = (await v.page.$$(".tile")).length, groups = await v.page.$$eval(".category option", (o) => o.map((x) => x.value).filter(Boolean));
+    ok("seven topics", groups.length === 7);
+    let sum = 0;
+    for (const [i, g] of groups.entries()) {
+      const years = ["5", "10", "20", "0"][i % 4];
+      await v.page.click(`.charts-bar button[value="${years}"]`); await v.page.select(".category select", g);
+      sum += (await v.page.$$(".tile")).length;
+      ok(`${g}: one heading, range kept`, (await v.page.$$(".eco-group")).length === 1 && (await v.page.evaluate(range)) === years);
+    }
+    ok("the topics add up", sum === all, `${sum} ${all}`);
+    await v.page.select(".category select", ""); ok("all charts again", (await v.page.$$(".tile")).length === all);
+    await v.done();
+  },
+  async households() {
+    const v = await visit("households/"), get = async () => ({ intro: (await v.text(".hh .lede"))[0], b: await v.text(".hh-row b"), sub: (await v.text(".hh-chart figcaption p"))[0], hash: await v.hash(), on: (await v.text(".hh-row[aria-pressed=true] .hh-name"))[0] });
+    const start = await get();
+    ok("2021 first, clean address", start.intro.startsWith("Από το 2021,") && start.hash === "", start);
+    ok("closed at first", !(await v.page.$eval(".pay-note", (d) => d.open)));
+    await v.page.evaluate(() => [...document.querySelectorAll("button.hh-row")].find((b) => b.innerText.includes("Τρόφιμα")).click());
+    await v.page.evaluate(() => { window.same = true; });
+    await v.page.select(".pick select", "2015");
+    const later = await get();
+    ok("2015 everywhere", later.intro.startsWith("Από το 2015,") && later.sub.includes("2015 = 100") && later.b.every((x, i) => x !== start.b[i]) && (await v.text(".hh-note"))[0].includes("2015"), later);
+    ok("keeps the choice, no reload", later.on.startsWith("Τρόφιμα") && (await v.page.evaluate(() => window.same)));
+    ok("address follows", later.hash === "#base=2015&compare=food", later.hash);
+    await v.page.reload({ waitUntil: "networkidle0" }); ok("refresh keeps it", JSON.stringify(await get()) === JSON.stringify(later), await get());
+    await v.page.$eval(".pay-note", (d) => { d.open = true; }); ok("yearly pay from 2015", (await v.text(".pay-note"))[0].includes("Από το 2015 έως το"));
+    for (const y of await v.page.$$eval(".pick option", (o) => o.map((x) => x.value))) { await v.page.select(".pick select", y); const t = await get(); ok(`${y}: text and bars`, t.intro.startsWith(`Από το ${y},`) && !/κατά [−-]|NaN|undefined/.test(t.intro) && t.b.every((x) => /^[+−]?\d+,\d%$/.test(x)), t); }
+    await v.page.select(".pick select", "2021"); ok("2021 as before", JSON.stringify((await get()).b) === JSON.stringify(start.b));
+    await v.done();
+    const bad = await visit("households/#base=1999&compare=gold");
+    ok("a year without data is named, not swapped in silence", (await bad.text(".hh [role=status]"))[0]?.includes("2021") && (await bad.text(".hh .lede"))[0].startsWith("Από το 2021"));
+    await bad.done();
+  },
+  async recession() {
+    const v = await visit("recession/");
+    ok("14 rows in three groups", (await v.page.$$(".risk-row")).length === 14 && JSON.stringify(await v.text(".risk-list > h2")) === JSON.stringify(["Πρόδρομες ενδείξεις", "Πραγματική οικονομία", "Χρηματοπιστωτικές συνθήκες"]));
+    ok("intro", (await v.text(".lede"))[0].startsWith("Παρακολούθησε 14 οικονομικούς δείκτες"));
+    ok("new name", (await v.text(".risk-name")).some((n) => n.startsWith("Ανεργία σε σχέση με το χαμηλό 12μήνου")) && !(await v.text("main"))[0].includes("Άνοδος της ανεργίας"));
+    await v.page.click(".risk-row"); ok("a row opens its chart", await v.wait(() => document.querySelector(".risk-canvas canvas")));
+    await v.done();
+  },
+  async links() {
+    const v = await visit("unemployment-rate/#countries=EL,ES,PT&range=20y");
+    const state = () => v.page.evaluate(() => ({ keys: [...document.querySelectorAll(".chart > .keys span")].map((e) => e.innerText.trim()), range: [...document.querySelectorAll(".chart-controls [aria-pressed=true]")].map((e) => e.value), hash: location.hash }));
+    await v.wait(() => document.querySelector(".chart-canvas canvas"));
+    const first = await state();
+    ok("shared link opens as sent", JSON.stringify(first) === JSON.stringify({ keys: ["Ελλάδα", "Ισπανία", "Πορτογαλία"], range: ["20"], hash: "#countries=EL,ES,PT&range=20y" }), first);
+    await v.page.reload({ waitUntil: "networkidle0" }); ok("refresh keeps it", JSON.stringify(await state()) === JSON.stringify(first), await state());
+    const entries = await v.page.evaluate(() => history.length);
+    await press(v.page, "Περισσότερα"); await press(v.page, "Πίνακας"); await v.page.click('.chart-controls button[value="5"]');
+    const second = await state();
+    ok("address follows without history entries", second.hash === "#countries=EL,ES,PT&range=5y&show=table" && (await v.page.evaluate(() => history.length)) === entries, second);
+    await press(v.page, "Κοινοποίηση"); ok("says that the link was copied", await v.wait(() => document.querySelector(".copied")?.textContent === "Ο σύνδεσμος αντιγράφηκε"));
+    ok("copies the open address", (await v.page.evaluate(() => navigator.clipboard.readText())) === v.page.url(), await v.page.evaluate(() => navigator.clipboard.readText()));
+    ok("the message goes away", await v.wait(() => !document.querySelector(".copied")));
+    await v.page.click(".related a"); await v.page.waitForNetworkIdle(); await v.page.goBack(); await v.wait(() => document.querySelector(".data-table"));
+    ok("back restores the chart", JSON.stringify(await state()) === JSON.stringify(second), await state());
+    await v.page.goForward(); ok("forward works", await v.wait(() => !location.pathname.includes("unemployment-rate/") || location.pathname.includes("youth")));
+    await v.done();
+    const own = await visit("industrial-production/#countries=EL,EA&from=2008&to=2012&view=index");
+    ok("own years and unit", (await own.text(".chart-controls [aria-pressed=true]"))[0] === "2008 έως 2012" && (await own.text(".chart-sub"))[0].includes("2021 = 100"));
+    await press(own.page, "Περισσότερα"); await own.page.evaluate(() => { URL.createObjectURL = ((f) => (b) => { window.saved = b; return f(b); })(URL.createObjectURL); });
+    await press(own.page, "CSV"); ok("CSV keeps machine dates", /^period,EL,EA\n2008-01,/.test(await own.page.evaluate(() => window.saved.text())));
+    await press(own.page, "Λήψη εικόνας"); ok("image export opens", await own.wait(() => document.querySelector(".export-view img")?.naturalWidth === 1600));
+    await own.done();
+    for (const [link, path, test] of [
+      ["#charts", "charts/", ".charts-bar"], ["#households", "households/", ".hh"], ["#recession", "recession/", ".risk"], ["#building-permits", "building-permits/", ".detail"], ["#economy", "charts/", ".charts-bar"],
+      ["#real-gdp/DE-IT", "real-gdp/", ".key-C2"], ["real-gdp/#DE-IT", "real-gdp/", ".key-C2"], ["#unemployment-rate?countries=EL,ES&range=20y", "unemployment-rate/", ".key-C1"],
+    ]) { const o = await visit(link); ok(`old link ${link}`, (await o.wait((s) => document.querySelector(s), test)) && new URL(o.page.url()).pathname.endsWith(`/${path}`), o.page.url()); await o.done(); }
+    for (const link of ["unemployment-rate/#countries=XX,%E0&range=9y&from=2020&to=1990&view=foo&show=bar", "household-saving-rate/#countries=EL,MT", "wages/#from=1950&to=1955", "tourism-nights/#countries=EA", "ecb-deposit-rate/#countries=EL,DE", "#nothing?x=1"]) {
+      const o = await visit(link); ok(`strange link ${link}`, await o.wait(() => document.querySelector(".chart, .band")), link);
+      if (link.includes("MT")) { await press(o.page, "Περισσότερα"); ok("names the country without data", await o.wait(() => document.querySelector(".compare-missing")?.textContent.includes("Μάλτα"))); }
+      if (link.includes("1950")) ok("years without data say so", (await o.text(".chart .state"))[0]?.includes("Δεν υπάρχουν στοιχεία"));
+      await o.done();
+    }
+  },
+};
+const only = process.argv.slice(2);
+await Promise.all(Object.entries(checks).filter(([n]) => !only.length || only.includes(n)).map(async ([n, f]) => { try { await f(); } catch (e) { ok(n, false, e.stack); } }));
+ok("no errors in the console", errors.length === 0, [...new Set(errors)].slice(0, 5));
+console.log(`${passed} passed, ${failed} failed`);
+await browser.close(); await server.close();
+process.exit(failed ? 1 : 0);

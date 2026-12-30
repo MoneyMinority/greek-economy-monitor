@@ -1,4 +1,4 @@
-/** Overview: three statements that drive one chart, eight figures, the euro area, all indicators. Everything else is one click away. */
+/** Overview: three statements that drive one chart, four figures, the euro area, all indicators. Everything else is one click away. */
 import { useEffect, useMemo, useRef } from "react";
 import type { ChartInput } from "../lib/chart-data";
 import { info } from "../lib/data";
@@ -12,8 +12,8 @@ import { pair, Versus } from "./Versus";
 
 export const LEADS = ["real_gdp", "unemployment_rate", "hicp_inflation"];
 
-/** The statements already show growth, unemployment and inflation, so the figures show eight others: economy and state first, then households. */
-const STRIP = ["industrial_production", "employment", "government_debt", "greek_10y_yield", "wages", "house_prices", "tourism_nights", "retail_sales_volume"];
+/** The statements already show growth, unemployment and inflation. The four figures and their order are the owner's choice. */
+export const STRIP = ["real_income", "wages", "house_prices", "government_debt"];
 
 /** One statement per indicator, written by rule from the data. */
 export function statement(id: string) {
@@ -62,17 +62,16 @@ export function Overview() {
   );
 }
 
-/** The whole figure opens the indicator's page. */
+/** The link in the name covers the whole figure. Only the explanation of the change lies above it. */
 function Figure({ id }: { id: string }) {
   const ind = byId(id), { last, spec } = headline(ind);
   return (
     <div className="fig">
-      <h2>{ind.short}</h2>
+      <h2><a href={href(slug(id))}>{ind.short}<span className="fig-go" aria-hidden="true">→</span></a></h2>
       <p className="fig-note">{ind.counts && `${ind.counts}, `}{lowerFirst(spec.label)}</p>
       <p className="fig-value">{last ? <>{num(last.v, spec.decimals)}{spec.unit === "percent" && <small>%</small>}</> : "–"}</p>
       <p className="fig-delta"><Delta ind={ind} /></p>
       <p className="fig-note">{last ? when(last.p, spec) : "Μη διαθέσιμο"}</p>
-      <a className="say-go" href={href(slug(id))} aria-label={`Δες περισσότερα: ${ind.name}`}>Δες περισσότερα</a>
     </div>
   );
 }
@@ -88,7 +87,7 @@ function LeadChart({ id }: { id: string }) {
       </figcaption>
       <ChartCanvas input={input} className="main-canvas" label={x ? `${ind.name}, ${period(x.p, true)}: Ελλάδα ${x.f(x.el)}, Ευρωζώνη ${x.f(x.ea)}. Οι τιμές υπάρχουν στον πίνακα δεικτών.` : ind.name} />
       <div className="main-foot">
-        <p>Πηγή: <a href={info(id)?.source_url} target="_blank" rel="noreferrer">Eurostat</a>{ind.views.length > 1 ? ", υπολογισμοί MoneyMinority" : ""}. {x && `Τελευταία παρατήρηση: ${period(x.p, true)}.`}</p>
+        <p>Πηγή: <a href={info(id)?.source_url} target="_blank" rel="noreferrer">Eurostat</a>{ind.views.length > 1 ? ", υπολογισμοί MoneyMinority" : ""}. {x && `Τελευταία παρατήρηση: ${period(x.p)}.`}</p>
         <a className="explore" href={href(slug(id))}>Εξερεύνησε τον δείκτη →</a>
       </div>
     </figure>

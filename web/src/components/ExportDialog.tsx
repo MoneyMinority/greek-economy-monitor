@@ -5,7 +5,7 @@ import { chartSeries, type ChartInput } from "../lib/chart-data";
 import { canvasPen, svgPen, type Pen } from "../lib/export-pen";
 import { draw, echarts, readTheme } from "../lib/chart";
 import { info, ours, sourceName } from "../lib/data";
-import { when } from "../lib/format";
+import { drawn, when } from "../lib/format";
 import { geoName } from "../lib/countries";
 import { titleOf } from "../lib/indicators";
 import { saveBlob } from "../lib/save";
@@ -62,7 +62,7 @@ async function compose(make: typeof canvasPen | typeof svgPen, input: ChartInput
   const last = rows[0].pts.filter((p) => p.v != null).at(-1)!;
   const src = sourceName(f);
   pen.text(`Πηγή: ${src}${ours(f, input.spec.view) ? ", υπολογισμοί MoneyMinority" : ""}`, pad, h - pad * 0.62 - 17 * k, footFont, th.muted);
-  pen.text(`Τελευταία παρατήρηση: ${when(last.p, input.spec, true)}`, pad, h - pad * 0.62, footFont, th.muted);
+  pen.text(drawn(`Τελευταία παρατήρηση: ${when(last.p, input.spec)}`), pad, h - pad * 0.62, footFont, th.muted);
   const lh = 44 * k;
   await pen.image(logo, w - pad - lh * 2 + 10 * k, h - pad * 0.62 - lh + 6 * k, lh * 2, lh);
   return pen.finish();

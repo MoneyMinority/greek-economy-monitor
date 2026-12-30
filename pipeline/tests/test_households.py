@@ -20,6 +20,12 @@ def test_period_is_the_newest_that_all_series_have():
     assert d["change"]["food"] == 12.3 and d["change"]["wages"] == 0
 
 
+def test_indices_keep_the_decimals_that_other_base_years_need():
+    series = {n: [(q, 100.0) for q in QUARTERS] for n in h.ORDER}
+    series["food"][-1] = ("2022-Q4", 112.3456784)
+    assert h.build(series, {}, "now")["values"]["food"][-1] == 112.345678
+
+
 def test_full_time_pay_compares_the_same_years(monkeypatch):
     monkeypatch.setattr(h.eurostat, "fetch", lambda *_: None)
     obs = [("2020", 9000, ""), ("2021", 10000, ""), ("2022", 11000, ""), ("2023", 12000, "")]

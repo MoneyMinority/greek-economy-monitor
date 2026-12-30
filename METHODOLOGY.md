@@ -27,10 +27,10 @@ EA21 (fixed membership, with Bulgaria) is used where Eurostat back-calculates it
 
 ## Wages, house prices, tourist nights
 
-- **Wages** are the labour cost index, wages and salaries per hour, not adjusted for inflation. ELSTAT headlines often use the unadjusted index, so they can differ by a few tenths.
+- **Wages** ("Ωρομίσθιο") are the labour cost index, component wages and salaries (D11), not total labour cost. Eurostat describes the data as average hourly costs, gross and without employers' contributions, so "μέσο μικτό ωρομίσθιο" fits the *change*. It is an index: never show it as an amount in euro. Not adjusted for inflation. ELSTAT headlines often use the unadjusted index, so they can differ by a few tenths.
 - **House prices**: Eurostat has no Greek index. Greece is the Bank of Greece index of apartments, based on bank valuations. The euro area and the other countries are the Eurostat index of all dwellings, based on transactions. The two are close in purpose but not the same, and the page must say so. Rejected: the ECB estimate for Greece under the Eurostat code (status E), and the ECB compilation before 2006 (private source).
 - **Tourist nights** exclude homes let through platforms. No Greek value for 2020-03 and 2020-12. Rejected as the main tourism figure: travel receipts (`bop_c6_q`), because they are quarterly, a quarter behind, and 2026-Q1 jumps by 74% for a reason not yet explained.
-- The country comparison uses the newest Greek period that at least half of the areas have published. Greek house prices come out about a month before the others.
+- On the overview each row uses the newest period that Greece and the other area share, not older than a year. Elsewhere the country comparison uses the newest Greek period that at least half of the areas have published. Greek house prices come out about a month before the others.
 
 ## Household income and saving, current account, spread
 
@@ -38,16 +38,17 @@ EA21 (fixed membership, with Bulgaria) is used where Eurostat back-calculates it
 - **Current account**: calculated here as the balance of the last four quarters in % of GDP of the same quarters. Single quarters are too seasonal.
 - **Spread**: calculated here as the monthly average 10-year yield minus the German one, in percentage points. The euro area figure is the official average yield minus the German one.
 
-## Households: wages and prices since 2021
+## Households: wages and prices since a base year
 
 `data/households/costs.json` holds six quarterly indices for Greece, average of 2021 = 100: wages and house prices (the indicators above), all prices, food, actual rents (CP041) and household energy (CP045: electricity, gas, heating oil and other fuels, not car fuel) from the HICP.
 
-- The series start in 2006, the first year that all six have. In 2021 pay was still below 2009 (per hour by about 12%, per full-time employee by 24%), so a chart that starts there hides the fall during the debt crisis. The jump of hourly pay in 2008-Q4 (9%) is in the published data. The changes are still measured from 2021.
-- A quarter is the average of its three months. The change is measured from the average of 2021, not from one quarter.
+- The series start in 2006, the first year that all six have. In 2021 pay was still below 2009 (per hour by about 12%, per full-time employee by 24%), so a chart that starts there hides the fall during the debt crisis. The jump of hourly pay in 2008-Q4 (9%) is in the published data. The reader picks the base year; 2021 is the default.
+- A quarter is the average of its three months. Change = newest quarter that all six have / average of the four quarters of the base year - 1, from the indices with six decimals, rounded only on screen. The chart shows each quarter / that average * 100. The page calculates this (`web/src/lib/households.ts`); for 2021 a test compares it with `change`, which the pipeline writes.
+- Base years: whole years from 2006 to the year before the newest quarter. A price without four quarters in the base year shows "–", never another base.
 - Wages are seasonally adjusted, prices are not, because Eurostat publishes no adjusted Greek HICP. In 2015-2019 and 2023-2025 the seasonal part of a quarter was at most about 1.1% for all prices, 1.4% for energy and 0.3% for food and rents. Differences of one or two points between bars mean nothing.
 - Energy prices already rose sharply in the last quarter of 2021, so the base year contains part of the crisis.
 - Rents are what sitting and new tenants pay on average, not the asking price of new contracts.
-- **The answer to "did wages beat prices?" depends on the measure.** Pay per hour (labour cost index) rose 26.8% from 2021 to 2025, prices 20.6%, but the average annual pay of a full-time employee (`nama_10_fte`) only 17.2%. The two have different sources and coverage; the reason for the gap has not been established. `full_time_pay` in the file holds the second measure, so that the page does not present the first as the whole truth.
+- **The answer to "did wages beat prices?" depends on the measure.** Pay per hour (labour cost index) rose 26.8% from 2021 to 2025, prices 20.6%, but the average annual pay of a full-time employee (`nama_10_fte`) only 17.2%. The two have different sources and coverage; the reason for the gap has not been established. `full_time_pay` in the file holds the second measure. The page shows it in a closed section, next to hourly pay and prices over the same whole years. With 2009 as the base the two even differ in sign up to 2025: +12.2% per hour, -11.4% per year.
 - Wages are gross pay per hour, an average for the economy. The comparison does not describe a particular household.
 
 ## Households: difficulties
@@ -69,7 +70,7 @@ EA21 (fixed membership, with Bulgaria) is used where Eurostat back-calculates it
 
 `data/recession/monitor.json`. The page describes the present and predicts nothing: a backtest (`research/recession/`) found no reliable early warning for Greece. It starts from a published list of 21 US indicators, keeps the 11 that have Greek data and meaning for Greece, and adds the spread, bank loans and economic sentiment.
 
-- The order of the list carries no meaning.
+- The three groups (leading signs, real economy, financial conditions) and the order carry no meaning about predictive power. "Leading" is the usual name for surveys and permits; the backtest found no reliable early warning in Greece.
 - **Left out after testing**, with the AUC in % of recession against calm months since 2004 (50 = coin toss): the euro area yield curve (32), the two-year change of the ECB rate (38) and weekly hours in manufacturing (19, from 2008). Tourist nights (65) follow their own course and are on their own page. A Greek yield curve only repeats `bond_spread` (correlation 0.99).
 - **Recession dates** are our own calculation, because Greece has no official ones: the Harding-Pagan (2002) rules on quarterly real GDP. They can move when GDP is revised. The fall of 2014 to 2016 (1.3%) is the least certain.
 
