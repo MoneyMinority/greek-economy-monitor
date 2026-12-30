@@ -78,6 +78,8 @@ export function opening(pay: Pay, base: string, end: string, wage: number, price
   return [`Από το ${base} έως το ${isYear(end) ? "" : "διάστημα "}${period(end)}, ${x.subject} στην Ελλάδα ${w}`, wn, `, ενώ οι τιμές ${p}`, pn, `. Συνυπολογίζοντας τον πληθωρισμό, η αγοραστική δύναμη ${x.of} ${r}`, rn, "."];
 }
 
+/** One yearly share, from its first year. A year that is missing stays a gap. */
+export const history = (id: string, geo: "EL" | "EA"): Point[] => toPoints(Object.entries(hardship?.indicators[id]?.values[geo] ?? {}).sort(([a], [b]) => (a < b ? -1 : 1)), false);
 export const hardship: Hardship | undefined = summary.hardship;
 /** Shares of the population. People living in such households, not households. */
 export const HARDSHIPS: { id: string; name: string; note: string }[] = [

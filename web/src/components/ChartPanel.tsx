@@ -1,6 +1,6 @@
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { chartSeries, spikeLimit, type ChartInput } from "../lib/chart-data";
-import { countriesLoaded, countryNotes, info, isLoaded, isOverdue, lastPoint, load, ours, loadCountries, series, sourceName, type Geo } from "../lib/data";
+import { countriesLoaded, countryNotes, info, isLoaded, isOverdue, lastPoint, load, ours, loadCountries, markText, series, sourceName, type Geo } from "../lib/data";
 import { copyText, saveBlob } from "../lib/save";
 import { DEFAULT_YEARS, RANGES, writeChart } from "../lib/share";
 import { period, value, when } from "../lib/format";
@@ -68,6 +68,7 @@ function Panel({ ind, height, heading: Title = "h3", plain }: Props) {
 
   const toggle = (g: Geo) => setHidden(hidden.includes(g) ? hidden.filter((x) => x !== g) : geos.length > 1 ? [...hidden, g] : hidden);
   const rows = chartSeries(input);
+  const marks = markText(file.marks, (g, y) => rows.some((r) => r.geo === g && r.pts.some((p) => p.p === y)));
   // The address of the indicator's own page follows the choices, and the share button writes the same thing.
   const both = ["EL", "EA"].filter((g) => series(ind.id, g, spec.view).length), kept = [...both.filter((g) => !hidden.includes(g)), ...chosen()];
   const start = chartView(ind).view, choice = writeChart(ind, { geos: kept.length ? kept : both, years, own, view: spec.view, table }, start);
@@ -178,7 +179,7 @@ function Panel({ ind, height, heading: Title = "h3", plain }: Props) {
         )}
       </div>
       <div className="chart-foot">
-        {ind.caveat && <p className="chart-note">{ind.caveat}</p>}
+        {(ind.caveat || marks) && <p className="chart-note">{ind.caveat} {marks}</p>}
         {notes.length > 0 && <details className="country-notes"><summary>Σημειώσεις για τη σύγκριση</summary><ul>{notes.map((n) => <li key={n.geo}>{n.geo && <strong>{geoName(n.geo)}. </strong>}{n.text}</li>)}</ul></details>}
         {late.length > 0 && <p className="late">Τα νέα στοιχεία από την πηγή έχουν καθυστερήσει. Δείχνουμε τα τελευταία επιβεβαιωμένα.</p>}
         <div className="chart-meta">

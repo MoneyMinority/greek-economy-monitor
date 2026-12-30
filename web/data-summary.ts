@@ -30,13 +30,15 @@ function shared(f: DataFile, other: CountryFile) {
 
 export function summarize(f: DataFile, other?: CountryFile): Summary {
   const { series, derived, ...meta } = f;
-  const whole = f.frequency === "IRREGULAR" || FULL_HISTORY.includes(f.id);
+  const yearly = f.frequency === "A"; // a few dozen values: whole history and the marks of the source
+  const whole = f.frequency === "IRREGULAR" || yearly || FULL_HISTORY.includes(f.id);
   const from = String(Number(f.retrieved_at.slice(0, 4)) - YEARS);
   const cut = (view: string) => Object.fromEntries(Object.entries(view === "original" ? series : derived[view] ?? {}).map(([geo, obs]) =>
     [geo, obs.filter(([p]) => whole || p >= from).map(([p, v]) => [p, v] as [string, number | null])]));
   const { id, name_el, explanation_el, why_it_matters_el, source_url, source_label_el, computed, retrieval, frequency, seasonal_adjustment, headline, headline_values, transformations, next_release_by, retrieved_at } = meta;
   const view = CHART_VIEW[id];
-  return { id, name_el, explanation_el, why_it_matters_el, source_url, source_label_el, computed, retrieval, frequency, seasonal_adjustment, headline, headline_values, transformations, next_release_by, retrieved_at, recent: cut(headline), line: view && { view, recent: cut(view) }, countries: Object.keys(other?.values[f.headline] ?? {}).sort(), comparison: other && { ...other.comparison, shared: shared(f, other) } };
+  const marks = yearly ? Object.fromEntries(Object.entries(series).map(([geo, obs]) => [geo, Object.fromEntries(obs.flatMap(([p, , flag], i) => (flag && !(i === 0 && flag === "b") ? [[p, flag]] : [])))])) : undefined;
+  return { marks, id, name_el, explanation_el, why_it_matters_el, source_url, source_label_el, computed, retrieval, frequency, seasonal_adjustment, headline, headline_values, transformations, next_release_by, retrieved_at, recent: cut(headline), line: view && { view, recent: cut(view) }, countries: Object.keys(other?.values[f.headline] ?? {}).sort(), comparison: other && { ...other.comparison, shared: shared(f, other) } };
 }
 
 /** The recession page shows 20 years, so older values stay out of the page. */

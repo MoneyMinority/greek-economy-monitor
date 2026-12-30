@@ -30,8 +30,31 @@ EA21 (fixed membership, with Bulgaria) is used where Eurostat back-calculates it
 - `gdp_per_capita_pps` is the volume index of GDP per capita in purchasing power standards, EU27 (2020 composition) = 100: `prc_ppp_ind_1`, `indic_ppp=VI_PPS_EU27_2020_HAB`, `ppp_cat18=GDP`, yearly since 1995. `tec00114` has the same numbers for the last twelve years only (checked by `gem.crosscheck`).
 - The base is always the EU, also when the reader adds countries. The euro area is not shown.
 - Whole numbers, as published. The change between two years is in index points.
-- Not used: GDP per capita in euro or dollars, price level indices, actual individual consumption. `nama_10_pc` gives a similar ratio with one decimal, recalculated with every national accounts release, so it can differ (Greece 2025: 69.6 there, 71 here).
+- Not used: GDP per capita in euro or dollars, price level indices. `nama_10_pc` gives a similar ratio with one decimal, recalculated with every national accounts release, so it can differ (Greece 2025: 69.6 there, 71 here).
 - Eurostat says that purchasing power parities compare places better than years, but that following the index of total GDP over time makes sense. The last two years are provisional; new results come in June and December.
+
+## Actual individual consumption in PPS
+
+- `actual_individual_consumption`: the same dataset, unit and base as GDP per capita (`prc_ppp_ind_1`, `VI_PPS_EU27_2020_HAB`), with `ppp_cat18=A01`. That is why the two can share a chart. What households consume, whoever pays for it.
+- `prc_ppp_ind` (COICOP 1999) is the predecessor. It was last updated in July 2025 and ends in 2024. Greek values differ by up to 2 points (2022: 78 there, 80 here), so the two are never joined.
+- `gem.crosscheck` recalculates the index from real expenditure per head in PPS. That is published in hundreds, so differences that the rounding explains are accepted.
+
+## Income from the survey EU-SILC
+
+| Indicator | Dataset and filters |
+|---|---|
+| `median_income` | `ilc_di03`, `statinfo=MED_EI`, `age=TOTAL`, `sex=T`, `unit=EUR` |
+| `income_inequality` | `ilc_di12`, `statinfo=GINI_HND`, `age=TOTAL` |
+| `poverty_risk` | `ilc_peps01n`, `age=TOTAL`, `sex=T`, `unit=PC` |
+
+- **Year.** Eurostat dates the data by the year of the survey. For every country income refers to the calendar year before it (Ireland until 2019: the twelve months before the interview). The site writes "έρευνα 2025" and says under the chart that incomes are of the year before.
+- **Median income** is per equivalent adult, after taxes and transfers, in current euro. It is not comparable with `real_income`: that one is real, per head, quarterly and from national accounts. The difference of the two measures nothing, so they never share an axis.
+- Values start in 2003, the first year of EU-SILC in Greece. Older ones come from another survey (ECHP), 2002 is missing and 2003 has a break flag.
+- **Gini** is a number from 0 to 100. Changes are in index points and carry no colour: a lower value does not mean that people are better off.
+- **AROPE** follows the definition of the EU target for 2030 and starts in 2015. The older definition (`ilc_peps01`) is another concept and is never joined to it. The poverty threshold is 60% of the national median equivalised disposable income.
+- Euro area: EA21, the official aggregate, from 2014 (AROPE 2015). The aggregate with changing membership goes back to 2005 but mixes different groups of countries, so it is not used to make the line longer.
+- **Eurostat disagrees with itself once:** `sdg_01_10` gives 21.9 for the euro area (EA21) AROPE in 2019, `ilc_peps01n` and `tepsr_lm410` give 21.0. Persons at risk added up over the 21 countries and divided by the population give 21.0 (checked 2026-12-30).
+- Breaks flagged by Eurostat for other countries (Germany 2020, France 2020 and 2022 and others) are listed under the chart when the reader adds the country.
 
 ## Wages, house prices, tourist nights
 
@@ -75,7 +98,7 @@ EA21 (fixed membership, with Bulgaria) is used where Eurostat back-calculates it
 
 - Checked by hand on 2026-12-29: the Greek values for 2025 (26.4, 31.9, 50.5, 46.6) equal ELSTAT's release of 19 March 2026.
 - **`unexpected_expense` in Greece rose from 43.9 to 50.5 in 2025.** Eurostat and ELSTAT publish the same value without a break flag. The amount in the question rose only from 480 to 500 euro. Among people at risk of poverty the share went from 82.2 to 99.9, and among households with children from 41.2 to 53.8, which is unusual for one year. Neither source explains it. Show the level; do not present the rise as an established worsening.
-- The euro area is EA21 and starts in 2014, the EU in 2010. Greek values start in 2003 or 2004.
+- The euro area is EA21 and starts in 2014, the EU in 2010. Greek values start in 2003 or 2004. The history that opens below each row is this same file from the first year on. Eurostat flags no break in the Greek or euro area values (2026-12-30); if it does, the page names the years.
 
 ## Recession page
 
@@ -111,6 +134,9 @@ Order, duplicates, gaps, frequency, plausible range and presence of every expect
 | House prices | Euro area and other countries: annual rate published by Eurostat. Greece: the ECB's own compilation of the same data |
 | Tourist nights | Residents plus non-residents, and the sum of the three kinds of accommodation |
 | Real income, saving rate | Published quarterly change; the Greek saving rate recomputed from saving and income in euro |
+| Actual individual consumption | Recalculated from real expenditure per head |
+| Median income | The median in `ilc_di04` (by type of household), in thousands of euro; the two differ by a few euros |
+| Gini, AROPE | `tessi190`, `tepsr_lm410` |
 | Current account | Fourth quarters against the annual ratio of Eurostat, all countries; euro area against the ECB ratio |
 | Spread | Recomputed from ECB yields |
 | Recession page: rise of unemployment | Recomputed from the ECB series |

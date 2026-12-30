@@ -72,6 +72,27 @@ def gdp_per_capita():
         stored("gdp_per_capita_pps", "original", "EL"), from_eurostat("tec00114", "EL", indic_ppp="VI_PPS_EU27_2020_HAB", ppp_cat18="GDP"))
 
 
+def living_standards():
+    def consumption():
+        """Volume index recalculated from real expenditure per head, which is published without the index. Whole numbers only."""
+        el, eu = (from_eurostat("prc_ppp_ind_1", g, indic_ppp="EXP_PPS_EU27_2020_HAB", ppp_cat18="A01") for g in ("EL", "EU27_2020"))
+        ours = stored("actual_individual_consumption", "original", "EL")
+        out = {}
+        for p in set(el) & set(eu):  # expenditure is rounded to 100, the index to 1: what that can explain is no difference
+            low, high = ((el[p] - 50) / (eu[p] + 50) * 100 - 0.5, (el[p] + 50) / (eu[p] - 50) * 100 + 0.5)
+            out[p] = ours[p] if low <= ours.get(p, 0) <= high else el[p] / eu[p] * 100
+        return ours, out
+    yield "actual_individual_consumption EL from real expenditure", consumption
+    for area, geo in (("EL", "EL"), ("EA", "EA21")):
+        # The same median from the table by type of household, calculated separately. Thousands: the two differ by a few euros.
+        yield f"median_income {area} against ilc_di04", lambda area=area, geo=geo: tuple(
+            {p: v / 1000 for p, v in s.items()} for s in (stored("median_income", "original", area), from_eurostat("ilc_di04", geo, statinfo="MED_EI", hhcomp="TOTAL", unit="EUR")))
+        yield f"income_inequality {area} against tessi190", lambda area=area, geo=geo: (
+            stored("income_inequality", "original", area), from_eurostat("tessi190", geo, statinfo="GINI_HND", age="TOTAL"))
+        yield f"poverty_risk {area} against tepsr_lm410", lambda area=area, geo=geo: (
+            stored("poverty_risk", "original", area), from_eurostat("tepsr_lm410", geo, sex="T", age="TOTAL", unit="PC"))
+
+
 def confidence():
     for area, geo in (("EL", "EL"), ("EA", "EA21")):
         yield (f"consumer_confidence {area} second dataset", lambda area=area, geo=geo: (
@@ -219,7 +240,7 @@ CHECKS = [
     *published("wages", "yoy_pct", "PCH_SM", "CA"), *published("wages", "qoq_pct", "PCH_PRE", "SCA"), *house_prices(), *tourism(),
     *wages_other_countries(), *other_countries("house_prices", "RCH_A", None),
     *household_costs(), *household_accounts(), *current_account(), *spread(),
-    *permits(), *gdp_per_capita(), *confidence(), *deposit_rate(),
+    *permits(), *gdp_per_capita(), *living_standards(), *confidence(), *deposit_rate(),
     *second_source("unemployment_rate", "EL", "LFSI", "M.GR.S.UNEHRT.TOTAL0.15_74.T"),
     *second_source("youth_unemployment_rate", "EL", "LFSI", "M.GR.S.UNEHRT.TOTAL0.15_24.T"),
     *second_source("youth_unemployment_rate", "EA", "LFSI", "M.I10.S.UNEHRT.TOTAL0.15_24.T"),

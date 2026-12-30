@@ -1,7 +1,7 @@
 /** Every indicator as a chart, by topic, with one time range for all of them. */
 import { useEffect, useMemo, useState } from "react";
 import type { ChartInput } from "../lib/chart-data";
-import { info, isLoaded, load, series, type Geo } from "../lib/data";
+import { info, isLoaded, load, series, sourceName, type Geo } from "../lib/data";
 import { figure, lowerFirst, when } from "../lib/format";
 import { chartView, GROUPS, INDICATORS, slug, subtitleOf, titleOf, type Indicator } from "../lib/indicators";
 import { href, useStored } from "../lib/navigation";
@@ -35,7 +35,10 @@ export function Charts() {
   );
 }
 
-export function Tile({ ind, years }: { ind: Indicator; years: number }) {
+const OFTEN = { A: "Ετήσια", Q: "Τριμηνιαία", M: "Μηνιαία", IRREGULAR: "" };
+/** `source` adds a line with the source and how often it comes out, for pages that mix the two. */
+export function Tile({ ind, years, source = false }: { ind: Indicator; years: number; source?: boolean }) {
+  const f = info(ind.id);
   const { last, spec: now } = headline(ind), spec = chartView(ind);
   // The page itself brings 20 years; only "all" needs the full file.
   const [ready, setReady] = useState(isLoaded(ind.id)), [failed, setFailed] = useState(false);
@@ -49,13 +52,14 @@ export function Tile({ ind, years }: { ind: Indicator; years: number }) {
   const input = useMemo<ChartInput>(() => ({ ind, spec, geos: (["EL", "EA"] as Geo[]).filter((g) => series(ind.id, g, spec.view).length), years: wait ? 20 : years }), [ind, spec, years, wait]);
   const open = (e: React.MouseEvent) => { if (!(e.target as Element).closest("a, button")) (e.currentTarget.querySelector("a") as HTMLElement).click(); };
   return (
-    <article className="tile" onClick={open}>
+    <article className={source ? "tile tile-source" : "tile"} onClick={open}>
       <h3><a href={href(slug(ind.id))}>{titleOf(ind, spec)}</a></h3>
       <p>{subtitleOf(ind, spec)}{ind.refLine && !ind.base && `. Διακεκομμένη: ${lowerFirst(ind.refLine.label)}`}</p>
       {!info(ind.id) || !last ? <div className="state">Μη διαθέσιμο</div>
         : wait && failed ? <LoadFailed retry={() => setFailed(false)} height={HEIGHT} />
           : <ChartCanvas input={input} className="tile-canvas" height={HEIGHT} label={`${ind.name}, ${when(last.p, now, true)}: ${figure(last.v, now)}.`} />}
       {last && <p className="tile-last"><strong>{figure(last.v, now)}</strong> {spec !== now && "σε σχέση με πέρυσι, "}{when(last.p, now)}<span className="tile-go" aria-hidden="true">Πλήρες διάγραμμα →</span></p>}
+      {source && f && <p className="tile-from">Πηγή: <a href={f.source_url} target="_blank" rel="noreferrer">{sourceName(f)} ({f.retrieval.dataset})</a>. {OFTEN[f.frequency]} στοιχεία.</p>}
     </article>
   );
 }

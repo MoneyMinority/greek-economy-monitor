@@ -35,7 +35,7 @@ const press = async (page, name) => (await button(page, name)).evaluate((b) => b
 const checks = {
   async widths() {
     await Promise.all([320, 360, 375, 390, 430, 768, 1280, 1440, 1920].map(async (w) => {
-      for (const path of ["", "charts/", "households/", "recession/", "real-income/", "gdp-per-capita-pps/", "methodology/"]) {
+      for (const path of ["", "charts/", "households/", "recession/", "real-income/", "gdp-per-capita-pps/", "median-income/", "actual-individual-consumption/", "income-inequality/", "poverty-risk/", "methodology/"]) {
         const v = await visit(path, w, w < 700);
         const r = await v.page.evaluate(() => {
           const row = document.querySelector(".tabs .wrap"), tabs = [...row.querySelectorAll("a")].map((a) => a.getBoundingClientRect());
@@ -61,7 +61,7 @@ const checks = {
     ok("four figures", (await v.text(".fig h2 a")).map((t) => t.replace(/ ?→/, "")).join() === "Πραγματικό διαθέσιμο εισόδημα,Ωρομίσθιο,Τιμές κατοικιών,Δημόσιο χρέος", await v.text(".fig h2 a"));
     ok("no repeated link text", !(await v.text(".strip"))[0].includes("Δες περισσότερα"));
     ok("six rows", JSON.stringify(await v.page.$$eval(".versus .db-name a", (a) => a.map((x) => x.textContent))) === JSON.stringify(["Πραγματικό ΑΕΠ", "Ανεργία", "Πληθωρισμός", "Πραγματικό διαθέσιμο εισόδημα", "Αποταμίευση νοικοκυριών", "Ισοζύγιο τρεχουσών συναλλαγών"]));
-    ok("table still has every indicator", (await v.page.$$(".i-row")).length >= 23);
+    ok("table still has every indicator", (await v.page.$$(".i-row")).length === 27);
     const tip = ".versus-head .tip-i", open = () => document.querySelector(".versus-head .tip-box").classList.contains("is-open");
     await v.page.hover(tip); ok("explanation on hover", await v.wait(open));
     await v.page.mouse.move(5, 5); ok("explanation closes", await v.wait(() => !document.querySelector(".versus-head .tip-box").classList.contains("is-open")));
@@ -154,6 +154,71 @@ const checks = {
     ok("a year without data is named, not swapped in silence", (await bad.text(".hh [role=status]"))[0]?.includes("1999") && (await bad.text(".hh .lede"))[0].startsWith("Από το 2009"));
     await bad.done();
     for (const [link, y] of [["#base=2015&compare=food", 2015], ["#compare=food", 2021]]) { const o = await visit(`households/${link}`), t = (await o.text(".hh .lede"))[0]; ok(`${link}: a first link still means hourly pay`, t.startsWith(`Από το ${y} `) && t.includes("ωρομίσθιο"), t); await o.done(); }
+  },
+  async living() {
+    const v = await visit("households/"), heads = () => v.text(".households h2");
+    const want = ["Τι αυξήθηκε περισσότερο; Οι μισθοί ή οι τιμές;", "Τι μένει στο νοικοκυριό", "Πώς συγκρίνεται το βιοτικό μας επίπεδο με την Ευρώπη;", "Πώς κατανέμεται το εισόδημα;", "Πόσοι τα βγάζουν δύσκολα πέρα;"], got = await heads();
+    ok("five sections in order", want.every((h, i) => got.indexOf(h) >= 0 && (!i || got.indexOf(h) > got.indexOf(want[i - 1]))), got);
+    const tile = async (n) => (await v.text(`section:has(#hh-income) .tile:nth-child(${n})`))[0], shape = () => v.page.$eval("section:has(#hh-income)", (e) => e.offsetHeight);
+    const real = await tile(1), saving = await tile(2), high = await shape();
+    ok("real income first, with source and frequency", /ανά κάτοικο/.test(real) && /nasq_10_ki/.test(real) && /Τριμηνιαία στοιχεία/.test(real), real);
+    await press(v.page, "Διάμεσο"); const median = await tile(1);
+    ok("the switch changes title, unit, value, source, frequency and link", /τυπικός κάτοικος/.test(median) && /ευρώ ανά έτος/.test(median) && /[\d.]+ € έρευνα \d{4}/.test(median) && /ilc_di03/.test(median) && /Ετήσια στοιχεία/.test(median) && (await v.page.$eval("section:has(#hh-income) .tile h3 a", (a) => a.pathname)).endsWith("/median-income/"), median);
+    ok("saving stays as it is, and the page does not jump", (await tile(2)) === saving && Math.abs((await shape()) - high) <= 30, `${high} ${await shape()}`);
+    await press(v.page, "Πραγματικό ανά κάτοικο"); ok("and back", (await tile(1)) === real);
+    const hover = async (sel, x = 0.6) => { await v.page.$eval(sel, (e) => e.scrollIntoView({ block: "center" })); await new Promise((r) => setTimeout(r, 400)); const b = await (await v.page.$(sel)).boundingBox(); await v.page.mouse.move(b.x + b.width * x, b.y + b.height / 2, { steps: 4 }); await new Promise((r) => setTimeout(r, 300)); return (await v.text(`${sel} > div:last-child`))[0]; };
+    const living = "section:has(#hh-living)";
+    ok("legend names indicators, not countries", JSON.stringify((await v.text(`${living} .keys span:not(.ref-key)`))) === JSON.stringify(["Κατά κεφαλήν ΑΕΠ (PPS)", "Πραγματική ατομική κατανάλωση (AIC)"]), await v.text(`${living} .keys span`));
+    ok("tooltip of the two lines", /^\d{4} \d+ Κα.* \d+ Κα/.test(await hover(`${living} .main-canvas`)), await hover(`${living} .main-canvas`));
+    ok("links to both indicators", JSON.stringify(await v.page.$$eval(`${living} .hh-links a`, (a) => a.map((x) => x.pathname.split("/").at(-2)))) === JSON.stringify(["gdp-per-capita-pps", "actual-individual-consumption"]));
+    ok("tooltip names the survey and both areas", /έρευνα \d{4}.*%.*Ελλάδα.*%.*Ευρωζώνη/.test(await hover("section:has(#hh-shares) .tile:nth-child(2) .tile-canvas")), await hover("section:has(#hh-shares) .tile:nth-child(2) .tile-canvas"));
+    const opened = () => v.page.$$eval(".db-name button", (b) => b.map((x) => x.getAttribute("aria-expanded")).join());
+    const settled = () => new Promise((r) => setTimeout(r, 700));
+    ok("four rows, all closed", (await opened()) === "false,false,false,false" && (await v.page.$$eval(".db-more", (m) => m.every((x) => x.inert && x.offsetHeight <= 1))), await opened());
+    for (let i = 0; i < 4; i++) {
+      await v.page.$$eval(".db-item > .db-row", (r, n) => r[n].querySelector(".db-val").click(), i); await settled();
+      const at = await v.page.$$eval(".db-item", (all, n) => { const b = all[n].querySelector("button"), more = document.getElementById(b.getAttribute("aria-controls")), a = all[n].getBoundingClientRect(); return { own: all[n].contains(more), below: more.offsetTop > b.offsetTop, chart: !!more.querySelector("canvas"), high: more.offsetHeight, others: all.filter((x, k) => k !== n && x.querySelector(".db-more").offsetHeight > 1).length, seen: a.top >= 0 && a.top < innerHeight }; }, i);
+      ok(`row ${i + 1} opens below itself, alone and on the screen`, (await opened()).split(",").map((x) => x === "true").join() === [0, 1, 2, 3].map((k) => k === i).join() && at.own && at.below && at.chart && at.high > 280 && at.others === 0 && at.seen, at);
+      ok(`row ${i + 1} gives unit, areas and source`, /Ποσοστό του πληθυσμού, ετήσια στοιχεία\. Ελλάδα Ευρωζώνη.*Πηγή: Eurostat, EU-SILC \(ilc_\w+\)/.test((await v.text(".is-open .hh-past"))[0]), await v.text(".is-open .hh-past"));
+      ok(`row ${i + 1} tooltip`, /έρευνα \d{4}.*Ελλάδα.*Ευρωζώνη/.test(await hover(".is-open .hh-past-canvas", 0.7)));
+    }
+    ok("the comparison is still there", (await v.page.$$(".db-item .dot-EL")).length === 4);
+    await v.page.$$eval(".db-item > .db-row", (r) => r[3].querySelector(".db-val").click()); await settled(); ok("a second click closes", (await opened()) === "false,false,false,false");
+    await v.page.focus(".db-name button"); await v.page.keyboard.press("Enter"); await settled(); ok("Enter opens", (await opened()).startsWith("true")); await v.page.keyboard.press("Space"); await settled(); ok("Space closes", (await opened()).startsWith("false"));
+    await v.done();
+    const m = await visit("households/", 390, true);
+    await m.page.$eval(".db-name button", (e) => e.scrollIntoView({ block: "center" })); await new Promise((r) => setTimeout(r, 300)); await m.page.tap(".db-name"); ok("a tap opens a row", await m.wait(() => document.querySelector(".is-open .hh-past-canvas canvas")));
+    ok("tiles below each other", await m.page.$$eval("section:has(#hh-shares) .tile", ([a, b]) => b.getBoundingClientRect().top >= a.getBoundingClientRect().bottom - 1));
+    await m.done();
+  },
+  async newIndicators() {
+    for (const [path, extra] of [["median-income/", "EL,EA,DE"], ["income-inequality/", "EL,EA,PT"], ["poverty-risk/", "EL,EA,BG"], ["actual-individual-consumption/", "EL,DE"]]) {
+      const v = await visit(path); await v.wait(() => document.querySelector(".chart-canvas canvas"));
+      const page = (await v.text("main"))[0];
+      ok(`${path} source, last year and explanation`, /Πηγή: Eurostat.*\((ilc|prc)_\w+\)/.test(page) && /Τελευταία παρατήρηση: (έρευνα )?\d{4}/.test(page) && (await v.page.$(".chart-meta a[href*='/databrowser/view/']")) !== null && (await v.page.$$(".related a")).length >= 3, page.slice(0, 900));
+      await v.page.$eval(".about", (d) => { d.open = true; }); ok(`${path} three questions and the last check`, await v.text(".about").then(([t]) => ["Τι μετράει;", "Γιατί μας ενδιαφέρει;", "Τι πρέπει να προσέξω;", "Τελευταίος έλεγχος δεδομένων"].every((x) => t.includes(x))));
+      for (const y of ["5", "20", "0", "10"]) { await v.page.click(`.chart-controls button[value="${y}"]`); ok(`${path} range ${y}`, await v.wait((n) => document.querySelector(".chart-controls [aria-pressed=true]").value === n && document.querySelector(".chart-canvas canvas"), y)); }
+      await press(v.page, "Περισσότερα"); await v.page.select(".add-country", extra.split(",").at(-1));
+      ok(`${path} another country`, await v.wait((n) => document.querySelectorAll(".compare-item").length === n, extra.split(",").length) && (await v.hash()).startsWith(`#countries=${extra}`), await v.hash());
+      await press(v.page, "Πίνακας"); ok(`${path} table`, (await v.page.$$(".data-table tbody tr")).length >= 9);
+      await v.done();
+    }
+    const v = await visit("");
+    for (const [q, n] of [["gini", 1], ["arope", 1], ["aic", 1], ["διάμεσο", 1], ["pps", 2]]) { await v.page.$eval("input[type=search]", (e) => { e.focus(); e.select(); }); await v.page.type("input[type=search]", q); ok(`search ${q}`, (await v.page.$$(".i-row")).length === n, await v.text(".i-name")); }
+    await v.page.$eval("input[type=search]", (e) => { e.focus(); e.select(); }); await v.page.keyboard.press("Backspace"); await v.page.select(".filters select", "households"); ok("topic filter has the three incomes", (await v.page.$$(".i-row")).length === 6, await v.text(".i-name"));
+    await v.done();
+  },
+  async methodology() {
+    const v = await visit("methodology/"), titles = await v.text(".topics summary");
+    ok("new questions, changes last", ["Πώς επιλέγονται οι δείκτες;", "Γιατί χρησιμοποιούμε την Ευρωζώνη ως σημείο αναφοράς;", "Ποιους αριθμούς υπολογίζουμε εμείς;", "Ποιος βρίσκεται πίσω από το Data Lab;"].every((t) => titles.includes(t)) && titles.at(-1) === "Ιστορικό αλλαγών και διορθώσεων", titles);
+    await v.page.$$eval(".topics details", (d) => d.forEach((x) => { x.open = true; }));
+    ok("twelve formulas", (await v.page.$$(".formulas tbody tr")).length === 12); ok("changes have a date, a reason and links", (await v.text(".changes li")).every((t) => /^\d+ \S+ \d{4} .*Αιτιολόγηση: /.test(t)) && (await v.page.$$(".changes a")).length > 0, await v.text(".changes li"));
+    await v.page.click(".changes a"); ok("a changed indicator opens", await v.wait(() => document.querySelector(".detail"))); await v.done();
+    const m = await visit("methodology/", 360, true); await m.page.$$eval(".topics details", (d) => d.forEach((x) => { x.open = true; })); ok("open answers fit a phone", (await m.page.evaluate(() => document.documentElement.scrollWidth - innerWidth)) <= 0); await m.done();
+    for (const [path, want] of [["", ""], ["charts/", "charts/"], ["methodology/", "methodology/"], ["wages/#from=2008&to=2012", "wages/"], ["households/#pay=hourly&base=2015", "households/"]]) {
+      const o = await visit(path), u = new URL(await o.page.$eval(".end-links a:last-child", (a) => a.href)), body = u.searchParams.get("body").split("\r\n");
+      ok(`mail from ${path || "the overview"}`, u.protocol === "mailto:" && u.searchParams.get("subject") === "Data Lab – Αναφορά σφάλματος" && body[1] === `https://moneyminority.com/greek-economy/${want}` && JSON.stringify(await o.text(".end-links")) === JSON.stringify(["Μεθοδολογία · Αναφορά σφάλματος"]), body); await o.done();
+    }
   },
   async recession() {
     const v = await visit("recession/");

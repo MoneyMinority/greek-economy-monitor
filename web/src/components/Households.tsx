@@ -2,8 +2,10 @@
 import { useEffect, useId, useMemo, useRef } from "react";
 import { judgePrices, marks } from "../lib/comparison";
 import type { ChartInput } from "../lib/chart-data";
-import { num, period, signed } from "../lib/format";
-import { bases, changeSince, COSTS, costs, DEFAULT_PAY, defaultBase, HARDSHIPS, hardship, KNOWN_BASES, lastPeriod, line, opening, PAY, PAYS, type Cost, type Pay } from "../lib/households";
+import { info, lastPoint, markText, series } from "../lib/data";
+import { figure, num, period, signed } from "../lib/format";
+import { bases, changeSince, COSTS, costs, DEFAULT_PAY, defaultBase, HARDSHIPS, hardship, history, KNOWN_BASES, lastPeriod, line, opening, PAY, PAYS, type Cost, type Pay } from "../lib/households";
+import { geoName } from "../lib/countries";
 import { byId, slug } from "../lib/indicators";
 import { href, keepInAddress, useStored } from "../lib/navigation";
 import { ChartCanvas } from "./ChartCanvas";
@@ -19,10 +21,12 @@ export function Households() {
       <h1>Νοικοκυριά</h1>
       <p className="lede">Φτάνουν τα χρήματα για όσα ακρίβυναν; Μισθοί, τιμές, εισόδημα και αποταμίευση στην Ελλάδα.</p>
       <WagesAndPrices />
-      <section className="eco-group" aria-labelledby="hh-income">
-        <h2 id="hh-income">Τι μένει στο νοικοκυριό</h2>
-        <p className="keys hh-keys"><span><i className="key key-EL" />Ελλάδα</span><span><i className="key key-EA" />Ευρωζώνη</span></p>
-        <div className="eco-grid"><Tile ind={byId("real_income")} years={20} /><Tile ind={byId("household_saving_rate")} years={20} /></div>
+      <Income />
+      <Living />
+      <section className="eco-group" aria-labelledby="hh-shares">
+        <h2 id="hh-shares">Πώς κατανέμεται το εισόδημα;</h2>
+        {KEYS}
+        <div className="eco-grid"><Tile ind={byId("income_inequality")} years={20} source /><Tile ind={byId("poverty_risk")} years={20} source /></div>
       </section>
       <Hardships />
       <details className="about">
@@ -30,11 +34,58 @@ export function Households() {
         <div>
           <h3>Οι μισθοί</h3><p>Ο ετήσιος μισθός και το ωρομίσθιο είναι μέσοι όροι, πριν από φόρους και εισφορές. Δεν δείχνουν τι παίρνει κάθε εργαζόμενος. Αλλάζουν και όταν αλλάζει το είδος των θέσεων. Η αγοραστική δύναμη δείχνει πόσα αγοράζει ο μισθός. Υπολογίζεται πάντα με τον γενικό πληθωρισμό, όποια τιμή κι αν διαλέξεις στο διάγραμμα.</p>
           <h3>Οι τιμές</h3><p>Αφετηρία είναι ο μέσος όρος του έτους που διαλέγεις, και η εικόνα αλλάζει μαζί της. Το 2021, για παράδειγμα, οι μισθοί ήταν χαμηλότεροι από το 2009. Διαφορές μίας ή δύο μονάδων δεν έχουν σημασία. Τα ενοίκια είναι όσα πληρώνουν όλοι οι ενοικιαστές και όχι όσα ζητούν οι νέες αγγελίες. Οι τιμές διαμερισμάτων βασίζονται σε εκτιμήσεις τραπεζών.</p>
-          <h3>Το εισόδημα και οι δυσκολίες</h3><p>Το εισόδημα είναι μέσος όρος για όλη τη χώρα, οπότε δεν δείχνει πώς μοιράζεται. Τα ελληνικά στοιχεία από το 2024 είναι προσωρινά και μπορεί να αλλάξουν. Οι δυσκολίες βγαίνουν από έρευνα σε νοικοκυριά. Στην έρευνα του 2025 το έκτακτο έξοδο ήταν περίπου 500 € στην Ελλάδα. Το ποσό διαφέρει από χώρα σε χώρα.</p>
+          <h3>Το εισόδημα και οι δυσκολίες</h3><p>Το πραγματικό εισόδημα είναι μέσος όρος για όλους τους κατοίκους, χωρίς τον πληθωρισμό, και τα ελληνικά στοιχεία από το 2024 είναι προσωρινά. Το διάμεσο εισόδημα είναι σε τρέχοντα ευρώ και υπολογίζεται με άλλη μέθοδο, οπότε η διαφορά των δύο δεν μετρά την ανισότητα. Το διάμεσο εισόδημα, η ανισότητα, ο κίνδυνος φτώχειας και οι δυσκολίες βγαίνουν από έρευνα σε νοικοκυριά. Γράφουμε το έτος της έρευνας, ενώ τα εισοδήματα αφορούν το προηγούμενο έτος. Στην έρευνα του 2025 το έκτακτο έξοδο ήταν περίπου 500 € στην Ελλάδα. Το ποσό διαφέρει από χώρα σε χώρα.</p>
         </div>
       </details>
       <nav className="related" aria-label="Σχετικοί δείκτες"><h2>Σχετικοί δείκτες</h2><p>{MORE.map((id) => <a key={id} href={href(slug(id))}>{byId(id).name}</a>)}</p></nav>
     </div>
+  );
+}
+
+const KEYS = <p className="keys hh-keys"><span><i className="key key-EL" />Ελλάδα</span><span><i className="key key-EA" />Ευρωζώνη</span></p>;
+
+const INCOMES = [["real_income", "Πραγματικό ανά κάτοικο"], ["median_income", "Διάμεσο"]] as const;
+/** Two measures of income that cannot share an axis: real, per head and by quarter, or in euro, per equivalent adult and by year. */
+function Income() {
+  const [picked, pick] = useStored<string>("household-income", "real_income"), id = picked === "median_income" ? picked : "real_income";
+  return (
+    <section className="eco-group" aria-labelledby="hh-income">
+      <h2 id="hh-income">Τι μένει στο νοικοκυριό</h2>
+      <div className="hh-tools">
+        <div className="seg" role="group" aria-label="Ποιο εισόδημα δείχνει το διάγραμμα">{INCOMES.map(([i, name]) => <button key={i} type="button" aria-pressed={i === id} onClick={() => pick(i)}>{name}</button>)}</div>
+        {KEYS}
+      </div>
+      <div className="eco-grid"><Tile key={id} ind={byId(id)} years={20} source /><Tile ind={byId("household_saving_rate")} years={20} source /></div>
+    </section>
+  );
+}
+
+/** Two indicators for Greece on one scale, EU = 100. The colours stand for the indicators, not for countries. */
+const LIVING = [{ id: "gdp_per_capita_pps", key: "EL", name: "Κατά κεφαλήν ΑΕΠ" }, { id: "actual_individual_consumption", key: "second", name: "Κατανάλωση (AIC)" }];
+function Living() {
+  const input = useMemo<ChartInput>(() => {
+    const ind = byId("gdp_per_capita_pps");
+    return { ind, spec: ind.views[0], geos: [], years: 0, lines: LIVING.map((l) => ({ geo: l.key, name: l.name, pts: series(l.id, "EL", "original") })) };
+  }, []);
+  const rows = LIVING.flatMap((l) => { const f = info(l.id), last = lastPoint(series(l.id, "EL", "original")); return f && last ? [{ ...l, f, last, full: byId(l.id).name }] : []; });
+  if (rows.length < 2) return null;
+  const marks = markText(rows[0].f.marks), same = rows[0].f.source_url === rows[1].f.source_url;
+  return (
+    <section className="eco-group" aria-labelledby="hh-living">
+      <h2 id="hh-living">Πώς συγκρίνεται το βιοτικό μας επίπεδο με την Ευρώπη;</h2>
+      <p className="lede">Το κατά κεφαλήν ΑΕΠ δείχνει πόσο παράγει μια οικονομία ανά κάτοικο. Η πραγματική ατομική κατανάλωση δείχνει πόσα αγαθά και υπηρεσίες καταναλώνουν οι κάτοικοί της, συμπεριλαμβανομένων όσων παρέχει το κράτος, όπως η υγεία και η εκπαίδευση.</p>
+      <figure className="main-chart hh-living">
+        <figcaption>
+          <div><p>Ελλάδα, ανά κάτοικο σε μονάδες αγοραστικής δύναμης, ΕΕ = 100</p></div>
+          <p className="keys">{rows.map((r) => <span key={r.id}><i className={`key key-${r.key}`} />{r.full}</span>)}<span className="ref-key"><i className="key" />ΕΕ = 100</span></p>
+        </figcaption>
+        <ChartCanvas input={input} className="main-canvas" label={`Ελλάδα, ΕΕ = 100. ${rows.map((r) => `${r.full}, ${r.last.p}: ${num(r.last.v!, 0)}`).join(". ")}.`} />
+        <div className="main-foot">
+          <p>Πηγή: {(same ? rows.slice(0, 1) : rows).map((r) => <a key={r.id} href={r.f.source_url} target="_blank" rel="noreferrer">Eurostat ({r.f.retrieval.dataset})</a>)}. {marks}</p>
+          <p className="hh-links">{rows.map((r) => <a key={r.id} className="explore" href={href(slug(r.id))}>{r.full} →</a>)}</p>
+        </div>
+      </figure>
+    </section>
   );
 }
 
@@ -168,10 +219,28 @@ function Hardships() {
   return source && (
     <section className="versus" aria-labelledby="hh-hard">
       <h2 id="hh-hard">Πόσοι τα βγάζουν δύσκολα πέρα;</h2>
-      <p className="versus-sub">Ποσοστό του πληθυσμού, {year}. Τα στοιχεία βγαίνουν μία φορά τον χρόνο.</p>
+      <p className="versus-sub">Ποσοστό του πληθυσμού, έρευνα του {year}. Πάτησε σε μια γραμμή για να δεις πώς άλλαξε στον χρόνο.</p>
       <p className="versus-keys" aria-hidden="true"><span><i className="dot dot-EL" />Ελλάδα</span><span><i className="dot dot-EA" />Ευρωζώνη</span></p>
-      <Dumbbell rows={rows} name="Ευρωζώνη" />
+      <Dumbbell rows={rows} name="Ευρωζώνη" detail={(id) => <Past id={id} />} />
       <p className="db-none">Πηγή: <a href={source.url} target="_blank" rel="noreferrer">{source.label_el}</a></p>
     </section>
+  );
+}
+
+/** How one share moved, Greece and the euro area, from the first year of each. The same series as the latest values in the row. */
+function Past({ id }: { id: string }) {
+  const { name, note } = HARDSHIPS.find((h) => h.id === id)!, { source, flags } = hardship!.indicators[id];
+  const input = useMemo<ChartInput>(() => {
+    const ind = byId("poverty_risk"); // the same unit, scale and survey
+    return { ind, spec: ind.views[0], geos: [], years: 0, lines: (["EL", "EA"] as const).map((geo) => ({ geo, name: geoName(geo), pts: history(id, geo) })) };
+  }, [id]);
+  const text = input.lines!.map((l) => { const a = l.pts[0], b = lastPoint(l.pts)!; return `${l.name}: ${figure(a.v, input.spec)} το ${a.p}, ${figure(b.v, input.spec)} το ${b.p}`; }).join(". ");
+  const marks = markText(flags, (g, y) => g !== "EU27" && y !== history(id, g as "EL")[0]?.p), [el, ea] = input.lines!.map((l) => l.pts[0].p);
+  return (
+    <figure className="hh-past">
+      <figcaption><p>{name}: {note}. Ποσοστό του πληθυσμού, ετήσια στοιχεία.</p>{KEYS}</figcaption>
+      <ChartCanvas input={input} className="hh-past-canvas" height={280} label={`${name}. ${text}.`} />
+      <p className="hh-note">Πηγή: <a href={source.url} target="_blank" rel="noreferrer">Eurostat, EU-SILC ({source.url.match(/view\/([^/]+)/)?.[1]})</a>.{el !== ea && ` Η σειρά της Ευρωζώνης αρχίζει το ${ea}.`} {marks}</p>
+    </figure>
   );
 }

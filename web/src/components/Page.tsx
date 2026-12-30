@@ -5,7 +5,7 @@ import { updatedAt } from "../lib/data";
 import { period } from "../lib/format";
 import { bySlug } from "../lib/indicators";
 import { href, savedScroll, useAddress, useApplied } from "../lib/navigation";
-import { pageOf } from "../lib/pages";
+import { pageOf, reportMail } from "../lib/pages";
 import { Charts, CHARTS_NAME } from "./Charts";
 import { Detail } from "./Detail";
 import { Households } from "./Households";
@@ -64,7 +64,7 @@ export function Page() {
       </main>
       <footer className="end"><div className="wrap">
         <p>Η οικονομία κάθε εβδομάδα στο email σου. <a href={NEWSLETTER}>Εγγραφή στο MarketShots →</a></p>
-        <p className="end-note">Ενημέρωση {period(updatedAt)}. Greek Economy Monitor, MoneyMinority Data Lab. Δεν αποτελεί επενδυτική συμβουλή. <a href={href("methodology")}>Μεθοδολογία</a></p>
+        <p className="end-note">Ενημέρωση {period(updatedAt)}. Greek Economy Monitor, MoneyMinority Data Lab. Δεν αποτελεί επενδυτική συμβουλή. <span className="end-links"><a href={href("methodology")}>Μεθοδολογία</a> · <a href={reportMail(address)}>Αναφορά σφάλματος</a></span></p>
       </div></footer>
     </div>
   );

@@ -31,7 +31,7 @@ Notes and limitations:
 - Endpoint: <https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/prc_ppp_ind_1?format=JSON&lang=EN&indic_ppp=VI_PPS_EU27_2020_HAB&ppp_cat18=GDP&geo=EL>
 - Query parameters: `{"indic_ppp": "VI_PPS_EU27_2020_HAB", "ppp_cat18": "GDP"}`, areas `{"EL": "EL"}`
 - Frequency A, unit: index, EU27 (2020 composition) = 100, adjustment: NSA
-- Status: **ok**, retrieved 2026-12-30T08:50:24+00:00
+- Status: **ok**, retrieved 2026-12-30T09:09:33+00:00
 
 | Series | Earliest | Latest | Value | Flag | Observations |
 |---|---|---|---|---|---|
@@ -44,6 +44,27 @@ Notes and limitations:
 - Published as whole numbers. The change is in index points, never in percent or percentage points.
 - The latest two years are provisional (flag p). First results come out in June, revised ones in December.
 - nama_10_pc publishes a similar ratio with one decimal, recalculated at each national accounts release, so it can differ by about a point.
+
+## Actual individual consumption per capita in PPS, EU27 = 100 (`actual_individual_consumption`)
+
+- Provider: Eurostat (purchasing power parities)
+- Dataset: `prc_ppp_ind_1` ([browse](https://ec.europa.eu/eurostat/databrowser/view/prc_ppp_ind_1/default/table?lang=en))
+- Endpoint: <https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/prc_ppp_ind_1?format=JSON&lang=EN&indic_ppp=VI_PPS_EU27_2020_HAB&ppp_cat18=A01&geo=EL>
+- Query parameters: `{"indic_ppp": "VI_PPS_EU27_2020_HAB", "ppp_cat18": "A01"}`, areas `{"EL": "EL"}`
+- Frequency A, unit: index, EU27 (2020 composition) = 100, adjustment: NSA
+- Status: **ok**, retrieved 2026-12-30T09:09:33+00:00
+
+| Series | Earliest | Latest | Value | Flag | Observations |
+|---|---|---|---|---|---|
+| EL | 1995 | 2025 | 83 | p | 31 |
+
+Notes and limitations:
+
+- Volume index of real expenditure per capita in purchasing power standards. Counts what households consume, whoever pays: themselves, the state or non-profit institutions.
+- prc_ppp_ind_1 (COICOP 2018) replaced prc_ppp_ind (COICOP 1999), whose last update was in July 2025 and which ends in 2024. Greek values differ by up to 2 points between the two (2022: 80 and 78).
+- Same dataset, base and rounding as gdp_per_capita_pps, so the two can share a chart.
+- Published as whole numbers. The change is in index points, never in percent or percentage points.
+- The latest two years are provisional (flag p). First results come out in June, revised ones in December.
 
 ## Unemployment rate (`unemployment_rate`)
 
@@ -493,6 +514,74 @@ Notes and limitations:
 - Euro area: the official average yield minus the German one. Germany is itself part of that average, so describe it as the average of the euro area.
 - No Greek value for 2015-07: the market was closed. Leave the gap.
 - Germany is the reference and is left out of the other countries. For countries outside the euro the spread also contains exchange rate risk.
+
+## Median equivalised disposable income (`median_income`)
+
+- Provider: Eurostat, EU-SILC (Greek survey: ELSTAT)
+- Dataset: `ilc_di03` ([browse](https://ec.europa.eu/eurostat/databrowser/view/ilc_di03/default/table?lang=en))
+- Endpoint: <https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/ilc_di03?format=JSON&lang=EN&statinfo=MED_EI&age=TOTAL&sex=T&unit=EUR&sinceTimePeriod=2003&geo=EA21&geo=EL>
+- Query parameters: `{"statinfo": "MED_EI", "age": "TOTAL", "sex": "T", "unit": "EUR", "sinceTimePeriod": "2003"}`, areas `{"EL": "EL", "EA": "EA21"}`
+- Frequency A, unit: euro per equivalent adult per year, current prices, adjustment: NSA
+- Status: **ok**, retrieved 2026-12-30T09:09:33+00:00
+
+| Series | Earliest | Latest | Value | Flag | Observations |
+|---|---|---|---|---|---|
+| EA | 2014 | 2025 | 24812 |  | 12 |
+| EL | 2003 | 2025 | 11700 |  | 23 |
+
+Notes and limitations:
+
+- EU-SILC. The period is the survey year. Income refers to the calendar year before it, in every country (Ireland until 2019: the twelve months before the interview).
+- Median, not mean: statinfo=MED_EI. Total population, all ages, both sexes.
+- Disposable income of the household after taxes and social transfers, divided by the number of equivalent adults (modified OECD scale: 1, 0.5 for others aged 14 or more, 0.3 for children).
+- Current prices in euro: neither inflation nor price differences between countries are taken out.
+- Values before 2003 come from an older survey (ECHP), with no value for 2002 and a break flag in 2003. They are not used.
+- The euro area is EA21 (fixed membership), the official aggregate, from 2014. Eurostat's aggregate with changing membership goes further back but mixes different groups of countries, so it is not joined to it.
+
+## Gini coefficient of equivalised disposable income (`income_inequality`)
+
+- Provider: Eurostat, EU-SILC (Greek survey: ELSTAT)
+- Dataset: `ilc_di12` ([browse](https://ec.europa.eu/eurostat/databrowser/view/ilc_di12/default/table?lang=en))
+- Endpoint: <https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/ilc_di12?format=JSON&lang=EN&statinfo=GINI_HND&age=TOTAL&sinceTimePeriod=2003&geo=EA21&geo=EL>
+- Query parameters: `{"statinfo": "GINI_HND", "age": "TOTAL", "sinceTimePeriod": "2003"}`, areas `{"EL": "EL", "EA": "EA21"}`
+- Frequency A, unit: index, 0 to 100, adjustment: NSA
+- Status: **ok**, retrieved 2026-12-30T09:09:33+00:00
+
+| Series | Earliest | Latest | Value | Flag | Observations |
+|---|---|---|---|---|---|
+| EA | 2014 | 2025 | 29.9 |  | 12 |
+| EL | 2003 | 2025 | 31.6 |  | 23 |
+
+Notes and limitations:
+
+- EU-SILC. The period is the survey year. Income refers to the calendar year before it, in every country (Ireland until 2019: the twelve months before the interview).
+- Gini coefficient after taxes and social transfers, total population. A number from 0 to 100, not a percentage. Changes are in index points.
+- Income only, not wealth. A lower value does not mean higher income.
+- The euro area is EA21 (fixed membership), the official aggregate, from 2014. Eurostat's aggregate with changing membership goes further back but mixes different groups of countries, so it is not joined to it.
+
+## People at risk of poverty or social exclusion (AROPE) (`poverty_risk`)
+
+- Provider: Eurostat, EU-SILC (Greek survey: ELSTAT)
+- Dataset: `ilc_peps01n` ([browse](https://ec.europa.eu/eurostat/databrowser/view/ilc_peps01n/default/table?lang=en))
+- Endpoint: <https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/ilc_peps01n?format=JSON&lang=EN&age=TOTAL&sex=T&unit=PC&geo=EA21&geo=EL>
+- Query parameters: `{"age": "TOTAL", "sex": "T", "unit": "PC"}`, areas `{"EL": "EL", "EA": "EA21"}`
+- Frequency A, unit: % of population, adjustment: NSA
+- Status: **ok**, retrieved 2026-12-30T09:09:34+00:00
+
+| Series | Earliest | Latest | Value | Flag | Observations |
+|---|---|---|---|---|---|
+| EA | 2015 | 2025 | 21.6 |  | 11 |
+| EL | 2015 | 2025 | 27.5 |  | 11 |
+
+Notes and limitations:
+
+- EU-SILC. The period is the survey year. Income refers to the calendar year before it, in every country (Ireland until 2019: the twelve months before the interview).
+- AROPE by the definition of the EU 2030 target: at risk of poverty, or severely materially and socially deprived (7 of 13 items), or living in a household with very low work intensity. Everyone is counted once.
+- Starts in 2015. The older definition (EU 2020 target, dataset ilc_peps01) is another concept and is never joined to it.
+- The poverty threshold is 60% of the national median equivalised disposable income, so it differs between countries and years.
+- Work intensity also refers to the year before the survey, deprivation to the time of the interview.
+- In sdg_01_10 the euro area (EA21) value for 2019 is 21.9 instead of 21.0. Persons added up over the 21 countries give 21.0, as in the dataset used here (checked 2026-12-30).
+- The euro area is EA21 (fixed membership), the official aggregate.
 
 ## Licences
 

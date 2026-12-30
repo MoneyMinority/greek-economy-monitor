@@ -114,6 +114,61 @@
       }
     },
     {
+      "id": "actual_individual_consumption",
+      "name_el": "Πραγματική ατομική κατανάλωση (AIC)",
+      "name_en": "Actual individual consumption per capita in PPS, EU27 = 100",
+      "category": "activity",
+      "explanation_el": "Τα αγαθά και οι υπηρεσίες που καταναλώνει κατά μέσο όρο κάθε κάτοικος, όποιος κι αν τα πληρώνει, προσαρμοσμένα στις τιμές κάθε χώρας. Ο μέσος όρος της ΕΕ είναι 100.",
+      "why_it_matters_el": "Δείχνει το υλικό βιοτικό επίπεδο σε σχέση με την υπόλοιπη ΕΕ.",
+      "official_source": "Eurostat (purchasing power parities)",
+      "source_url": "https://ec.europa.eu/eurostat/databrowser/view/prc_ppp_ind_1/default/table?lang=en",
+      "retrieval": {
+        "provider": "eurostat",
+        "dataset": "prc_ppp_ind_1",
+        "params": {
+          "indic_ppp": "VI_PPS_EU27_2020_HAB",
+          "ppp_cat18": "A01"
+        },
+        "geo": {
+          "EL": "EL"
+        }
+      },
+      "frequency": "A",
+      "unit": "index, EU27 (2020 composition) = 100",
+      "seasonal_adjustment": "NSA",
+      "calculation": "original",
+      "expected_publication_lag_days": 180,
+      "plausible_range": [
+        10,
+        400
+      ],
+      "transformations": [
+        "original",
+        "change"
+      ],
+      "known_gaps": [],
+      "methodological_notes": [
+        "Volume index of real expenditure per capita in purchasing power standards. Counts what households consume, whoever pays: themselves, the state or non-profit institutions.",
+        "prc_ppp_ind_1 (COICOP 2018) replaced prc_ppp_ind (COICOP 1999), whose last update was in July 2025 and which ends in 2024. Greek values differ by up to 2 points between the two (2022: 80 and 78).",
+        "Same dataset, base and rounding as gdp_per_capita_pps, so the two can share a chart.",
+        "Published as whole numbers. The change is in index points, never in percent or percentage points.",
+        "The latest two years are provisional (flag p). First results come out in June, revised ones in December."
+      ],
+      "headline": "original",
+      "decimals": 0,
+      "change_unit": "points",
+      "countries": {
+        "views": [
+          "original"
+        ],
+        "plausible_range": [
+          10,
+          400
+        ],
+        "start": "1995"
+      }
+    },
+    {
       "id": "unemployment_rate",
       "name_el": "Ποσοστό ανεργίας",
       "name_en": "Unemployment rate",
@@ -1355,6 +1410,184 @@
           -10,
           40
         ]
+      }
+    },
+    {
+      "id": "median_income",
+      "name_el": "Διάμεσο διαθέσιμο εισόδημα",
+      "name_en": "Median equivalised disposable income",
+      "category": "households",
+      "explanation_el": "Το εισόδημα κάτω από το οποίο βρίσκεται ο μισός πληθυσμός, μετά από φόρους και κοινωνικές μεταβιβάσεις.",
+      "why_it_matters_el": "Δείχνει με τι εισόδημα ζει ο τυπικός κάτοικος.",
+      "official_source": "Eurostat, EU-SILC (Greek survey: ELSTAT)",
+      "source_label_el": "Eurostat, EU-SILC",
+      "source_url": "https://ec.europa.eu/eurostat/databrowser/view/ilc_di03/default/table?lang=en",
+      "retrieval": {
+        "provider": "eurostat",
+        "dataset": "ilc_di03",
+        "params": {
+          "statinfo": "MED_EI",
+          "age": "TOTAL",
+          "sex": "T",
+          "unit": "EUR",
+          "sinceTimePeriod": "2003"
+        },
+        "geo": {
+          "EL": "EL",
+          "EA": "EA21"
+        }
+      },
+      "frequency": "A",
+      "unit": "euro per equivalent adult per year, current prices",
+      "seasonal_adjustment": "NSA",
+      "calculation": "original",
+      "expected_publication_lag_days": 180,
+      "plausible_range": [
+        500,
+        150000
+      ],
+      "transformations": [
+        "original",
+        "change"
+      ],
+      "known_gaps": [],
+      "methodological_notes": [
+        "EU-SILC. The period is the survey year. Income refers to the calendar year before it, in every country (Ireland until 2019: the twelve months before the interview).",
+        "Median, not mean: statinfo=MED_EI. Total population, all ages, both sexes.",
+        "Disposable income of the household after taxes and social transfers, divided by the number of equivalent adults (modified OECD scale: 1, 0.5 for others aged 14 or more, 0.3 for children).",
+        "Current prices in euro: neither inflation nor price differences between countries are taken out.",
+        "Values before 2003 come from an older survey (ECHP), with no value for 2002 and a break flag in 2003. They are not used.",
+        "The euro area is EA21 (fixed membership), the official aggregate, from 2014. Eurostat's aggregate with changing membership goes further back but mixes different groups of countries, so it is not joined to it."
+      ],
+      "headline": "original",
+      "decimals": 0,
+      "change_unit": "euro",
+      "countries": {
+        "views": [
+          "original"
+        ],
+        "plausible_range": [
+          500,
+          150000
+        ],
+        "start": "2003"
+      }
+    },
+    {
+      "id": "income_inequality",
+      "name_el": "Εισοδηματική ανισότητα",
+      "name_en": "Gini coefficient of equivalised disposable income",
+      "category": "households",
+      "explanation_el": "Πόσο άνισα κατανέμεται το διαθέσιμο εισόδημα, από 0 (απόλυτη ισότητα) έως 100.",
+      "why_it_matters_el": "Δείχνει αν οι διαφορές στα εισοδήματα μεγαλώνουν ή μικραίνουν.",
+      "official_source": "Eurostat, EU-SILC (Greek survey: ELSTAT)",
+      "source_label_el": "Eurostat, EU-SILC",
+      "source_url": "https://ec.europa.eu/eurostat/databrowser/view/ilc_di12/default/table?lang=en",
+      "retrieval": {
+        "provider": "eurostat",
+        "dataset": "ilc_di12",
+        "params": {
+          "statinfo": "GINI_HND",
+          "age": "TOTAL",
+          "sinceTimePeriod": "2003"
+        },
+        "geo": {
+          "EL": "EL",
+          "EA": "EA21"
+        }
+      },
+      "frequency": "A",
+      "unit": "index, 0 to 100",
+      "seasonal_adjustment": "NSA",
+      "calculation": "original",
+      "expected_publication_lag_days": 180,
+      "plausible_range": [
+        10,
+        70
+      ],
+      "transformations": [
+        "original",
+        "change"
+      ],
+      "known_gaps": [],
+      "methodological_notes": [
+        "EU-SILC. The period is the survey year. Income refers to the calendar year before it, in every country (Ireland until 2019: the twelve months before the interview).",
+        "Gini coefficient after taxes and social transfers, total population. A number from 0 to 100, not a percentage. Changes are in index points.",
+        "Income only, not wealth. A lower value does not mean higher income.",
+        "The euro area is EA21 (fixed membership), the official aggregate, from 2014. Eurostat's aggregate with changing membership goes further back but mixes different groups of countries, so it is not joined to it."
+      ],
+      "headline": "original",
+      "decimals": 1,
+      "change_unit": "points",
+      "countries": {
+        "views": [
+          "original"
+        ],
+        "plausible_range": [
+          10,
+          70
+        ],
+        "start": "2003"
+      }
+    },
+    {
+      "id": "poverty_risk",
+      "name_el": "Κίνδυνος φτώχειας ή κοινωνικού αποκλεισμού",
+      "name_en": "People at risk of poverty or social exclusion (AROPE)",
+      "category": "households",
+      "explanation_el": "Το ποσοστό του πληθυσμού με χαμηλό εισόδημα, σοβαρές στερήσεις ή πολύ λίγη εργασία στο νοικοκυριό.",
+      "why_it_matters_el": "Δείχνει πόσοι άνθρωποι αντιμετωπίζουν οικονομικές δυσκολίες.",
+      "official_source": "Eurostat, EU-SILC (Greek survey: ELSTAT)",
+      "source_label_el": "Eurostat, EU-SILC",
+      "source_url": "https://ec.europa.eu/eurostat/databrowser/view/ilc_peps01n/default/table?lang=en",
+      "retrieval": {
+        "provider": "eurostat",
+        "dataset": "ilc_peps01n",
+        "params": {
+          "age": "TOTAL",
+          "sex": "T",
+          "unit": "PC"
+        },
+        "geo": {
+          "EL": "EL",
+          "EA": "EA21"
+        }
+      },
+      "frequency": "A",
+      "unit": "% of population",
+      "seasonal_adjustment": "NSA",
+      "calculation": "original",
+      "expected_publication_lag_days": 180,
+      "plausible_range": [
+        1,
+        80
+      ],
+      "transformations": [
+        "original",
+        "change"
+      ],
+      "known_gaps": [],
+      "methodological_notes": [
+        "EU-SILC. The period is the survey year. Income refers to the calendar year before it, in every country (Ireland until 2019: the twelve months before the interview).",
+        "AROPE by the definition of the EU 2030 target: at risk of poverty, or severely materially and socially deprived (7 of 13 items), or living in a household with very low work intensity. Everyone is counted once.",
+        "Starts in 2015. The older definition (EU 2020 target, dataset ilc_peps01) is another concept and is never joined to it.",
+        "The poverty threshold is 60% of the national median equivalised disposable income, so it differs between countries and years.",
+        "Work intensity also refers to the year before the survey, deprivation to the time of the interview.",
+        "In sdg_01_10 the euro area (EA21) value for 2019 is 21.9 instead of 21.0. Persons added up over the 21 countries give 21.0, as in the dataset used here (checked 2026-12-30).",
+        "The euro area is EA21 (fixed membership), the official aggregate."
+      ],
+      "headline": "original",
+      "decimals": 1,
+      "change_unit": "pp",
+      "countries": {
+        "views": [
+          "original"
+        ],
+        "plausible_range": [
+          1,
+          80
+        ],
+        "start": "2003"
       }
     }
   ]

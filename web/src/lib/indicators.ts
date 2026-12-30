@@ -6,14 +6,14 @@ import type { Transformation } from "./types";
 
 /** Which direction is good for the economy. "neutral" is never coloured. */
 export type Polarity = "up" | "down" | "neutral";
-export interface ViewSpec { view: Transformation; label: string; unit: Unit; decimals: number; note: string; /** A rate of change: shown with its sign. */ growth?: boolean; /** Quarterly value that covers the last four quarters. */ year?: boolean; /** When the question of the headline view does not fit this one. */ title?: string }
+export interface ViewSpec { view: Transformation; label: string; unit: Unit; decimals: number; note: string; /** A rate of change: shown with its sign. */ growth?: boolean; /** Quarterly value that covers the last four quarters. */ year?: boolean; /** The year is the one of the survey; incomes are of the year before. */ survey?: boolean; /** When the question of the headline view does not fit this one. */ title?: string }
 export interface Indicator {
   id: string; name: string; short: string; title: string; group: string; polarity: Polarity;
   /** How Greece next to another country reads. Separate from `polarity`, which colours a change over time. Neutral when left out. */ comparison?: Interpretation;
   /** First view is the headline figure. */
   views: ViewSpec[];
   /** Unit of the change between two headline values. */
-  change: "pp" | "pts" | "index";
+  change: "pp" | "pts" | "index" | "eur";
   /** Honest y axis: zero is included unless the scale has another natural centre. */
   axis: "zero" | "free"; refLine?: { at: number; label: string }; step?: boolean; clipSpikes?: boolean;
   /** Points worth explaining on a long chart. The value and date come from the data; only the name of the event is written here. */
@@ -42,6 +42,9 @@ export const GROUPS: { id: string; name: string }[] = [
   { id: "finance", name: "Χρέος και επιτόκια" },
 ];
 
+/** From the metadata of EU-SILC: the reference period of the survey is its year, that of the incomes the calendar year before. */
+const INCOME_YEAR = "Το έτος είναι αυτό της έρευνας. Τα εισοδήματα αφορούν το προηγούμενο ημερολογιακό έτος.";
+
 export const INDICATORS: Indicator[] = [
   { id: "real_gdp", name: "Πραγματικό ΑΕΠ", short: "Ανάπτυξη ΑΕΠ", group: "activity", polarity: "up", comparison: "higher_is_favorable", change: "pp", axis: "zero",
     title: "Με τι ρυθμό αναπτύσσεται η οικονομία;", notes: [{ from: "2010-Q1", to: "2013-Q4", pick: "min", text: "Κρίση χρέους", side: "left", dy: 26 }, { from: "2020-Q1", to: "2020-Q4", pick: "min", text: "Πανδημία", side: "right", dy: -22 }],
@@ -49,7 +52,11 @@ export const INDICATORS: Indicator[] = [
     views: [pct("yoy_pct", YOY, "μεταβολή σε σχέση με πέρυσι, σε σταθερές τιμές"), pct("qoq_pct", "Σε σχέση με το προηγούμενο τρίμηνο", "μεταβολή σε σχέση με το προηγούμενο τρίμηνο, σε σταθερές τιμές"), { ...INDEX, title: "Πώς εξελίσσεται το μέγεθος της οικονομίας;", note: "δείκτης σε σταθερές τιμές, μέσος όρος 2021 = 100, εποχικά διορθωμένος" }] },
   { id: "gdp_per_capita_pps", name: "Κατά κεφαλήν ΑΕΠ (PPS)", short: "Κατά κεφαλήν ΑΕΠ", group: "activity", polarity: "up", change: "index", axis: "free", base: "EU27",
     refLine: { at: 100, label: "ΕΕ = 100" }, title: "Πόσο απέχει η Ελλάδα από τον ευρωπαϊκό μέσο όρο;", subtitle: "Κατά κεφαλήν ΑΕΠ σε μονάδες αγοραστικής δύναμης, ΕΕ = 100",
-    related: ["real_gdp", "real_income", "wages"], aliases: "gdp pps ακαθαριστο κατοικο αγοραστικη δυναμη συγκλιση ευρωπη εε μοναδες",
+    related: ["real_gdp", "actual_individual_consumption", "real_income", "wages"], aliases: "gdp pps ακαθαριστο κατοικο αγοραστικη δυναμη συγκλιση ευρωπη εε μοναδες",
+    views: [{ view: "original", label: "ΕΕ = 100", unit: "index", decimals: 0, note: "σε μονάδες αγοραστικής δύναμης, ΕΕ = 100" }] },
+  { id: "actual_individual_consumption", name: "Πραγματική ατομική κατανάλωση (AIC)", short: "Ατομική κατανάλωση", group: "activity", polarity: "up", change: "index", axis: "free", base: "EU27",
+    refLine: { at: 100, label: "ΕΕ = 100" }, title: "Πόσο καταναλώνουν οι κάτοικοι της Ελλάδας σε σχέση με τους υπόλοιπους Ευρωπαίους;", subtitle: "Κατά κεφαλήν κατανάλωση σε μονάδες αγοραστικής δύναμης, ΕΕ = 100",
+    related: ["gdp_per_capita_pps", "median_income", "real_income"], aliases: "aic pps κατα κεφαλην βιοτικο επιπεδο αγοραστικη δυναμη ευρωπη εε μοναδες",
     views: [{ view: "original", label: "ΕΕ = 100", unit: "index", decimals: 0, note: "σε μονάδες αγοραστικής δύναμης, ΕΕ = 100" }] },
   { id: "industrial_production", name: "Βιομηχανική παραγωγή", short: "Βιομηχανία", group: "activity", polarity: "up", change: "pp", axis: "zero",
     title: "Αυξάνεται η βιομηχανική παραγωγή;", aliases: "μεταποιηση",
@@ -79,9 +86,22 @@ export const INDICATORS: Indicator[] = [
   { id: "real_income", name: "Πραγματικό διαθέσιμο εισόδημα", short: "Πραγματικό διαθέσιμο εισόδημα", counts: "ανά κάτοικο", group: "households", polarity: "up", comparison: "higher_is_favorable", change: "pp", axis: "zero",
     title: "Πόσο αλλάζει το εισόδημα των νοικοκυριών;", aliases: "εισοδημα αγοραστικη δυναμη νοικοκυρια",
     views: [pct("yoy_pct", YOY, "μεταβολή ανά κάτοικο σε σχέση με πέρυσι, αφού αφαιρεθεί ο πληθωρισμός"), { ...INDEX, title: "Πώς εξελίσσεται το εισόδημα των νοικοκυριών;", note: "ανά κάτοικο, χωρίς τον πληθωρισμό, μέσος όρος 2021 = 100, εποχικά διορθωμένος" }] },
+  { id: "median_income", name: "Διάμεσο διαθέσιμο εισόδημα", short: "Διάμεσο εισόδημα", group: "households", polarity: "up", change: "eur", axis: "zero",
+    title: "Με τι εισόδημα ζει ο τυπικός κάτοικος της Ελλάδας;", subtitle: "Διάμεσο ισοδύναμο διαθέσιμο εισόδημα, ευρώ ανά έτος", caveat: INCOME_YEAR,
+    related: ["real_income", "income_inequality", "poverty_risk", "actual_individual_consumption", "wages"], aliases: "διαμεση τυπικος μεσος silc ευρω νοικοκυρια φτωχεια",
+    views: [{ view: "original", label: "Ευρώ ανά έτος", unit: "eur", decimals: 0, note: "ευρώ ανά ισοδύναμο ενήλικα και έτος, σε τρέχουσες τιμές", survey: true }] },
   { id: "household_saving_rate", name: "Αποταμίευση νοικοκυριών", short: "Αποταμίευση", counts: "% του εισοδήματος", group: "households", polarity: "neutral", comparison: "higher_is_favorable", change: "pp", axis: "zero",
     title: "Πόσο από το εισόδημά τους αποταμιεύουν τα νοικοκυριά;", aliases: "αποταμιευση καταθεσεις νοικοκυρια",
     views: [pct("original", "Ποσοστό του εισοδήματος", "% του διαθέσιμου εισοδήματος, εποχικά διορθωμένο")] },
+  { id: "income_inequality", name: "Εισοδηματική ανισότητα", short: "Ανισότητα (Gini)", group: "households", polarity: "neutral", change: "index", axis: "zero",
+    title: "Πόσο άνισα κατανέμεται το εισόδημα;", subtitle: "Συντελεστής Gini ισοδύναμου διαθέσιμου εισοδήματος, από 0 έως 100", caveat: INCOME_YEAR,
+    related: ["median_income", "poverty_risk", "real_income", "actual_individual_consumption"], aliases: "gini τζινι ανισοτητες κατανομη εισοδημα silc",
+    views: [{ view: "original", label: "Συντελεστής Gini", unit: "index", decimals: 1, note: "συντελεστής Gini, από 0 έως 100", survey: true }] },
+  { id: "poverty_risk", name: "Κίνδυνος φτώχειας ή κοινωνικού αποκλεισμού", short: "Κίνδυνος φτώχειας", group: "households", polarity: "down", change: "pp", axis: "zero",
+    title: "Πόσοι κινδυνεύουν από φτώχεια ή κοινωνικό αποκλεισμό;", subtitle: "Ποσοστό του πληθυσμού, AROPE",
+    caveat: `${INCOME_YEAR} Η σειρά αρχίζει το 2015, με τον ορισμό που ισχύει για τους στόχους της ΕΕ έως το 2030. Δεν ενώνεται με τον παλιότερο ορισμό.`,
+    related: ["median_income", "income_inequality", "unemployment_rate", "real_income"], aliases: "arope φτωχεια αποκλεισμος στερηση ανισοτητα silc",
+    views: [{ ...pct("original", "Ποσοστό του πληθυσμού", "% του πληθυσμού"), survey: true }] },
   { id: "hicp_inflation", name: "Πληθωρισμός", short: "Πληθωρισμός", group: "prices", polarity: "neutral", change: "pp", axis: "zero",
     refLine: { at: 2, label: "Στόχος ΕΚΤ 2%" }, title: "Πόσο έχουν αυξηθεί οι τιμές σε έναν χρόνο;", notes: [{ from: "2012-01", to: "2016-12", pick: "min", text: "Αποπληθωρισμός", side: "left", dy: -36 }, { from: "2021-06", to: "2023-06", pick: "max", text: "Ενεργειακή κρίση", side: "left", dy: 10 }],
     aliases: "ακριβεια τιμες ενδτκ",

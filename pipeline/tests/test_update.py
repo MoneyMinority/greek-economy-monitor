@@ -62,7 +62,7 @@ def test_overdue_depends_on_the_release_schedule(run):
 
 def test_registry_is_consistent():
     inds = json.loads((u.Path(__file__).parents[2] / "registry/indicators.json").read_text(encoding="utf-8"))["indicators"]
-    assert len({i["id"] for i in inds}) == len(inds) == 23
+    assert len({i["id"] for i in inds}) == len(inds) == 27
     for i in inds:
         assert i["headline"] in i["transformations"]
         if "%" in i["unit"]:  # never a growth rate of a rate
@@ -84,3 +84,14 @@ def test_combined_series_use_the_right_second_input(monkeypatch):
     r = {"provider": "eurostat", "dataset": "y", "params": {}, "geo": {"EL": "EL", "EA": "EA"},
          "combine": {"op": "minus", "dataset": "ref", "params": {}, "reference": "DE"}}
     assert u.fetch({"retrieval": r})[3] == {"EL": [("2026-01", 2.0, "p")], "EA": [("2026-01", 1.0, "p")]}
+
+
+def test_living_standards_queries_name_every_dimension():
+    """The definitions that must not change by accident: median and not mean, whole population, current AROPE, EU = 100."""
+    inds = {i["id"]: i["retrieval"] for i in u.load_registry()}
+    assert (inds["median_income"]["dataset"], inds["median_income"]["params"]["statinfo"]) == ("ilc_di03", "MED_EI")
+    assert (inds["income_inequality"]["dataset"], inds["income_inequality"]["params"]["age"]) == ("ilc_di12", "TOTAL")
+    assert (inds["poverty_risk"]["dataset"], inds["poverty_risk"]["params"]["unit"]) == ("ilc_peps01n", "PC")
+    gdp, aic = inds["gdp_per_capita_pps"], inds["actual_individual_consumption"]
+    assert aic["dataset"] == gdp["dataset"] and aic["params"]["indic_ppp"] == gdp["params"]["indic_ppp"]
+    assert (gdp["params"]["ppp_cat18"], aic["params"]["ppp_cat18"]) == ("GDP", "A01")

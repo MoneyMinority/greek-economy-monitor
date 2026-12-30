@@ -16,7 +16,7 @@ export function readTheme(el: Element): Theme {
   const c = getComputedStyle(el);
   const v = (n: string) => c.getPropertyValue(n).trim();
   return { ink: v("--ink"), muted: v("--ink-2"), grid: v("--grid"), axis: v("--axis"), shade: v("--shade"), surface: v("--surface"), font: v("--font-chart").replace(/"/g, "'"), inside: v("--chart-labels") === "inside",
-    geo: Object.fromEntries([["EL", v("--geo-el")], ["EA", v("--geo-ea")], ["other", v("--other")], ...chosen().map((c) => [c, v(`--geo-${colourKey(c).toLowerCase()}`)])]) };
+    geo: Object.fromEntries([["EL", v("--geo-el")], ["EA", v("--geo-ea")], ["other", v("--other")], ["second", v("--geo-c1")], ...chosen().map((c) => [c, v(`--geo-${colourKey(c).toLowerCase()}`)])]) };
 }
 
 /** Space for the names at the ends of the lines. */

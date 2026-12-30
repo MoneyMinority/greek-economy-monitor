@@ -1,5 +1,5 @@
 /** Greece next to the euro area, or to another country, on one scale. */
-import { useMemo, useState } from "react";
+import { useId, useMemo, useRef, useState, type ReactNode } from "react";
 import { judge, TONE_WORDS, type Tone } from "../lib/comparison";
 import { FIRST, geoName } from "../lib/countries";
 import { info, series, type Geo } from "../lib/data";
@@ -36,14 +36,15 @@ export const comparable = () => [...new Set(VERSUS.flatMap((id) => Object.keys(i
 export interface Gap { id: string; name: string; href?: string; note: string; el: number; /** Null when there is no value for the same period and definition. */ other: number | null; decimals: number; show: (v: number) => string; /** Unit of the difference. */ unit: (n: number) => string; /** What the difference means for Greece: colours the line and is said in the explanation. */ tone?: Tone }
 
 /** Dumbbell plot: Greece is the filled dot, the other area the hollow one. */
-export function Dumbbell({ rows, name }: { rows: Gap[]; name: string }) {
-  const [hover, setHover] = useState("");
+export function Dumbbell({ rows, name, detail }: { rows: Gap[]; name: string; /** What a row opens below it. One at a time, all closed at first. */ detail?: (id: string) => ReactNode }) {
+  const [hover, setHover] = useState(""), [open, setOpen] = useState(""), seen = useRef(new Set<string>()), uid = useId();
+  const toggle = (id: string) => { seen.current.add(id); setOpen(open === id ? "" : id); };
   const all = rows.flatMap((r) => (r.other == null ? [] : [r.el, r.other])), top = Math.max(...all);
   const step = top - Math.min(0, ...all) > 40 ? 10 : 5, lo = Math.floor(Math.min(0, ...all) / step) * step, hi = Math.ceil(top / step) * step;
   const X = (v: number) => ((v - lo) / (hi - lo)) * 100;
   const ticks = Array.from({ length: (hi - lo) / step + 1 }, (_, i) => lo + i * step);
   return (
-    <div className="db" role="table" aria-label={`Σύγκριση: Ελλάδα και ${name}`}>
+    <div className={detail ? "db db-opens" : "db"} role="table" aria-label={`Σύγκριση: Ελλάδα και ${name}`}>
       <div className="db-row db-top" role="row"><span role="columnheader">Δείκτης</span><span role="columnheader">Διαφορά</span><span className="db-val" role="columnheader">Ελλάδα</span><span className="db-val" role="columnheader">{name}</span></div>
       {rows.map((r) => {
         if (r.other == null) return (
@@ -55,8 +56,13 @@ export function Dumbbell({ rows, name }: { rows: Gap[]; name: string }) {
         );
         const other = r.other, gap = Number((r.el - other).toFixed(r.decimals));
         return (
-          <div className={`db-row${hover === r.id ? " is-hover" : ""}`} role="row" key={r.id} onPointerEnter={() => setHover(r.id)} onPointerLeave={() => setHover("")}>
-            <span className="db-name" role="rowheader">{r.href ? <a href={r.href}>{r.name}</a> : r.name}<small>{r.note}</small></span>
+          <div className={`db-item${open === r.id ? " is-open" : ""}`} role="rowgroup" key={r.id}
+            onTransitionEnd={(e) => { if (open === r.id && e.propertyName === "grid-template-rows") e.currentTarget.scrollIntoView({ block: "nearest", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); }}>
+          <div className={`db-row${hover === r.id ? " is-hover" : ""}`} role="row" onPointerEnter={() => setHover(r.id)} onPointerLeave={() => setHover("")}
+            // On a phone a tap on the line between the dots gives the difference, as on the overview; the rest of the row opens it.
+            onClick={detail && ((e) => { if (!(e.nativeEvent as PointerEvent).pointerType?.match(/touch|pen/) || !(e.target as Element).closest(".db-tip")) toggle(r.id); })}>
+            <span className="db-name" role="rowheader">{r.href ? <a href={r.href}>{r.name}</a> : detail
+              ? <button type="button" aria-expanded={open === r.id} aria-controls={`${uid}-${r.id}`} onClick={(e) => { e.stopPropagation(); toggle(r.id); }}>{r.name}</button> : r.name}<small>{r.note}</small></span>
             <span className="db-plot" role="cell">
               {ticks.map((t) => <i key={t} className={t === 0 ? "db-grid db-zero" : "db-grid"} style={{ left: `${X(t)}%` }} />)}
               <i className={`db-line${r.tone ? ` db-${r.tone}` : ""}`} style={{ left: `${X(Math.min(r.el, other))}%`, width: `${Math.abs(X(r.el) - X(other))}%` }} />
@@ -70,6 +76,9 @@ export function Dumbbell({ rows, name }: { rows: Gap[]; name: string }) {
             </span>
             <span className="db-val" role="cell">{r.show(r.el)}</span>
             <span className="db-val db-ea" role="cell">{r.show(other)}</span>
+            {detail && <i className="db-arrow" aria-hidden="true" />}
+          </div>
+          {detail && <div className="db-more" id={`${uid}-${r.id}`} role="row" inert={open !== r.id}><div role="cell">{seen.current.has(r.id) && detail(r.id)}</div></div>}
           </div>
         );
       })}

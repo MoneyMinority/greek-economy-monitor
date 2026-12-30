@@ -1,5 +1,5 @@
 {
-  "last_successful_update": "2026-12-30T08:50:24+00:00",
+  "last_successful_update": "2026-12-30T09:09:34+00:00",
   "indicators": {
     "real_gdp": {
       "available": true,
@@ -16,7 +16,18 @@
     },
     "gdp_per_capita_pps": {
       "available": true,
-      "retrieved_at": "2026-12-30T08:50:24+00:00",
+      "retrieved_at": "2026-12-30T09:09:33+00:00",
+      "latest_observation": {
+        "EL": "2025"
+      },
+      "next_release_by": {
+        "EL": "2027-07-06"
+      },
+      "overdue": []
+    },
+    "actual_individual_consumption": {
+      "available": true,
+      "retrieved_at": "2026-12-30T09:09:33+00:00",
       "latest_observation": {
         "EL": "2025"
       },
@@ -303,6 +314,45 @@
       "next_release_by": {
         "EA": "2027-01-21",
         "EL": "2027-01-21"
+      },
+      "overdue": []
+    },
+    "median_income": {
+      "available": true,
+      "retrieved_at": "2026-12-30T09:09:33+00:00",
+      "latest_observation": {
+        "EA": "2025",
+        "EL": "2025"
+      },
+      "next_release_by": {
+        "EA": "2027-07-06",
+        "EL": "2027-07-06"
+      },
+      "overdue": []
+    },
+    "income_inequality": {
+      "available": true,
+      "retrieved_at": "2026-12-30T09:09:33+00:00",
+      "latest_observation": {
+        "EA": "2025",
+        "EL": "2025"
+      },
+      "next_release_by": {
+        "EA": "2027-07-06",
+        "EL": "2027-07-06"
+      },
+      "overdue": []
+    },
+    "poverty_risk": {
+      "available": true,
+      "retrieved_at": "2026-12-30T09:09:34+00:00",
+      "latest_observation": {
+        "EA": "2025",
+        "EL": "2025"
+      },
+      "next_release_by": {
+        "EA": "2027-07-06",
+        "EL": "2027-07-06"
       },
       "overdue": []
     }

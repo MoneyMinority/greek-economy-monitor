@@ -1,5 +1,5 @@
 /** Greek number and date formatting. The only place that turns values into text. */
-export type Unit = "percent" | "points" | "index" | "thousand" | "meur" | "nights" | "pp";
+export type Unit = "percent" | "points" | "index" | "thousand" | "meur" | "nights" | "pp" | "eur";
 
 const nf = (d: number) => new Intl.NumberFormat("el-GR", { minimumFractionDigits: d, maximumFractionDigits: d });
 const cache = new Map<number, Intl.NumberFormat>();
@@ -15,6 +15,7 @@ export function value(v: number | null | undefined, unit: Unit, d = 1): string {
   if (unit === "percent") return `${num(v, d)}%`;
   if (unit === "meur") return `${num(v / 1000, 1)} δισ. €`;
   if (unit === "pp") return `${num(v, d)} π.μ.`;
+  if (unit === "eur") return `${num(v, d)}${NB}€`;
   if (unit === "nights") return `${num(v / 1e6, d)} εκατ.`;
   if (unit === "thousand") return `${num(v, 0)} χιλ.`;
   return num(v, d);
@@ -46,8 +47,9 @@ export function period(p: string, long = false): string {
   return [long ? FULL[i] : SHORT[i], y].join(long ? " " : NB);
 }
 
-/** The months a value covers: three for a 3-month average, twelve for a yearly total. */
-export function when(p: string, { view, year }: { view: string; year?: boolean }, long = false): string {
+/** The months a value covers: three for a 3-month average, twelve for a yearly total. A survey is named, because its incomes are of the year before. */
+export function when(p: string, { view, year, survey }: { view: string; year?: boolean; survey?: boolean }, long = false): string {
+  if (survey) return `έρευνα${long ? " του " : NB}${p}`;
   const upTo = (month: number) => (long ? `12 μήνες έως ${FULL[month - 1].slice(0, -1)} ${p.slice(0, 4)}` : `12${NB}μήνες έως${NB}${SHORT[month - 1]}${NB}${p.slice(0, 4)}`);
   if (year && p.includes("-Q")) return upTo(+p.slice(-1) * 3);
   if (view === "rolling_sum_12") return upTo(+p.slice(5));

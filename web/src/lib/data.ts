@@ -90,6 +90,14 @@ export function series(id: string, geo: Geo, view: Transformation): Point[] {
   return memo.get(key)!;
 }
 
+const MARK: Record<string, string> = { p: "Προσωρινά στοιχεία", e: "Εκτιμήσεις", b: "Διακοπή συγκρισιμότητας" };
+/** What the source says about single years, in words: "Προσωρινά στοιχεία: 2024, 2025." Only years that are shown. */
+export function markText(all: Record<string, Record<string, string>> | undefined, shown: (geo: Geo, year: string) => boolean = () => true): string {
+  const years = new Map<string, Set<string>>();
+  for (const [geo, marks] of Object.entries(all ?? {})) for (const [y, flags] of Object.entries(marks)) if (shown(geo, y)) for (const f of flags) if (MARK[f]) years.set(f, (years.get(f) ?? new Set()).add(y));
+  return [...years].map(([f, y]) => `${MARK[f]}: ${[...y].sort().join(", ")}.`).join(" ");
+}
+
 export const lastPoint = (s: Point[]): Point | undefined => s.filter((x) => x.v != null).at(-1);
 
 /** Estimated latest date of the next release. Two indicators have one date per adjustment ("EL.CA"); the first counts. */

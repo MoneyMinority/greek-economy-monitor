@@ -11,7 +11,7 @@ export function headline(ind: Indicator) {
   return { geo, spec, pts: series(ind.id, geo, spec.view),
     last: h && { p: h.period, v: h.value }, prev: h?.previous != null && h.previous_period ? { p: h.previous_period, v: h.previous } : undefined, diff: h?.change ?? null };
 }
-const UNITS = { pp: ["π.μ.", "ποσοστιαία μονάδα", "ποσοστιαίες μονάδες"], pts: ["μον.", "μονάδα", "μονάδες"], index: ["μον. δείκτη", "μονάδα δείκτη", "μονάδες δείκτη"] };
+const UNITS = { pp: ["π.μ.", "ποσοστιαία μονάδα", "ποσοστιαίες μονάδες"], pts: ["μον.", "μονάδα", "μονάδες"], index: ["μον. δείκτη", "μονάδα δείκτη", "μονάδες δείκτη"], eur: ["€", "ευρώ", "ευρώ"] };
 export const longUnit = (ind: Indicator, n: number) => UNITS[ind.change][Math.abs(n) === 1 ? 1 : 2];
 
 /** What the change of a rate means, so that a slower rise is not read as a fall. */

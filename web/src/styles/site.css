@@ -178,3 +178,24 @@ button.hh-row .hh-name { padding-left: 26px; } button.hh-row .hh-name::before { 
 /* Said once, above the button that copied the link. */
 .share { position: relative; display: inline-flex; } .copied { position: absolute; right: 0; bottom: calc(100% + 6px); z-index: 4; padding: 6px 10px; background: var(--surface); border: 1px solid var(--axis); border-radius: var(--radius); font-size: 13px; white-space: nowrap; }
 @container page (max-width: 700px) { .share { flex: 1; } .copied { right: auto; left: 0; } }
+/* Households: choice of income above its chart, the names of the lines above the other one. */
+.hh-tools { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 48px; align-items: center; margin-top: 10px; } .hh-tools .seg { margin-left: -10px; } .hh-tools .hh-keys { margin: 0; justify-self: end; }
+.tile-source { grid-row: span 5; } .page .tile > .tile-from { margin-top: 4px; font-size: 13px; } .page .tile-from a, .page .hh-past a { text-underline-offset: 3px; text-decoration-color: var(--axis); }
+.key-second { background: var(--geo-c1); } .hh-living { margin-top: 24px; } .hh-links { display: flex; flex-wrap: wrap; gap: 0 28px; } .page .households .hh-links a.explore { text-decoration-color: currentColor; }
+/* Rows that open a chart below them. */
+.db-opens .db-row { grid-template-columns: 270px minmax(0, 1fr) 96px 116px 12px; } .db-opens .db-item > .db-row { cursor: pointer; } .db-item { scroll-margin-block: 56px 16px; }
+.page .db-name button { padding: 0; border: 0; background: none; font: inherit; color: inherit; text-align: left; } .db-arrow { width: 9px; height: 9px; margin-top: -5px; border: solid var(--geo-el); border-width: 0 2px 2px 0; transform: rotate(45deg); transition: transform .2s; } .is-open > .db-row .db-arrow { transform: translateY(5px) rotate(225deg); }
+.db-more { display: grid; grid-template-rows: 0fr; visibility: hidden; transition: grid-template-rows .25s ease, visibility .25s; } .is-open > .db-more { grid-template-rows: 1fr; visibility: visible; border-bottom: 1px solid var(--line); } .db-more > div { min-width: 0; min-height: 0; overflow: hidden; }
+.hh-past { margin: 0; padding: 16px 0 22px; } .hh-past figcaption { display: flex; justify-content: space-between; align-items: baseline; gap: 6px 24px; font-size: 14px; color: var(--ink-2); } .hh-past .hh-keys { flex: none; margin: 0; color: var(--ink); } .hh-past-canvas { margin-top: 10px; } .hh-past .hh-note { margin-top: 8px; font-size: 13px; }
+@media (prefers-reduced-motion: reduce) { .db-more, .db-arrow { transition: none; } }
+@container page (min-width: 701px) and (max-width: 1100px) { .db-opens .db-row { grid-template-columns: 200px minmax(0, 1fr) 80px 104px 12px; } }
+@container page (max-width: 700px) {
+  .hh-tools { display: flex; flex-direction: column-reverse; align-items: flex-start; gap: 8px; } .hh-tools .seg { margin-left: -8px; } .hh-tools .hh-keys { justify-self: start; }
+  .db-opens .db-row { grid-template-columns: minmax(0, 1fr) 58px 76px 12px; } .db-opens .db-arrow { grid-column: 4; grid-row: 1; } .hh-past figcaption { display: block; } .hh-past .hh-keys { margin-top: 6px; } .hh-past { padding-top: 10px; }
+}
+.end-links { white-space: nowrap; }
+/* Methodology: formulas and changes. */
+.topics details > div { max-width: 1000px; padding-bottom: 8px; } .topics details > div > p { padding-bottom: 10px; }
+.formulas { width: 100%; margin: 6px 0 18px; border-collapse: collapse; font-size: 14.5px; line-height: 1.5; } .formulas th, .formulas td { padding: 11px 24px 11px 0; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; font-weight: 400; } .formulas thead th { font-size: 13px; color: var(--ink-2); } .formulas tbody th { width: 24%; font-weight: 600; } .formulas .formula { width: 38%; } .formulas td:last-child { padding-right: 0; color: var(--ink-2); }
+.changes { max-width: 78ch; margin: 0 0 14px; padding: 0; list-style: none; } .changes li { padding-block: 14px; border-top: 1px solid var(--line); } .changes time { font-size: 13px; color: var(--ink-2); } .changes h3 { margin-block: 2px 4px; font-size: 16px; font-weight: 600; } .page .changes p { padding: 0; }
+@container page (max-width: 700px) { .formulas, .formulas tbody, .formulas tr, .formulas th, .formulas td { display: block; } .formulas thead { display: none; } .formulas tr { padding-block: 12px; border-bottom: 1px solid var(--line); } .page .formulas th, .page .formulas td { width: auto; padding: 0; border: 0; } .formulas .formula { margin-block: 4px; } }

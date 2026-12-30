@@ -47,6 +47,7 @@ Each address is a real file, `dist/<view>/index.html`, written by `prerender.mjs
 | `src/lib/share.ts` | Choices in shared links |
 | `src/lib/households.ts` | Pay and prices from any base year |
 | `src/lib/about.ts` | "Τι σημαίνει αυτός ο δείκτης;", 60 to 100 words per indicator |
+| `src/content/changes.json` | "Ιστορικό αλλαγών και διορθώσεων", see below |
 | `src/lib/countries.ts` | Countries the reader adds: names, order, colours. Data in `../data/processed/countries` |
 | `src/lib/indicators.ts` | Greek names, titles, views, good or bad direction |
 | `src/lib/export-pen.ts` | Draws the exported image as PNG or SVG |
@@ -56,5 +57,9 @@ Each address is a real file, `dist/<view>/index.html`, written by `prerender.mjs
 | `prerender.mjs` | Last step of the build. Writes the overview as text into `dist/index.html` |
 | `public/` | Copied as is: share image, `.htaccess` |
 | `tests/` | Run on the real data files |
+
+## Adding a change or a correction
+
+Copy one block in `src/content/changes.json` and fill it in: `date` (`2026-12-30`, the day it goes live), `title`, `what`, `why` and `indicators` (IDs from the registry, or `[]`). The page sorts by date, newest first. `npm test` checks the file. Write down changes in method, sources or presentation and corrections of wrong figures, not regular data updates.
 
 A new indicator from the pipeline needs one entry in `src/lib/indicators.ts`. The design rules are in `../DESIGN.md`.

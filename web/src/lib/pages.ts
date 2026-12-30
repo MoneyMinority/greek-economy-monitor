@@ -4,6 +4,7 @@
  */
 import { info, sourceName } from "./data";
 import { bySlug, INDICATORS } from "./indicators";
+import { VIEWS } from "./navigation";
 import { ROWS } from "./recession";
 
 const SITE = "MoneyMinority Data Lab";
@@ -27,4 +28,12 @@ export function pageOf(view: string): { title: string; heading: string; descript
   const heading = NAMED.includes(ind!.id) ? ind!.name : `${ind!.name} στην Ελλάδα`;
   return { title: `${heading} | ${SITE}`, heading,
     description: `${ind!.title} Η τελευταία τιμή, διάγραμμα${both ? " με σύγκριση με την Ευρωζώνη" : ""} και εξήγηση με απλά λόγια.${f ? ` Πηγή: ${sourceName(f)}.` : ""}` };
+}
+
+/** The address that moneyminority.com/contact-me/ gives. */
+const CONTACT = "sterg@moneyminority.com", LIVE = "https://moneyminority.com/greek-economy/";
+/** A mail with the page filled in. Only the public address of the page: the reader's own choices, after "#", stay out. */
+export function reportMail(view: string): string {
+  const body = ["Σελίδα:", VIEWS.includes(view) ? `${LIVE}${view}/` : LIVE, "", "Περιγραφή σφάλματος:", "", "", "Σχετική πηγή (προαιρετικά):", ""].join("\r\n");
+  return `mailto:${CONTACT}?subject=${encodeURIComponent("Data Lab – Αναφορά σφάλματος")}&body=${encodeURIComponent(body)}`;
 }
