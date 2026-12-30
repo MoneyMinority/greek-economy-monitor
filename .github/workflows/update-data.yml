@@ -4,6 +4,9 @@ name: Update data
 on:
   schedule:
     - cron: "23 10 * * *" # 10:23 UTC: after the 11:00 Luxembourg release, summer and winter
+    # GitHub may start a scheduled run hours late, so there are two more chances. A repeat is harmless.
+    - cron: "47 13 * * *"
+    - cron: "47 16 * * *"
   workflow_dispatch:
     inputs:
       indicators:
