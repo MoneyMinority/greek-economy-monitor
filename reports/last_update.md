@@ -1,10 +1,12 @@
 # Last update
 
-Finished 2026-12-29T18:10:19+00:00. 22 of 22 indicators updated.
+Finished 2026-12-30T09:17:59+00:00. 27 of 27 indicators updated.
 
 | Indicator | Status | New periods | Revised values | Overdue | Countries | Notes |
 |---|---|---|---|---|---|---|
 | real_gdp | ok | 0 | 0 | - | ok 27 |  |
+| gdp_per_capita_pps | ok | 0 | 0 | - | ok 27 |  |
+| actual_individual_consumption | ok | 0 | 0 | - | ok 27 |  |
 | unemployment_rate | ok | 0 | 0 | - | ok 27 |  |
 | youth_unemployment_rate | ok | 0 | 0 | - | ok 27 |  |
 | employment | ok | 0 | 0 | - | ok 27 |  |
@@ -26,6 +28,9 @@ Finished 2026-12-29T18:10:19+00:00. 22 of 22 indicators updated.
 | household_saving_rate | ok | 0 | 0 | - | ok 17 |  |
 | current_account | ok | 0 | 0 | - | ok 26 |  |
 | bond_spread | ok | 0 | 0 | - | ok 26 | EL: gap before 2015-08 |
+| median_income | ok | 0 | 0 | - | ok 27 |  |
+| income_inequality | ok | 0 | 0 | - | ok 27 |  |
+| poverty_risk | ok | 0 | 0 | - | ok 27 |  |
 
 Households page (`data/households/`): ok
 

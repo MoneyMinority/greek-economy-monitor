@@ -1,7 +1,7 @@
 [
   {
     "id": "real_gdp",
-    "checked_at": "2026-12-29T18:10:02+00:00",
+    "checked_at": "2026-12-30T09:17:37+00:00",
     "status": "ok",
     "issues": [],
     "warnings": [],
@@ -36,8 +36,64 @@
     }
   },
   {
+    "id": "gdp_per_capita_pps",
+    "checked_at": "2026-12-30T09:17:37+00:00",
+    "status": "ok",
+    "issues": [],
+    "warnings": [],
+    "revised_values": 0,
+    "new_periods": 0,
+    "series": {
+      "EL": {
+        "count": 31,
+        "first": "1995",
+        "last": "2025",
+        "latest": 71,
+        "flag": "p",
+        "next_release_by": "2027-07-06"
+      }
+    },
+    "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/prc_ppp_ind_1?format=JSON&lang=EN&indic_ppp=VI_PPS_EU27_2020_HAB&ppp_cat18=GDP&geo=EL",
+    "countries": {
+      "id": "gdp_per_capita_pps",
+      "status": "ok",
+      "stored": 27,
+      "kept": [],
+      "unavailable": [],
+      "issues": []
+    }
+  },
+  {
+    "id": "actual_individual_consumption",
+    "checked_at": "2026-12-30T09:17:37+00:00",
+    "status": "ok",
+    "issues": [],
+    "warnings": [],
+    "revised_values": 0,
+    "new_periods": 0,
+    "series": {
+      "EL": {
+        "count": 31,
+        "first": "1995",
+        "last": "2025",
+        "latest": 83,
+        "flag": "p",
+        "next_release_by": "2027-07-06"
+      }
+    },
+    "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/prc_ppp_ind_1?format=JSON&lang=EN&indic_ppp=VI_PPS_EU27_2020_HAB&ppp_cat18=A01&geo=EL",
+    "countries": {
+      "id": "actual_individual_consumption",
+      "status": "ok",
+      "stored": 27,
+      "kept": [],
+      "unavailable": [],
+      "issues": []
+    }
+  },
+  {
     "id": "unemployment_rate",
-    "checked_at": "2026-12-29T18:10:02+00:00",
+    "checked_at": "2026-12-30T09:17:37+00:00",
     "status": "ok",
     "issues": [],
     "warnings": [],
@@ -73,7 +129,7 @@
   },
   {
     "id": "youth_unemployment_rate",
-    "checked_at": "2026-12-29T18:10:02+00:00",
+    "checked_at": "2026-12-30T09:17:37+00:00",
     "status": "ok",
     "issues": [],
     "warnings": [],
@@ -109,7 +165,7 @@
   },
   {
     "id": "employment",
-    "checked_at": "2026-12-29T18:10:02+00:00",
+    "checked_at": "2026-12-30T09:17:37+00:00",
     "status": "ok",
     "issues": [],
     "warnings": [],
@@ -145,7 +201,7 @@
   },
   {
     "id": "hicp_inflation",
-    "checked_at": "2026-12-29T18:10:04+00:00",
+    "checked_at": "2026-12-30T09:17:37+00:00",
     "status": "ok",
     "issues": [],
     "warnings": [],
@@ -181,7 +237,7 @@
   },
   {
     "id": "core_hicp_inflation",
-    "checked_at": "2026-12-29T18:10:04+00:00",
+    "checked_at": "2026-12-30T09:17:37+00:00",
     "status": "ok",
     "issues": [],
     "warnings": [],
@@ -217,7 +273,7 @@
   },
   {
     "id": "food_inflation",
-    "checked_at": "2026-12-29T18:10:04+00:00",
+    "checked_at": "2026-12-30T09:17:38+00:00",
     "status": "ok",
     "issues": [],
     "warnings": [],
@@ -253,7 +309,7 @@
   },
   {
     "id": "industrial_production",
-    "checked_at": "2026-12-29T18:10:04+00:00",
+    "checked_at": "2026-12-30T09:17:38+00:00",
     "status": "ok",
     "issues": [],
     "warnings": [],
@@ -305,7 +361,7 @@
   },
   {
     "id": "retail_sales_volume",
-    "checked_at": "2026-12-29T18:10:04+00:00",
+    "checked_at": "2026-12-30T09:17:38+00:00",
     "status": "ok",
     "issues": [],
     "warnings": [],
@@ -357,7 +413,7 @@
   },
   {
     "id": "building_permits",
-    "checked_at": "2026-12-29T18:10:04+00:00",
+    "checked_at": "2026-12-30T09:17:38+00:00",
     "status": "ok",
     "issues": [],
     "warnings": [],
@@ -408,7 +464,7 @@
   },
   {
     "id": "consumer_confidence",
-    "checked_at": "2026-12-29T18:10:04+00:00",
+    "checked_at": "2026-12-30T09:17:38+00:00",
     "status": "ok",
     "issues": [],
     "warnings": [],
@@ -444,7 +500,7 @@
   },
   {
     "id": "economic_sentiment",
-    "checked_at": "2026-12-29T18:10:05+00:00",
+    "checked_at": "2026-12-30T09:17:38+00:00",
     "status": "ok",
     "issues": [],
     "warnings": [],
@@ -480,7 +536,7 @@
   },
   {
     "id": "government_debt",
-    "checked_at": "2026-12-29T18:10:05+00:00",
+    "checked_at": "2026-12-30T09:17:38+00:00",
     "status": "ok",
     "issues": [],
     "warnings": [],
@@ -516,7 +572,7 @@
   },
   {
     "id": "greek_10y_yield",
-    "checked_at": "2026-12-29T18:10:05+00:00",
+    "checked_at": "2026-12-30T09:17:38+00:00",
     "status": "ok",
     "issues": [],
     "warnings": [
@@ -554,7 +610,7 @@
   },
   {
     "id": "ecb_deposit_rate",
-    "checked_at": "2026-12-29T18:10:05+00:00",
+    "checked_at": "2026-12-30T09:17:38+00:00",
     "status": "ok",
     "issues": [],
     "warnings": [],
@@ -574,7 +630,7 @@
   },
   {
     "id": "wages",
-    "checked_at": "2026-12-29T18:10:05+00:00",
+    "checked_at": "2026-12-30T09:17:38+00:00",
     "status": "ok",
     "issues": [],
     "warnings": [],
@@ -626,7 +682,7 @@
   },
   {
     "id": "house_prices",
-    "checked_at": "2026-12-29T18:10:05+00:00",
+    "checked_at": "2026-12-30T09:17:39+00:00",
     "status": "ok",
     "issues": [],
     "warnings": [],
@@ -662,7 +718,7 @@
   },
   {
     "id": "tourism_nights",
-    "checked_at": "2026-12-29T18:10:05+00:00",
+    "checked_at": "2026-12-30T09:17:39+00:00",
     "status": "ok",
     "issues": [],
     "warnings": [
@@ -695,7 +751,7 @@
   },
   {
     "id": "real_income",
-    "checked_at": "2026-12-29T18:10:05+00:00",
+    "checked_at": "2026-12-30T09:17:39+00:00",
     "status": "ok",
     "issues": [],
     "warnings": [],
@@ -742,7 +798,7 @@
   },
   {
     "id": "household_saving_rate",
-    "checked_at": "2026-12-29T18:10:05+00:00",
+    "checked_at": "2026-12-30T09:17:39+00:00",
     "status": "ok",
     "issues": [],
     "warnings": [],
@@ -789,7 +845,7 @@
   },
   {
     "id": "current_account",
-    "checked_at": "2026-12-29T18:10:06+00:00",
+    "checked_at": "2026-12-30T09:17:39+00:00",
     "status": "ok",
     "issues": [],
     "warnings": [],
@@ -827,7 +883,7 @@
   },
   {
     "id": "bond_spread",
-    "checked_at": "2026-12-29T18:10:06+00:00",
+    "checked_at": "2026-12-30T09:17:39+00:00",
     "status": "ok",
     "issues": [],
     "warnings": [
@@ -862,6 +918,114 @@
       "unavailable": [
         "DE"
       ],
+      "issues": []
+    }
+  },
+  {
+    "id": "median_income",
+    "checked_at": "2026-12-30T09:17:40+00:00",
+    "status": "ok",
+    "issues": [],
+    "warnings": [],
+    "revised_values": 0,
+    "new_periods": 0,
+    "series": {
+      "EA": {
+        "count": 12,
+        "first": "2014",
+        "last": "2025",
+        "latest": 24812,
+        "flag": "",
+        "next_release_by": "2027-07-06"
+      },
+      "EL": {
+        "count": 23,
+        "first": "2003",
+        "last": "2025",
+        "latest": 11700,
+        "flag": "",
+        "next_release_by": "2027-07-06"
+      }
+    },
+    "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/ilc_di03?format=JSON&lang=EN&statinfo=MED_EI&age=TOTAL&sex=T&unit=EUR&sinceTimePeriod=2003&geo=EA21&geo=EL",
+    "countries": {
+      "id": "median_income",
+      "status": "ok",
+      "stored": 27,
+      "kept": [],
+      "unavailable": [],
+      "issues": []
+    }
+  },
+  {
+    "id": "income_inequality",
+    "checked_at": "2026-12-30T09:17:40+00:00",
+    "status": "ok",
+    "issues": [],
+    "warnings": [],
+    "revised_values": 0,
+    "new_periods": 0,
+    "series": {
+      "EA": {
+        "count": 12,
+        "first": "2014",
+        "last": "2025",
+        "latest": 29.9,
+        "flag": "",
+        "next_release_by": "2027-07-06"
+      },
+      "EL": {
+        "count": 23,
+        "first": "2003",
+        "last": "2025",
+        "latest": 31.6,
+        "flag": "",
+        "next_release_by": "2027-07-06"
+      }
+    },
+    "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/ilc_di12?format=JSON&lang=EN&statinfo=GINI_HND&age=TOTAL&sinceTimePeriod=2003&geo=EA21&geo=EL",
+    "countries": {
+      "id": "income_inequality",
+      "status": "ok",
+      "stored": 27,
+      "kept": [],
+      "unavailable": [],
+      "issues": []
+    }
+  },
+  {
+    "id": "poverty_risk",
+    "checked_at": "2026-12-30T09:17:40+00:00",
+    "status": "ok",
+    "issues": [],
+    "warnings": [],
+    "revised_values": 0,
+    "new_periods": 0,
+    "series": {
+      "EA": {
+        "count": 11,
+        "first": "2015",
+        "last": "2025",
+        "latest": 21.6,
+        "flag": "",
+        "next_release_by": "2027-07-06"
+      },
+      "EL": {
+        "count": 11,
+        "first": "2015",
+        "last": "2025",
+        "latest": 27.5,
+        "flag": "",
+        "next_release_by": "2027-07-06"
+      }
+    },
+    "url": "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/ilc_peps01n?format=JSON&lang=EN&age=TOTAL&sex=T&unit=PC&geo=EA21&geo=EL",
+    "countries": {
+      "id": "poverty_risk",
+      "status": "ok",
+      "stored": 27,
+      "kept": [],
+      "unavailable": [],
       "issues": []
     }
   }
