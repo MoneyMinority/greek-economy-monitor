@@ -68,6 +68,14 @@ const checks = {
     await v.page.focus(".versus-with select"); await v.page.keyboard.press("Tab"); ok("explanation on keyboard focus", await v.wait(open));
     await v.page.keyboard.press("Escape"); ok("Escape closes it", !(await v.page.evaluate(open)));
     await v.page.select(".versus-with select", "BG");
+    ok("the line says what the difference means", await v.page.evaluate(() => {
+      const n = (t) => Number(t.replace("%", "").replace("−", "-").replace(",", ".")), rules = [1, -1, 0, 1, 1, 0];
+      return [...document.querySelectorAll(".versus .db-row:not(.db-top):not(.db-axis)")].every((r, i) => {
+        if (r.classList.contains("db-empty")) return !r.querySelector(".db-line");
+        const [a, b] = [...r.querySelectorAll(".db-val")].map((x) => n(x.textContent)), s = Math.sign(a - b) * rules[i];
+        return r.querySelector(".db-line").classList.contains(s > 0 ? "db-favorable" : s < 0 ? "db-unfavorable" : "db-neutral");
+      });
+    }));
     ok("unavailable rows say so", (await v.text(".db-empty")).length === 2 && (await v.page.$$(".versus .db-row:not(.db-top):not(.db-axis)")).length === 6, await v.text(".db-empty"));
     await v.page.click(".fig .delta button"); ok("the change opens its explanation, not the page", (await v.wait(() => document.querySelector(".fig .tip-box.is-open"))) && !v.page.url().includes("real-income"));
     await v.page.keyboard.press("Escape");
@@ -114,7 +122,17 @@ const checks = {
     await v.page.$eval(".pay-note", (d) => { d.open = true; }); ok("yearly pay from 2015", (await v.text(".pay-note"))[0].includes("Από το 2015 έως το"));
     for (const y of await v.page.$$eval(".pick option", (o) => o.map((x) => x.value))) { await v.page.select(".pick select", y); const t = await get(); ok(`${y}: text and bars`, t.intro.startsWith(`Από το ${y},`) && !/κατά [−-]|NaN|undefined/.test(t.intro) && t.b.every((x) => /^[+−]?\d+,\d%$/.test(x)), t); }
     await v.page.select(".pick select", "2021"); ok("2021 as before", JSON.stringify((await get()).b) === JSON.stringify(start.b));
+    const row = "button.hh-row", tip = (n) => document.querySelectorAll(".hh-item .tip-box")[n].classList.contains("is-open");
+    await v.page.hover(row); ok("a price explains itself on hover", await v.wait(tip, 0));
+    ok("both changes and the difference", /Ωρομίσθιο.*%.*Διαφορά [+−]?\d+,\d π\.μ\./.test((await v.text(".hh-item .tip-box"))[0]), await v.text(".hh-item .tip-box"));
+    await v.page.mouse.move(5, 5); ok("and closes", await v.wait(() => !document.querySelector(".hh-item .is-open")));
+    await v.page.focus(".pick select"); await v.page.keyboard.press("Tab"); ok("on keyboard focus", await v.wait(tip, 0));
+    await v.page.keyboard.press("Escape"); ok("Escape closes it", await v.wait(() => !document.querySelector(".hh-item .is-open")));
     await v.done();
+    const m = await visit("households/", 390, true);
+    await m.page.$eval(row, (e) => e.scrollIntoView({ block: "center" })); await new Promise((r) => setTimeout(r, 300));
+    await m.page.tap('button.hh-row[aria-pressed="true"]'); ok("on tap", await m.wait(() => document.querySelector(".hh-item .is-open")));
+    await m.done();
     const bad = await visit("households/#base=1999&compare=gold");
     ok("a year without data is named, not swapped in silence", (await bad.text(".hh [role=status]"))[0]?.includes("2021") && (await bad.text(".hh .lede"))[0].startsWith("Από το 2021"));
     await bad.done();

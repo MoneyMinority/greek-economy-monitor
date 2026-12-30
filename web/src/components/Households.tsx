@@ -1,5 +1,6 @@
 /** Households: what rose more, pay or prices, then income and saving. The base year is the reader's choice. */
-import { useEffect, useMemo, useRef } from "react";
+import { useEffect, useId, useMemo, useRef } from "react";
+import { judgePrices, marks } from "../lib/comparison";
 import type { ChartInput } from "../lib/chart-data";
 import { num, period, signed } from "../lib/format";
 import { BASES, changeSince, COSTS, costs, DEFAULT_BASE, HARDSHIPS, hardship, KNOWN_BASES, line, opening, yearlyPay, type Cost } from "../lib/households";
@@ -7,6 +8,7 @@ import { byId, slug } from "../lib/indicators";
 import { href, keepInAddress, useStored } from "../lib/navigation";
 import { ChartCanvas } from "./ChartCanvas";
 import { Tile } from "./Charts";
+import { usePopover } from "./Tip";
 import { Dumbbell } from "./Versus";
 
 const MORE = ["wages", "hicp_inflation", "food_inflation", "house_prices", "unemployment_rate", "consumer_confidence"];
@@ -49,7 +51,7 @@ function WagesAndPrices() {
   useEffect(() => keepInAddress("households", { ...(base !== DEFAULT_BASE ? { base } : {}), ...(chosen.id !== "prices" ? { compare: slug(chosen.id) } : {}) }), [base, chosen]);
   const input = useMemo<ChartInput>(() => {
     const ind = byId("wages"), spec = ind.views.find((v) => v.view === "index_100")!;
-    return { ind, spec, geos: [], years: 0, lines: [{ geo: "EL", name: "Ωρομίσθιο", pts: line("wages", base) }, { geo: "other", name: chosen.name, pts: line(chosen.id, base) }] };
+    return { ind, spec, geos: [], years: 0, lines: [{ geo: "EL", name: "Ωρομίσθιο", pts: line("wages", base) }, { geo: "other", name: chosen.name, pts: line(chosen.id, base) }], since: base };
   }, [chosen, base]);
   const wages = changeSince("wages", base), prices = changeSince("prices", base);
   if (!costs || wages == null || prices == null) return <div className="state">Η σύγκριση μισθών και τιμών δεν είναι διαθέσιμη.</div>;
@@ -76,11 +78,7 @@ function WagesAndPrices() {
         <div className="hh-row hh-wages"><span className="hh-name">Ωρομίσθιο<small>μέσο μικτό, πριν από φόρους</small></span><span className="hh-plot" aria-hidden="true"><i style={bar(wages)} /></span><b>{signed(wages, 1)}%</b></div>
         <div role="group" aria-label="Διάλεξε τι θα συγκριθεί με το ωρομίσθιο">
           {rows.map((r) => (
-            <button key={r.id} type="button" className="hh-row" aria-pressed={r.id === chosen.id} onClick={() => { clicked.current = true; pick(r.id); }}>
-              <span className="hh-name">{r.name}<small>{r.note}</small></span>
-              <span className="hh-plot" aria-hidden="true"><i style={bar(change(r.id))} /><em style={{ left: `${at(wages)}%` }} /></span>
-              <b>{signed(change(r.id), 1)}%</b>
-            </button>
+            <CostRow key={r.id} cost={r} price={change(r.id)} wage={wages} base={base} at={at} on={r.id === chosen.id} pick={() => { clicked.current = true; pick(r.id); }} />
           ))}
           {unknown.map((r) => <button key={r.id} type="button" className="hh-row" disabled><span className="hh-name">{r.name}<small>χωρίς πλήρη στοιχεία για το {base}</small></span><span className="hh-plot" /><b>–</b></button>)}
         </div>
@@ -98,6 +96,30 @@ function WagesAndPrices() {
       </figure>
       <PayNote base={base} />
     </section>
+  );
+}
+
+/** One price. The difference from hourly pay is coloured on the bar, and written in full on hover, focus or tap. */
+function CostRow({ cost, price, wage, base, at, on, pick }: { cost: (typeof COSTS)[number]; price: number; wage: number; base: string; at: (v: number) => number; on: boolean; pick: () => void }) {
+  const id = useId(), { anchor, box, open, show, hide, later } = usePopover<HTMLButtonElement>(true);
+  const span = (from: number, to: number) => ({ left: `${at(from)}%`, width: `${at(to) - at(from)}%` });
+  return (
+    <div className="hh-item">
+      <button ref={anchor} type="button" className="hh-row" aria-pressed={on} aria-describedby={id}
+        onPointerEnter={(e) => { if (e.pointerType === "mouse") later(true, 250); }} onPointerLeave={(e) => { if (e.pointerType === "mouse") hide(); }}
+        onFocus={(e) => { if (e.currentTarget.matches(":focus-visible")) show(); }} onBlur={hide} onClick={() => { pick(); show(); }}>
+        <span className="hh-name">{cost.name}<small>{cost.note}</small></span>
+        <span className={`hh-plot hh-${judgePrices(price, wage)}`} aria-hidden="true"><i style={span(Math.min(0, price), Math.max(0, price))} />
+          {marks(price, wage).map((m) => <span key={m.from} className={`hh-${m.kind}`} style={span(m.from, m.to)} />)}<em style={{ left: `${at(wage)}%` }} /></span>
+        <b>{signed(price, 1)}%</b>
+      </button>
+      <span ref={box} id={id} role="tooltip" popover="manual" className={`tip-box hh-tip${open ? " is-open" : ""}`}>
+        <span>Μεταβολή από το {base}</span>
+        <span className="tip-row"><span>{cost.name}</span><b>{signed(price, 1)}%</b></span>
+        <span className="tip-row"><span>Ωρομίσθιο</span><b>{signed(wage, 1)}%</b></span>
+        <span className="tip-row"><span>Διαφορά</span><b>{signed(price - wage, 1)} π.μ.</b></span>
+      </span>
+    </div>
   );
 }
 

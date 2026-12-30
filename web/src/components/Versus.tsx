@@ -1,5 +1,6 @@
 /** Greece next to the euro area, or to another country, on one scale. */
 import { useMemo, useState } from "react";
+import { judge, TONE_WORDS, type Tone } from "../lib/comparison";
 import { FIRST, geoName } from "../lib/countries";
 import { info, series, type Geo } from "../lib/data";
 import { num, signed, value, when } from "../lib/format";
@@ -32,7 +33,7 @@ export const comparable = () => [...new Set(VERSUS.flatMap((id) => Object.keys(i
   .sort((a, b) => (FIRST.indexOf(a) + 1 || 99) - (FIRST.indexOf(b) + 1 || 99) || geoName(a).localeCompare(geoName(b), "el"));
 
 /** One row of the plot. Both values are in percent or percentage points, so all rows can share one axis. */
-export interface Gap { id: string; name: string; href?: string; note: string; el: number; /** Null when there is no value for the same period and definition. */ other: number | null; decimals: number; show: (v: number) => string; /** Unit of the difference. */ unit: (n: number) => string }
+export interface Gap { id: string; name: string; href?: string; note: string; el: number; /** Null when there is no value for the same period and definition. */ other: number | null; decimals: number; show: (v: number) => string; /** Unit of the difference. */ unit: (n: number) => string; /** What the difference means for Greece: colours the line and is said in the explanation. */ tone?: Tone }
 
 /** Dumbbell plot: Greece is the filled dot, the other area the hollow one. */
 export function Dumbbell({ rows, name }: { rows: Gap[]; name: string }) {
@@ -58,12 +59,13 @@ export function Dumbbell({ rows, name }: { rows: Gap[]; name: string }) {
             <span className="db-name" role="rowheader">{r.href ? <a href={r.href}>{r.name}</a> : r.name}<small>{r.note}</small></span>
             <span className="db-plot" role="cell">
               {ticks.map((t) => <i key={t} className={t === 0 ? "db-grid db-zero" : "db-grid"} style={{ left: `${X(t)}%` }} />)}
-              <i className="db-line" style={{ left: `${X(Math.min(r.el, other))}%`, width: `${Math.abs(X(r.el) - X(other))}%` }} />
+              <i className={`db-line${r.tone ? ` db-${r.tone}` : ""}`} style={{ left: `${X(Math.min(r.el, other))}%`, width: `${Math.abs(X(r.el) - X(other))}%` }} />
               <i className="dot dot-EA" style={{ left: `${X(other)}%` }} /><i className="dot dot-EL" style={{ left: `${X(r.el)}%` }} />
               <span className="db-tip" style={{ left: `${X((r.el + other) / 2)}%`, width: `max(44px, calc(${Math.abs(X(r.el) - X(other))}% + 28px))` }}>
                 <Tip label={`Διαφορά: ${r.name}`} tip={<>
                   <span className="tip-row"><span>Ελλάδα</span><b>{r.show(r.el)}</b></span><span className="tip-row"><span>{name}</span><b>{r.show(other)}</b></span>
-                  <span className="tip-row"><span>Διαφορά</span><b>{signed(gap, r.decimals)} {r.unit(gap)}</b></span></>}><span className="db-hit" /></Tip>
+                  <span className="tip-row"><span>Διαφορά</span><b>{signed(gap, r.decimals)} {r.unit(gap)}</b></span>
+                  {r.tone && <span className="tip-note">{TONE_WORDS[r.tone]}</span>}</>}><span className="db-hit" /></Tip>
               </span>
             </span>
             <span className="db-val" role="cell">{r.show(r.el)}</span>
@@ -83,7 +85,7 @@ export function Versus() {
   const rows: Gap[] = VERSUS.flatMap((id) => {
     const x = pair(id, other), ind = byId(id), spec = ind.views[0], h = info(id)?.headline_values.EL;
     if (!x && !h) return [];
-    return [{ id, name: ind.name, href: href(slug(id)), el: x ? x.el : h!.value, other: x ? x.ea : null, decimals: spec.decimals, show: (v: number) => value(v, spec.unit, spec.decimals), unit: (n: number) => longUnit(ind, n),
+    return [{ id, name: ind.name, href: href(slug(id)), el: x ? x.el : h!.value, other: x ? x.ea : null, decimals: spec.decimals, show: (v: number) => value(v, spec.unit, spec.decimals), unit: (n: number) => longUnit(ind, n), tone: x ? judge(ind.comparison, x.el, x.ea) : undefined,
       note: `${ind.counts ? `${ind.counts}, ` : ""}${spec.growth ? "σε σχέση με πέρυσι, " : ""}${when(x ? x.p : h!.period, spec)}` }];
   });
   const option = (g: string) => <option key={g} value={g}>{geoName(g)}</option>;
@@ -94,7 +96,8 @@ export function Versus() {
         ? <span className="versus-with">{name}<select aria-label="Σύγκριση της Ελλάδας με" value={other} onChange={(e) => setOther(e.target.value)}><option value="EA">Ευρωζώνη</option>{list.filter((g) => FIRST.includes(g)).map(option)}<optgroup label="Όλες οι άλλες">{rest.map(option)}</optgroup></select></span>
         : name}</h2>
         <Tip label="Πώς διαβάζεται το διάγραμμα;" tip={<>
-          <span>Κάθε τελεία αντιστοιχεί στην τιμή ενός δείκτη. Όσο μεγαλύτερη είναι η απόσταση μεταξύ των δύο σημείων, τόσο μεγαλύτερη είναι η διαφορά μεταξύ της Ελλάδας και της επιλεγμένης χώρας ή περιοχής.</span>
+          <span>Κάθε τελεία αντιστοιχεί στην τιμή ενός δείκτη. Η γραμμή δείχνει τη διαφορά μεταξύ της Ελλάδας και της επιλεγμένης χώρας ή περιοχής.</span>
+          <span className="tip-note">Το πράσινο υποδηλώνει ευνοϊκότερη επίδοση της Ελλάδας, το κόκκινο δυσμενέστερη και το γκρι ουδέτερη σύγκριση, ανάλογα με τον συγκεκριμένο δείκτη.</span>
           {!ea && <span className="tip-note">Διαφορές στους ορισμούς αναφέρονται στη σελίδα κάθε δείκτη.</span>}
         </>} /></div>
       <p className="versus-keys" aria-hidden="true"><span><i className="dot dot-EL" />Ελλάδα</span><span><i className="dot dot-EA" />{name}</span></p>

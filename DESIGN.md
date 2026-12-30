@@ -60,6 +60,15 @@ Text needs 4.5:1 (WCAG AA). Lines and marks need 3:1.
 
 **Good and bad.** `polarity` in `web/src/lib/indicators.ts` says which direction helps the economy. Up is good: GDP, industry, retail, permits, employment, confidence, sentiment. Down is good: unemployment, youth unemployment, debt. Neutral, never coloured: inflation, bond yield, ECB rate. Changes are coloured text, without chips or boxes. A change always carries an arrow and a sign, and a hidden word for screen readers, so colour is never the only signal.
 
+**What a comparison means.** Two places only, by the owner's choice: the line between the dots of "Ελλάδα και…" on the overview, and the prices next to hourly pay on "Νοικοκυριά". Not in historical charts, figures, the table, small charts, the yearly shares on "Νοικοκυριά" or the recession page.
+
+| Token | Value | Use |
+|---|---|---|
+| `--cmp-good`, `--cmp-bad`, `--cmp-flat` | `#8FB8A9`, `#D3A39B`, `#C5CDD3` | Line between the dots; the part of a price bar beyond the wage line |
+| `--cmp-good-fill`, `--cmp-bad-fill` | `#E4EFEB`, `#F4E7E4` | Empty space between the end of a bar and the wage line |
+
+They are below 3:1 on white, so they are never text and never the only signal: the values stay in the row and the explanation says the result in words. The rules are in `web/src/lib/comparison.ts`. An indicator reads as `higher_is_favorable` or `lower_is_favorable` only when `comparison` in `indicators.ts` says so; inflation, the current account and everything new are neutral. This is separate from `polarity`, which colours a change over time. Values that are equal as shown are neutral. For prices, a difference of up to 0.5 points from hourly pay, unrounded, stays grey: a visual choice, not a statistical one. The grey bar always runs from zero to the measured value.
+
 **Countries.** One colour per country in every chart.
 
 | Series | Colour |

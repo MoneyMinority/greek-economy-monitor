@@ -12,6 +12,7 @@ import { LEADS, statement, STRIP } from "../src/components/Overview";
 import { comparable, pair, VERSUS } from "../src/components/Versus";
 import { pace } from "../src/components/Figures";
 import { BASES, changeSince, COSTS, costs, HARDSHIPS, hardship, KNOWN_BASES, line, opening, yearlyPay } from "../src/lib/households";
+import { judge, judgePrices, marks } from "../src/lib/comparison";
 import { ABOUT } from "../src/lib/about";
 import { href, readAddress, VIEWS } from "../src/lib/navigation";
 import { parseParams, readChart, writeChart, writeParams, type ChartState, type Params } from "../src/lib/share";
@@ -131,6 +132,38 @@ describe("other countries", () => {
     addCountry("ES");
     expect(colourKey("ES")).toBe("C1");
     setCountries([]);
+  });
+});
+
+describe("colours of a comparison", () => {
+  const rule = (id: string) => INDICATORS.find((i) => i.id === id)!.comparison;
+  it("follows the owner's rules, from Greece's side", () => {
+    expect(judge(rule("real_gdp"), 2, 1)).toBe("favorable"); expect(judge(rule("real_gdp"), 1, 2)).toBe("unfavorable");
+    expect(judge(rule("unemployment_rate"), 2, 1)).toBe("unfavorable"); expect(judge(rule("unemployment_rate"), 1, 2)).toBe("favorable");
+    for (const id of ["real_income", "household_saving_rate"]) { expect(judge(rule(id), 2, 1)).toBe("favorable"); expect(judge(rule(id), -2, 1)).toBe("unfavorable"); }
+    for (const id of ["hicp_inflation", "current_account"]) { expect(judge(rule(id), 9, 1)).toBe("neutral"); expect(judge(rule(id), 1, 9)).toBe("neutral"); }
+  });
+  it("is neutral for equal values and without a rule", () => {
+    expect(judge("higher_is_favorable", 3.4, 3.4)).toBe("neutral"); expect(judge(undefined, 9, 1)).toBe("neutral");
+    expect(INDICATORS.filter((i) => i.comparison).map((i) => i.id).sort()).toEqual(["household_saving_rate", "real_gdp", "real_income", "unemployment_rate"]);
+  });
+  it("keeps half a point either side of pay neutral", () => {
+    for (const wage of [31.9, 0, -4.3]) {
+      expect(judgePrices(wage + 0.5, wage)).toBe("neutral"); expect(judgePrices(wage - 0.5, wage)).toBe("neutral"); expect(marks(wage + 0.5, wage)).toEqual([]);
+      expect(judgePrices(wage + 0.6, wage)).toBe("unfavorable"); expect(judgePrices(wage - 0.6, wage)).toBe("favorable");
+    }
+  });
+  it("colours only the stretch between the price and pay, whatever the signs", () => {
+    expect(marks(60, 32)).toEqual([{ kind: "bar", from: 32, to: 60 }]);
+    expect(marks(26, 32)).toEqual([{ kind: "gap", from: 26, to: 32 }]);
+    expect(marks(0, 5)).toEqual([{ kind: "gap", from: 0, to: 5 }]);
+    expect(marks(-2, 16)).toEqual([{ kind: "gap", from: 0, to: 16 }]);
+    expect(marks(6, -3)).toEqual([{ kind: "gap", from: -3, to: 0 }, { kind: "bar", from: 0, to: 6 }]);
+    expect(marks(-2, -5)).toEqual([{ kind: "gap", from: -5, to: -2 }]);
+    expect(marks(-5, -2)).toEqual([{ kind: "bar", from: -5, to: -2 }]);
+  });
+  it("never colours a part of the bar that was not measured", () => {
+    for (const base of BASES) for (const c of COSTS) { const p = changeSince(c.id, base), w = changeSince("wages", base)!; if (p != null) for (const m of marks(p, w)) if (m.kind === "bar") { expect(m.from).toBeGreaterThanOrEqual(Math.min(0, p)); expect(m.to).toBeLessThanOrEqual(Math.max(0, p)); } else expect(m.to <= Math.min(0, p) || m.from >= Math.max(0, p)).toBe(true); }
   });
 });
 

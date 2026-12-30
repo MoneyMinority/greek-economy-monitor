@@ -1,5 +1,6 @@
 /** Presentation settings per indicator. Facts (source, units, texts) come from the registry files. */
 import { CHART_VIEW } from "./chart-view";
+import type { Interpretation } from "./comparison";
 import type { Unit } from "./format";
 import type { Transformation } from "./types";
 
@@ -8,6 +9,7 @@ export type Polarity = "up" | "down" | "neutral";
 export interface ViewSpec { view: Transformation; label: string; unit: Unit; decimals: number; note: string; /** A rate of change: shown with its sign. */ growth?: boolean; /** Quarterly value that covers the last four quarters. */ year?: boolean; /** When the question of the headline view does not fit this one. */ title?: string }
 export interface Indicator {
   id: string; name: string; short: string; title: string; group: string; polarity: Polarity;
+  /** How Greece next to another country reads. Separate from `polarity`, which colours a change over time. Neutral when left out. */ comparison?: Interpretation;
   /** First view is the headline figure. */
   views: ViewSpec[];
   /** Unit of the change between two headline values. */
@@ -38,7 +40,7 @@ export const GROUPS: { id: string; name: string }[] = [
 ];
 
 export const INDICATORS: Indicator[] = [
-  { id: "real_gdp", name: "Πραγματικό ΑΕΠ", short: "Ανάπτυξη ΑΕΠ", group: "activity", polarity: "up", change: "pp", axis: "zero",
+  { id: "real_gdp", name: "Πραγματικό ΑΕΠ", short: "Ανάπτυξη ΑΕΠ", group: "activity", polarity: "up", comparison: "higher_is_favorable", change: "pp", axis: "zero",
     title: "Με τι ρυθμό αναπτύσσεται η οικονομία;", notes: [{ from: "2010-Q1", to: "2013-Q4", pick: "min", text: "Κρίση χρέους", side: "left", dy: 26 }, { from: "2020-Q1", to: "2020-Q4", pick: "min", text: "Πανδημία", side: "right", dy: -22 }],
     aliases: "gdp αναπτυξη ακαθαριστο",
     views: [pct("yoy_pct", YOY, "μεταβολή σε σχέση με πέρυσι, σε σταθερές τιμές"), pct("qoq_pct", "Σε σχέση με το προηγούμενο τρίμηνο", "μεταβολή σε σχέση με το προηγούμενο τρίμηνο, σε σταθερές τιμές"), { ...INDEX, title: "Πώς εξελίσσεται το μέγεθος της οικονομίας;", note: "δείκτης σε σταθερές τιμές, μέσος όρος 2021 = 100, εποχικά διορθωμένος" }] },
@@ -51,7 +53,7 @@ export const INDICATORS: Indicator[] = [
   { id: "building_permits", name: "Οικοδομικές άδειες", short: "Οικοδομικές άδειες", group: "housing", polarity: "up", change: "pp", axis: "zero", clipSpikes: true,
     title: "Αυξάνονται οι άδειες για νέες κατοικίες;", aliases: "κατοικιες ακινητα",
     views: [pct("yoy_pct_avg3", YOY, "νέες κατοικίες, μέσος όρος 3 μηνών σε σχέση με πέρυσι"), { ...INDEX, title: "Πώς εξελίσσονται οι άδειες για νέες κατοικίες;", note: "αριθμός νέων κατοικιών, δείκτης 2021 = 100, εποχικά διορθωμένος" }] },
-  { id: "unemployment_rate", name: "Ανεργία", short: "Ανεργία", group: "labour", polarity: "down", change: "pp", axis: "zero",
+  { id: "unemployment_rate", name: "Ανεργία", short: "Ανεργία", group: "labour", polarity: "down", comparison: "lower_is_favorable", change: "pp", axis: "zero",
     title: "Πόσο υψηλή είναι η ανεργία;", notes: [{ from: "2010-01", to: "2016-12", pick: "max", text: "Κρίση χρέους", side: "right", dy: 0 }],
     aliases: "εργασια",
     views: [pct("original", "Ποσοστό", "% του εργατικού δυναμικού, εποχικά διορθωμένο")] },
@@ -67,10 +69,10 @@ export const INDICATORS: Indicator[] = [
   { id: "wages", name: "Ωρομίσθιο", short: "Ωρομίσθιο", counts: "μικτό", group: "households", polarity: "up", change: "pp", axis: "zero",
     title: "Πόσο αυξάνεται το ωρομίσθιο;", aliases: "μισθος μισθοι ανα ωρα ωριαιες αμοιβες αποδοχες εισοδημα",
     views: [pct("yoy_pct", YOY, "μεταβολή μικτού ωρομισθίου σε σχέση με πέρυσι, χωρίς να αφαιρείται ο πληθωρισμός"), { ...INDEX, title: "Πώς εξελίσσεται το ωρομίσθιο;", note: "δείκτης μικτού ωρομισθίου, μέσος όρος 2021 = 100, εποχικά διορθωμένος" }] },
-  { id: "real_income", name: "Πραγματικό διαθέσιμο εισόδημα", short: "Πραγματικό διαθέσιμο εισόδημα", counts: "ανά κάτοικο", group: "households", polarity: "up", change: "pp", axis: "zero",
+  { id: "real_income", name: "Πραγματικό διαθέσιμο εισόδημα", short: "Πραγματικό διαθέσιμο εισόδημα", counts: "ανά κάτοικο", group: "households", polarity: "up", comparison: "higher_is_favorable", change: "pp", axis: "zero",
     title: "Πόσο αλλάζει το εισόδημα των νοικοκυριών;", aliases: "εισοδημα αγοραστικη δυναμη νοικοκυρια",
     views: [pct("yoy_pct", YOY, "μεταβολή ανά κάτοικο σε σχέση με πέρυσι, αφού αφαιρεθεί ο πληθωρισμός"), { ...INDEX, title: "Πώς εξελίσσεται το εισόδημα των νοικοκυριών;", note: "ανά κάτοικο, χωρίς τον πληθωρισμό, μέσος όρος 2021 = 100, εποχικά διορθωμένος" }] },
-  { id: "household_saving_rate", name: "Αποταμίευση νοικοκυριών", short: "Αποταμίευση", counts: "% του εισοδήματος", group: "households", polarity: "neutral", change: "pp", axis: "zero",
+  { id: "household_saving_rate", name: "Αποταμίευση νοικοκυριών", short: "Αποταμίευση", counts: "% του εισοδήματος", group: "households", polarity: "neutral", comparison: "higher_is_favorable", change: "pp", axis: "zero",
     title: "Πόσο από το εισόδημά τους αποταμιεύουν τα νοικοκυριά;", aliases: "αποταμιευση καταθεσεις νοικοκυρια",
     views: [pct("original", "Ποσοστό του εισοδήματος", "% του διαθέσιμου εισοδήματος, εποχικά διορθωμένο")] },
   { id: "hicp_inflation", name: "Πληθωρισμός", short: "Πληθωρισμός", group: "prices", polarity: "neutral", change: "pp", axis: "zero",

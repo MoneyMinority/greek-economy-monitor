@@ -5,7 +5,7 @@ import * as echarts from "echarts/core";
 import { CanvasRenderer } from "echarts/renderers";
 import { chartSeries, spikeLimit, type ChartInput } from "./chart-data";
 import { END, type Geo } from "./data";
-import { drawn, num, period, value, when } from "./format";
+import { drawn, num, period, value, when, signed } from "./format";
 import { chosen, colourKey, geoName } from "./countries";
 
 echarts.use([LineChart, GridComponent, MarkAreaComponent, MarkLineComponent, GraphicComponent, TooltipComponent, CanvasRenderer]);
@@ -84,6 +84,13 @@ export function buildOption(input: ChartInput, th: Theme, width: number, scale =
           val.textContent = r.value[1] == null ? "δεν υπάρχει τιμή" : unit(r.value[1]);
           const nm = document.createElement("span"); nm.style.color = th.muted; nm.textContent = r.seriesName;
           row.append(key, val, nm); box.append(row);
+        }
+        const [a, b] = rows.map((r) => r.value[1]);
+        if (input.since && a != null && b != null) {
+          const small = (text: string) => { const d = document.createElement("div"); d.style.cssText = `font-size:12px;color:${th.muted}`; d.textContent = text; box.append(d); return d; };
+          const move = (name: string, v: number) => `${name} ${signed(v - 100, 1)}%`;
+          small(`Από το ${input.since}: ${move(rows[1].seriesName, b)}, ${move(rows[0].seriesName.toLocaleLowerCase("el"), a)}`).style.marginTop = "4px";
+          small(`Διαφορά ${signed(b - a, 1)} π.μ.`);
         }
         return box;
       },

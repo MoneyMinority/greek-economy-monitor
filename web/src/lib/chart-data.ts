@@ -4,7 +4,7 @@ import type { Indicator, ViewSpec } from "./indicators";
 
 /** A named stretch of time behind the lines, from and to in UTC milliseconds. */
 export interface Shade { from: number; to: number; name: string }
-export interface ChartInput { ind: Indicator; spec: ViewSpec; geos: Geo[]; years: number; /** Own dates; replaces `years`. */ window?: Window; /** Ready lines that are not countries, such as wages next to prices. The key picks the colour. */ lines?: { geo: Geo; name: string; pts: Point[] }[]; /** Draw the indicator's event notes. */ notes?: boolean; /** Grey stretches behind the lines, such as recessions. */ shades?: Shade[] }
+export interface ChartInput { ind: Indicator; spec: ViewSpec; geos: Geo[]; years: number; /** Own dates; replaces `years`. */ window?: Window; /** Ready lines that are not countries, such as wages next to prices. The key picks the colour. */ lines?: { geo: Geo; name: string; pts: Point[] }[]; /** Draw the indicator's event notes. */ notes?: boolean; /** Grey stretches behind the lines, such as recessions. */ shades?: Shade[]; /** Two lines with the average of this year at 100: the tooltip also gives their changes since then. */ since?: string }
 export function chartSeries({ ind, spec, geos, years, window: w, lines }: ChartInput): { geo: Geo; name?: string; pts: Point[] }[] {
   if (lines) return lines;
   return geos.map((geo) => ({ geo, pts: w ? between(series(ind.id, geo, spec.view), w, ind.step) : clip(series(ind.id, geo, spec.view), years, ind.step) })).filter((s) => s.pts.some((p) => p.v != null));
