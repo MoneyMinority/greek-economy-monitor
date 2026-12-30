@@ -1,7 +1,7 @@
 [
   {
     "id": "real_gdp",
-    "checked_at": "2026-12-30T20:27:17+00:00",
+    "checked_at": "2026-12-30T22:30:08+00:00",
     "status": "ok",
     "issues": [],
     "warnings": [],
@@ -37,7 +37,7 @@
   },
   {
     "id": "gdp_per_capita_pps",
-    "checked_at": "2026-12-30T20:27:17+00:00",
+    "checked_at": "2026-12-30T22:30:08+00:00",
     "status": "ok",
     "issues": [],
     "warnings": [],
@@ -65,7 +65,7 @@
   },
   {
     "id": "actual_individual_consumption",
-    "checked_at": "2026-12-30T20:27:17+00:00",
+    "checked_at": "2026-12-30T22:30:08+00:00",
     "status": "ok",
     "issues": [],
     "warnings": [],
@@ -93,7 +93,7 @@
   },
   {
     "id": "unemployment_rate",
-    "checked_at": "2026-12-30T20:27:17+00:00",
+    "checked_at": "2026-12-30T22:30:08+00:00",
     "status": "ok",
     "issues": [],
     "warnings": [],
@@ -129,7 +129,7 @@
   },
   {
     "id": "youth_unemployment_rate",
-    "checked_at": "2026-12-30T20:27:17+00:00",
+    "checked_at": "2026-12-30T22:30:08+00:00",
     "status": "ok",
     "issues": [],
     "warnings": [],
@@ -165,7 +165,7 @@
   },
   {
     "id": "employment",
-    "checked_at": "2026-12-30T20:27:17+00:00",
+    "checked_at": "2026-12-30T22:30:08+00:00",
     "status": "ok",
     "issues": [],
     "warnings": [],
@@ -201,7 +201,7 @@
   },
   {
     "id": "hicp_inflation",
-    "checked_at": "2026-12-30T20:27:17+00:00",
+    "checked_at": "2026-12-30T22:30:08+00:00",
     "status": "ok",
     "issues": [],
     "warnings": [],
@@ -237,7 +237,7 @@
   },
   {
     "id": "core_hicp_inflation",
-    "checked_at": "2026-12-30T20:27:17+00:00",
+    "checked_at": "2026-12-30T22:30:09+00:00",
     "status": "ok",
     "issues": [],
     "warnings": [],
@@ -273,7 +273,7 @@
   },
   {
     "id": "food_inflation",
-    "checked_at": "2026-12-30T20:27:18+00:00",
+    "checked_at": "2026-12-30T22:30:09+00:00",
     "status": "ok",
     "issues": [],
     "warnings": [],
@@ -309,7 +309,7 @@
   },
   {
     "id": "industrial_production",
-    "checked_at": "2026-12-30T20:27:18+00:00",
+    "checked_at": "2026-12-30T22:30:09+00:00",
     "status": "ok",
     "issues": [],
     "warnings": [],
@@ -361,7 +361,7 @@
   },
   {
     "id": "retail_sales_volume",
-    "checked_at": "2026-12-30T20:27:18+00:00",
+    "checked_at": "2026-12-30T22:30:09+00:00",
     "status": "ok",
     "issues": [],
     "warnings": [],
@@ -413,7 +413,7 @@
   },
   {
     "id": "building_permits",
-    "checked_at": "2026-12-30T20:27:18+00:00",
+    "checked_at": "2026-12-30T22:30:09+00:00",
     "status": "ok",
     "issues": [],
     "warnings": [],
@@ -464,7 +464,7 @@
   },
   {
     "id": "consumer_confidence",
-    "checked_at": "2026-12-30T20:27:18+00:00",
+    "checked_at": "2026-12-30T22:30:09+00:00",
     "status": "ok",
     "issues": [],
     "warnings": [],
@@ -500,7 +500,7 @@
   },
   {
     "id": "economic_sentiment",
-    "checked_at": "2026-12-30T20:27:18+00:00",
+    "checked_at": "2026-12-30T22:30:09+00:00",
     "status": "ok",
     "issues": [],
     "warnings": [],
@@ -536,7 +536,7 @@
   },
   {
     "id": "government_debt",
-    "checked_at": "2026-12-30T20:27:18+00:00",
+    "checked_at": "2026-12-30T22:30:09+00:00",
     "status": "ok",
     "issues": [],
     "warnings": [],
@@ -572,7 +572,7 @@
   },
   {
     "id": "greek_10y_yield",
-    "checked_at": "2026-12-30T20:27:18+00:00",
+    "checked_at": "2026-12-30T22:30:09+00:00",
     "status": "ok",
     "issues": [],
     "warnings": [
@@ -610,7 +610,7 @@
   },
   {
     "id": "ecb_deposit_rate",
-    "checked_at": "2026-12-30T20:27:18+00:00",
+    "checked_at": "2026-12-30T22:30:10+00:00",
     "status": "ok",
     "issues": [],
     "warnings": [],
@@ -630,7 +630,7 @@
   },
   {
     "id": "wages",
-    "checked_at": "2026-12-30T20:27:19+00:00",
+    "checked_at": "2026-12-30T22:30:10+00:00",
     "status": "ok",
     "issues": [],
     "warnings": [],
@@ -682,7 +682,7 @@
   },
   {
     "id": "house_prices",
-    "checked_at": "2026-12-30T20:27:19+00:00",
+    "checked_at": "2026-12-30T22:30:10+00:00",
     "status": "ok",
     "issues": [],
     "warnings": [],
@@ -718,7 +718,7 @@
   },
   {
     "id": "tourism_nights",
-    "checked_at": "2026-12-30T20:27:19+00:00",
+    "checked_at": "2026-12-30T22:30:10+00:00",
     "status": "ok",
     "issues": [],
     "warnings": [
@@ -751,7 +751,7 @@
   },
   {
     "id": "real_income",
-    "checked_at": "2026-12-30T20:27:19+00:00",
+    "checked_at": "2026-12-30T22:30:10+00:00",
     "status": "ok",
     "issues": [],
     "warnings": [],
@@ -798,7 +798,7 @@
   },
   {
     "id": "household_saving_rate",
-    "checked_at": "2026-12-30T20:27:19+00:00",
+    "checked_at": "2026-12-30T22:30:10+00:00",
     "status": "ok",
     "issues": [],
     "warnings": [],
@@ -845,7 +845,7 @@
   },
   {
     "id": "current_account",
-    "checked_at": "2026-12-30T20:27:19+00:00",
+    "checked_at": "2026-12-30T22:30:10+00:00",
     "status": "ok",
     "issues": [],
     "warnings": [],
@@ -883,7 +883,7 @@
   },
   {
     "id": "bond_spread",
-    "checked_at": "2026-12-30T20:27:19+00:00",
+    "checked_at": "2026-12-30T22:30:11+00:00",
     "status": "ok",
     "issues": [],
     "warnings": [
@@ -923,7 +923,7 @@
   },
   {
     "id": "median_income",
-    "checked_at": "2026-12-30T20:27:19+00:00",
+    "checked_at": "2026-12-30T22:30:11+00:00",
     "status": "ok",
     "issues": [],
     "warnings": [],
@@ -959,7 +959,7 @@
   },
   {
     "id": "income_inequality",
-    "checked_at": "2026-12-30T20:27:20+00:00",
+    "checked_at": "2026-12-30T22:30:11+00:00",
     "status": "ok",
     "issues": [],
     "warnings": [],
@@ -995,7 +995,7 @@
   },
   {
     "id": "poverty_risk",
-    "checked_at": "2026-12-30T20:27:20+00:00",
+    "checked_at": "2026-12-30T22:30:11+00:00",
     "status": "ok",
     "issues": [],
     "warnings": [],
