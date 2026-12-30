@@ -1,6 +1,7 @@
 /** Draws a chart and redraws it when its box changes. The drawing library loads separately from the text. */
 import { useEffect, useRef, useState } from "react";
 import type { ChartInput } from "../lib/chart-data";
+import { reducedMotion } from "../lib/motion";
 import { reveal, type Reveal } from "../lib/reveal";
 
 export const LoadFailed = ({ retry, height }: { retry: () => void; height?: number }) => (
@@ -12,7 +13,6 @@ const library = (again: boolean) => import("../lib/chart").catch((e) => { if (ag
 
 /** Charts already drawn line by line in this visit. Each does it once, so going back or forth never makes the reader wait. */
 const shown = new Set<string>();
-const still = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 export function ChartCanvas({ input, label, className, height, lazy = false, reveal: ms = 0 }: { /** Milliseconds in which the lines are drawn from left to right, the first time the chart is on screen. */ reveal?: number; input: ChartInput; label: string; className: string; height?: number; /** Draw only when it comes close to the screen. */ lazy?: boolean }) {
   const box = useRef<HTMLDivElement>(null);
@@ -36,7 +36,7 @@ export function ChartCanvas({ input, label, className, height, lazy = false, rev
       const ro = new ResizeObserver(() => { if (size !== `${el.clientWidth}x${el.clientHeight}`) paint(); });
       let seen: IntersectionObserver | null = null;
       stop = () => { ro.disconnect(); seen?.disconnect(); run?.stop(); chart.dispose(); };
-      const first = ms > 0 && !shown.has(label) && !still();
+      const first = ms > 0 && !shown.has(label) && !reducedMotion();
       if (first) {
         // The fonts first, for at most a second: a repaint would end the drawing.
         await Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, 1000))]);

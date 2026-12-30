@@ -10,7 +10,7 @@ import { SHOW_RECESSION } from "../lib/features";
 import { ROWS } from "../lib/recession";
 import { ChartCanvas } from "./ChartCanvas";
 import { CHARTS_NAME } from "./Charts";
-import { headline } from "./Figures";
+import { Delta, headline } from "./Figures";
 import { pair, Versus } from "./Versus";
 
 export const LEADS = ["real_gdp", "unemployment_rate", "hicp_inflation"];
@@ -132,6 +132,7 @@ function Figure({ id, name, note }: Fig) {
       <h3><a href={href(slug(id))}>{name ?? ind.name}<span className="fig-go" aria-hidden="true">→</span></a></h3>
       <p className="fig-note fig-what">{note}</p>
       <p className="fig-value"><Big ind={ind} /></p>
+      <p className="fig-delta"><Delta ind={ind} /></p>
       <p className="fig-note fig-when">{last ? when(last.p, spec) : "Μη διαθέσιμο"}</p>
     </div>
   );
@@ -162,7 +163,7 @@ function PayCharts() {
     if (!base) return null;
     const shared = { ind: byId("wages"), geos: [], years: 0, mini: true }, since = <T extends { p: string }>(pts: T[]) => pts.filter((p) => p.p >= base);
     return {
-      both: { ...shared, spec: INDEX, since: base, lines: [{ geo: "EL", name: "Μέσος ετήσιος μισθός", pts: since(line("salary", base, end)) }, { geo: "other", name: "Τιμές", pts: since(line("prices", base, end)) }] },
+      both: { ...shared, spec: INDEX, since: base, lines: [{ geo: "EL", name: "Μέσος ετήσιος μισθός", pts: since(line("salary", base, end)) }, { geo: "EA", name: "Τιμές", pts: since(line("prices", base, end)) }] },
       real: { ...shared, spec: REAL, lines: [{ geo: "EL", name: "Αγοραστική δύναμη", pts: since(realLine("annual", base, end)) }] },
     };
   }, [base, end]);
@@ -174,7 +175,7 @@ function PayCharts() {
       <article className="mfig">
         <h3><a href={to}>Μισθοί και τιμές<span className="fig-go" aria-hidden="true">→</span></a></h3>
         <p className="fig-note">Μεταβολή από το {base} έως το {end}. Στο διάγραμμα, {base} = 100.</p>
-        <p className="mfig-values"><span><b>{pc(pay)}</b> <span><i className="key key-EL" />Μέσος ετήσιος μισθός</span></span> <span><b>{pc(prices)}</b> <span><i className="key key-other" />Τιμές</span></span></p>
+        <p className="mfig-values"><span><b>{pc(pay)}</b> <span><i className="key key-EL" />Μέσος ετήσιος μισθός</span></span> <span><b>{pc(prices)}</b> <span><i className="key key-EA" />Τιμές</span></span></p>
         <ChartCanvas lazy reveal={1400} input={inputs.both} className="mfig-canvas" label={`Δείκτης, ${base} = 100. Έως το ${end}: μέσος ετήσιος μισθός ${signed(pay, 1)}%, τιμές ${signed(prices, 1)}%.`} />
       </article>
       <article className="mfig">
@@ -236,7 +237,7 @@ function LeadChart({ id }: { id: string }) {
       <ChartCanvas input={input} reveal={1800} className="main-canvas" label={x ? `${ind.name}, ${period(x.p, true)}: Ελλάδα ${x.f(x.el)}, Ευρωζώνη ${x.f(x.ea)}. Οι τιμές υπάρχουν στη σελίδα του δείκτη.` : ind.name} />
       <div className="main-foot">
         <p>Πηγή: <a href={info(id)?.source_url} target="_blank" rel="noreferrer">Eurostat</a>{ind.views.length > 1 ? ", υπολογισμοί MoneyMinority" : ""}. {x && `Τελευταία παρατήρηση: ${period(x.p)}.`} <a className="lead-own" href={href(slug(id))}>Εξερεύνησε τον δείκτη</a></p>
-        <a className="explore" href={href("charts")}>Εξερεύνησε και τους {CHARTS_NAME.toLocaleLowerCase("el")} →</a>
+        <a className="explore" href={href("charts", { view: "charts" })}>Εξερεύνησε και τους {CHARTS_NAME.toLocaleLowerCase("el")} →</a>
       </div>
     </figure>
   );

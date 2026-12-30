@@ -317,6 +317,30 @@ await v.page.click(".fig:nth-child(2) .fig-value"); ok("the whole figure is a li
       await o.done();
     }
   },
+  async motion() {
+    // Chrome under test can ask for less motion: then everything is in place at once.
+    for (const less of [false, true]) {
+      const name = less ? "less motion" : "motion", context = await browser.createBrowserContext(), page = await context.newPage();
+      page.on("pageerror", (e) => errors.push(`motion: ${e.message}`));
+      await page.setViewport({ width: 1280, height: 900 });
+      await page.emulateMediaFeatures([{ name: "prefers-reduced-motion", value: less ? "reduce" : "no-preference" }]);
+      await page.goto(BASE, { waitUntil: "networkidle0" });
+      const ink = () => page.$eval(".main-canvas canvas", (c) => { const d = c.getContext("2d").getImageData(c.width * 0.6, 0, c.width * 0.4, c.height).data; let n = 0; for (let i = 0; i < d.length; i += 4) if (d[i + 3] && d[i + 2] - d[i] > 80) n++; return n; });
+      // Below the fold the lines wait; with less motion they are there.
+      await page.evaluate(() => scrollTo(0, 0));
+      await page.setViewport({ width: 1280, height: 420 }); await page.reload({ waitUntil: "networkidle0" });
+      const before = await ink();
+      await page.$eval(".main-canvas", (e) => e.scrollIntoView({ block: "center", behavior: "instant" })); await new Promise((r) => setTimeout(r, 2600));
+      const after = await ink();
+      ok(`${name}: the main chart ends complete`, after > 300 && (less ? before === after : before < after / 4), { before, after });
+      const moving = (s) => page.evaluate((q) => document.getAnimations().filter((a) => a.effect.target.closest?.(q)).length, s);
+      await page.select(".versus-with select", "DE"); ok(`${name}: dots`, ((await moving(".db-plot")) > 0) === !less);
+      await page.goto(`${BASE}households/`, { waitUntil: "networkidle0" });
+      await page.select("select[aria-label='Έτος αφετηρίας']", "2009"); ok(`${name}: bars`, ((await moving(".hh-rows")) > 0) === !less);
+      await new Promise((r) => setTimeout(r, 700)); ok(`${name}: bars rest`, (await moving(".hh-rows")) === 0);
+      await context.close();
+    }
+  },
 };
 const only = process.argv.slice(2);
 await Promise.all(Object.entries(checks).filter(([n]) => !only.length || only.includes(n)).map(async ([n, f]) => { try { await f(); } catch (e) { ok(n, false, e.stack); } }));

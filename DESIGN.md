@@ -157,7 +157,9 @@ Numbers go through `web/src/lib/format.ts`: `1.234,5`, `7,7%`, `−1,5%` with a 
 - AA contrast for all text. Focus ring 2 px `#08528B`.
 - Every chart has a table view and a text summary for screen readers.
 - Controls are native buttons, selects and checkboxes, usable by keyboard.
-- Motion is limited to the chevron and is off under `prefers-reduced-motion`.
+- Motion only shows how to read something, runs once and is off under `prefers-reduced-motion`. No counting numbers or moving backgrounds.
+  - The main chart and the two pay charts of the overview are drawn from left to right in under two seconds, the first time each is on screen; event notes appear when the line reaches them (`reveal.ts`).
+  - Another country moves the dots of "Ελλάδα και…" (CSS). Another base year or pay moves the bars and rows of "Νοικοκυριά" (`glide.ts`). The numbers change at once.
 
 ## 10. Known gaps
 
