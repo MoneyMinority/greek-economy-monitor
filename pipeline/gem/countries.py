@@ -20,6 +20,8 @@ log = logging.getLogger("gem.countries")
 
 def period_el(p):
     freq, _ = ordinal(p)
+    if freq == "A":
+        return p
     return f"{'αβγδ'[int(p[6]) - 1]}΄ τρίμηνο {p[:4]}" if freq == "Q" else f"{p[5:]}/{p[:4]}"
 
 
@@ -57,7 +59,8 @@ def spans_el(periods):
 def notes_for(ind, code, series, headline, adjustment, newest):
     notes = [n] if (n := ind["countries"].get("notes_el", {}).get(code)) else []
     obs = next(iter(series.values()))
-    recent = [o for o in obs if o[0] >= START]
+    start = ind["countries"].get("start", START)
+    recent = [o for o in obs if o[0] >= start]
     breaks = [o[0] for o in recent if "b" in o[2]]
     if breaks:
         notes.append(f"Διακοπή συγκρισιμότητας: {spans_el(breaks)}.")
@@ -70,7 +73,7 @@ def notes_for(ind, code, series, headline, adjustment, newest):
         notes.append(f"Δεν υπάρχουν στοιχεία: {', '.join(spans)}.")
     if adjustment == "SA" and "SCA" in (adjustments(ind) or []):
         notes.append("Εποχική διόρθωση χωρίς ημερολογιακή.")
-    if headline[0][0][:4] > str(int(START) + 5):
+    if headline[0][0][:4] > str(int(start) + 5):
         notes.append(f"Στοιχεία από {period_el(headline[0][0])}.")
     if ordinal(newest)[1] - ordinal(obs[-1][0])[1] > 3:
         notes.append(f"Τα στοιχεία σταματούν: {period_el(obs[-1][0])}.")
@@ -163,7 +166,7 @@ def _update(ind, result):
         series, adjustment = country_series(ind, parsed, c["eurostat_code"])
         if series:
             derived = derive(probe, series)
-            views = {v: [o for o in (derived[v]["X"] if v != "original" else [(p, x) for p, x, _ in series["X"]]) if o[0] >= START]
+            views = {v: [o for o in (derived[v]["X"] if v != "original" else [(p, x) for p, x, _ in series["X"]]) if o[0] >= cfg.get("start", START)]
                      for v in cfg["views"]}
             issues = validate(ind, series, views, stored.get(code, {}))
         else:

@@ -1,6 +1,14 @@
 # Changelog
 
-## Unreleased, fifteen changes for the owner's review
+## Unreleased, for the owner's review
+
+- Households: yearly or hourly pay, yearly pay since 2009 first. With yearly pay all series are yearly. The opening adds what pay can buy after inflation.
+- New indicator, the 23rd: GDP per capita in PPS, EU = 100 (`gdp_per_capita_pps`). The pipeline and charts now know yearly data.
+- Overview: the GDP statement says "higher" or "lower" growth, not "better" or "worse"; "Το ποσοστό ανεργίας".
+- Links to the households section name the pay. Older links mean hourly pay, as before.
+- `costs.json` has `annual`.
+
+## 2026-12-30, fifteen changes
 
 - Overview: four figures instead of eight, each one link. The comparison has six rows and its explanation is behind an ⓘ.
 - Charts: topic filter. Households: new title, shorter opening, base year of the reader's choice, yearly pay in a closed section.

@@ -59,6 +59,61 @@
       }
     },
     {
+      "id": "gdp_per_capita_pps",
+      "name_el": "Κατά κεφαλήν ΑΕΠ (PPS)",
+      "name_en": "GDP per capita in PPS, EU27 = 100",
+      "category": "activity",
+      "explanation_el": "Το ΑΕΠ που αντιστοιχεί σε κάθε κάτοικο, προσαρμοσμένο στις τιμές κάθε χώρας. Ο μέσος όρος της ΕΕ είναι 100.",
+      "why_it_matters_el": "Δείχνει πόσο απέχει η χώρα από τον μέσο όρο της ΕΕ.",
+      "official_source": "Eurostat (purchasing power parities)",
+      "source_url": "https://ec.europa.eu/eurostat/databrowser/view/prc_ppp_ind_1/default/table?lang=en",
+      "retrieval": {
+        "provider": "eurostat",
+        "dataset": "prc_ppp_ind_1",
+        "params": {
+          "indic_ppp": "VI_PPS_EU27_2020_HAB",
+          "ppp_cat18": "GDP"
+        },
+        "geo": {
+          "EL": "EL"
+        }
+      },
+      "frequency": "A",
+      "unit": "index, EU27 (2020 composition) = 100",
+      "seasonal_adjustment": "NSA",
+      "calculation": "original",
+      "expected_publication_lag_days": 180,
+      "plausible_range": [
+        10,
+        400
+      ],
+      "transformations": [
+        "original",
+        "change"
+      ],
+      "known_gaps": [],
+      "methodological_notes": [
+        "Volume index of real GDP per capita in purchasing power standards. Not a price level index, not actual individual consumption, not an amount of money.",
+        "Dataset tec00114 shows the same values but only the last twelve years, so the full table is used.",
+        "Published as whole numbers. The change is in index points, never in percent or percentage points.",
+        "The latest two years are provisional (flag p). First results come out in June, revised ones in December.",
+        "nama_10_pc publishes a similar ratio with one decimal, recalculated at each national accounts release, so it can differ by about a point."
+      ],
+      "headline": "original",
+      "decimals": 0,
+      "change_unit": "points",
+      "countries": {
+        "views": [
+          "original"
+        ],
+        "plausible_range": [
+          10,
+          400
+        ],
+        "start": "1995"
+      }
+    },
+    {
       "id": "unemployment_rate",
       "name_el": "Ποσοστό ανεργίας",
       "name_en": "Unemployment rate",

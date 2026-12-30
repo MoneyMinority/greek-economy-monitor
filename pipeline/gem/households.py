@@ -15,6 +15,7 @@ from .transform import BASE_YEAR, index_100
 from .validate import check, compare
 
 DATASET = "prc_hicp_minr"
+YEARLY = "prc_hicp_ainr"  # the same index as a yearly average, published with two decimals
 START = "2006"  # first year that all six series have
 UNIT = "I25"
 COICOP = {"prices": "TOTAL", "food": "CP01", "rents": "CP041", "energy": "CP045"}
@@ -55,8 +56,41 @@ def price_indices(unit=UNIT):
     return out
 
 
-def full_time_pay(prices):
-    """Average annual gross pay of a full-time employee in euro, next to prices in the same years.
+def yearly_mean(quarters):
+    """Average of the four quarters, {year: value}. No value for a year that is not complete."""
+    v = {o[0]: o[1] for o in quarters}
+    years = {y: [v.get(f"{y}-Q{q}") for q in (1, 2, 3, 4)] for y in sorted({p[:4] for p in v})}
+    return {y: sum(x) / 4 for y, x in years.items() if None not in x}
+
+
+def yearly_prices(series):
+    """Official yearly average of the four price indices, {id: {year: value}}, checked against the months.
+
+    A different scale does not matter: the page only divides one year by another.
+    """
+    parsed = eurostat.parse(eurostat.fetch(YEARLY, {"geo": "EL", "unit": "INX_A_AVG", "coicop18": sorted(COICOP.values())}))
+    by_code = {s["dims"]["coicop18"]: s["obs"] for s in parsed.values()}
+    out = {}
+    for name, code in COICOP.items():
+        obs = [o for o in by_code.get(code, []) if o[0] >= START]
+        if issues := check(obs, "A", 10, 400):
+            raise ValueError(f"{name} by year: {'; '.join(issues)}")
+        out[name], own = {o[0]: o[1] for o in obs}, yearly_mean(series[name])
+        shared = sorted(set(own) & set(out[name]))
+        last = shared[-1]
+        for y in shared:
+            if abs(own[y] / own[last] / (out[name][y] / out[name][last]) - 1) > 0.002:
+                raise ValueError(f"{name} {y}: the yearly average does not match the months")
+    return out
+
+
+def by_year(series):
+    """What the page shows next to yearly pay: official averages for prices, four quarters for the rest."""
+    return yearly_prices(series) | {n: {y: round(v, 6) for y, v in yearly_mean(series[n]).items() if y >= START} for n in STORED}
+
+
+def full_time_pay(annual):
+    """Average annual gross pay of a full-time employee in euro. `year` is the newest whole year that all series share.
 
     A second measure of pay: it rose much less than pay per hour, and less than prices.
     """
@@ -66,11 +100,11 @@ def full_time_pay(prices):
     obs = [o for o in next(iter(parsed.values()))["obs"] if o[0] >= START]
     if issues := check(obs, "A", 5000, 100000):
         raise ValueError(f"full-time pay: {'; '.join(issues)}")
-    pay, price = {o[0]: o[1] for o in obs}, dict(prices)
-    last = max(y for y in pay if all(f"{y}-Q{q}" in price for q in range(1, 5)))
+    pay, price = {o[0]: o[1] for o in obs}, annual["prices"]
+    last = max(y for y in pay if all(y in v for v in annual.values()))
     return {"base": BASE_YEAR, "year": last, "values": {y: v for y, v in pay.items() if y <= last},
             "change": round((pay[last] / pay[BASE_YEAR] - 1) * 100, 1),
-            "prices_change": round(sum(price[f"{last}-Q{q}"] for q in range(1, 5)) / 4 - 100, 1),
+            "prices_change": round((price[last] / price[BASE_YEAR] - 1) * 100, 1),
             "source": {"label_el": "Eurostat, μέσος ετήσιος μισθός πλήρους απασχόλησης",
                        "url": "https://ec.europa.eu/eurostat/databrowser/view/nama_10_fte/default/table?lang=en"}}
 
@@ -97,7 +131,8 @@ def costs(now):
         series[name] = [tuple(o) for o in d["derived"]["index_100"]["EL"]]
         sources[name] = {"label_el": d["source_label_el"], "url": d["source_url"]}
     sources["house_prices"]["label_el"] = "Τράπεζα της Ελλάδος, μέσω ΕΚΤ"  # only the Greek series is used here
-    return build(series, {n: sources[n] for n in ORDER}, now) | {"full_time_pay": full_time_pay(series["prices"])}
+    annual = by_year(series)
+    return build(series, {n: sources[n] for n in ORDER}, now) | {"annual": annual, "full_time_pay": full_time_pay(annual)}
 
 
 def hardship(now):
@@ -123,7 +158,9 @@ def hardship(now):
 def flat(name, doc):
     """{series: [(period, value)]} of a document, to compare it with the stored one."""
     if name == "costs":
-        return {n: [(p, v) for p, v in zip(doc["periods"], s) if v is not None] for n, s in doc["values"].items()}
+        quarters = {n: [(p, v) for p, v in zip(doc["periods"], s) if v is not None] for n, s in doc["values"].items()}
+        years = {**doc.get("annual", {}), "pay": doc.get("full_time_pay", {}).get("values", {})}
+        return quarters | {f"{n} by year": list(s.items()) for n, s in years.items() if s}
     return {f"{n} {a}": list(v.items()) for n, i in doc["indicators"].items() for a, v in i["values"].items()}
 
 

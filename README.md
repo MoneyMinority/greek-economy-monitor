@@ -32,7 +32,7 @@ To run or build the website, see `web/README.md`.
 ## Where things are
 
 - `registry/countries.json`: EU countries and their Greek names
-- `registry/indicators.json`: the 22 indicators, their queries, units, texts and notes
+- `registry/indicators.json`: the 23 indicators, their queries, units, texts and notes
 - `pipeline/gem/`: Python data pipeline
 - `data/raw/`: provider responses as parsed from the API
 - `data/processed/`: one JSON file per indicator, for the frontend

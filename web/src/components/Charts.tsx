@@ -3,7 +3,7 @@ import { useEffect, useMemo, useState } from "react";
 import type { ChartInput } from "../lib/chart-data";
 import { info, isLoaded, load, series, type Geo } from "../lib/data";
 import { figure, lowerFirst, when } from "../lib/format";
-import { chartView, GROUPS, INDICATORS, slug, titleOf, type Indicator } from "../lib/indicators";
+import { chartView, GROUPS, INDICATORS, slug, subtitleOf, titleOf, type Indicator } from "../lib/indicators";
 import { href, useStored } from "../lib/navigation";
 import { CategorySelect } from "./CategorySelect";
 import { ChartCanvas, LoadFailed } from "./ChartCanvas";
@@ -51,7 +51,7 @@ export function Tile({ ind, years }: { ind: Indicator; years: number }) {
   return (
     <article className="tile" onClick={open}>
       <h3><a href={href(slug(ind.id))}>{titleOf(ind, spec)}</a></h3>
-      <p>{ind.name}, {spec.note}{ind.refLine && `. Διακεκομμένη: ${lowerFirst(ind.refLine.label)}`}</p>
+      <p>{subtitleOf(ind, spec)}{ind.refLine && !ind.base && `. Διακεκομμένη: ${lowerFirst(ind.refLine.label)}`}</p>
       {!info(ind.id) || !last ? <div className="state">Μη διαθέσιμο</div>
         : wait && failed ? <LoadFailed retry={() => setFailed(false)} height={HEIGHT} />
           : <ChartCanvas input={input} className="tile-canvas" height={HEIGHT} label={`${ind.name}, ${when(last.p, now, true)}: ${figure(last.v, now)}.`} />}

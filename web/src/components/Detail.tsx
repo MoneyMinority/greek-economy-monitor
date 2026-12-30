@@ -3,7 +3,7 @@ import { ABOUT } from "../lib/about";
 import { geoName } from "../lib/countries";
 import { info, nextRelease, updatedAt } from "../lib/data";
 import { figure, period, when } from "../lib/format";
-import { INDICATORS, slug, type Indicator } from "../lib/indicators";
+import { byId, INDICATORS, slug, type Indicator } from "../lib/indicators";
 import { cameFrom, goBack, href } from "../lib/navigation";
 import { CHARTS_NAME } from "./Charts";
 import { ChartPanel } from "./ChartPanel";
@@ -11,13 +11,13 @@ import { Delta, headline } from "./Figures";
 import { RISK_NAME } from "./Risk";
 import { Tip } from "./Tip";
 
-const FREQUENCY = { Q: "κάθε τρίμηνο", M: "κάθε μήνα", IRREGULAR: "" };
+const FREQUENCY = { A: "κάθε χρόνο", Q: "κάθε τρίμηνο", M: "κάθε μήνα", IRREGULAR: "" };
 const ADJUSTED: Record<string, string> = { NSA: "Καμία", SA: "Εποχική", CA: "Ημερολογιακή", SCA: "Εποχική και ημερολογιακή" };
 
 export function Detail({ ind }: { ind: Indicator }) {
   const { geo, last, spec } = headline(ind), f = info(ind.id);
   const ea = f?.headline_values.EA, due = nextRelease(ind.id, geo), about = ABOUT[ind.id];
-  const related = INDICATORS.filter((i) => i.group === ind.group && i !== ind);
+  const related = ind.related ? ind.related.map(byId) : INDICATORS.filter((i) => i.group === ind.group && i !== ind);
   // Tourism has no euro area total, only one for the whole EU.
   const eu = !ea && f?.comparison?.values.EU27;
   const from = cameFrom(), [back, name] = from === "charts" ? [href("charts"), CHARTS_NAME] : from === "households" ? [href("households"), "Νοικοκυριά"] : from === "recession" ? [href("recession"), RISK_NAME] : [href("indicators"), "Όλοι οι δείκτες"];

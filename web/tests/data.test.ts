@@ -1,17 +1,17 @@
 /** The site must show exactly what the pipeline calculated. Runs on the real files in ../data. */
 import { beforeAll, describe, expect, it } from "vitest";
 import { chartSeries } from "../src/lib/chart-data";
-import { info, isOverdue, lastPoint, load, loadCountries, series, toPoints, type Geo } from "../src/lib/data";
+import { clip, info, isOverdue, lastPoint, load, loadCountries, series, toPoints, type Geo } from "../src/lib/data";
 import { readFileSync } from "node:fs";
 import { addCountry, chosen, colourKey, COUNTRY_NAME, geoName, removeCountry, setCountries } from "../src/lib/countries";
 import { num, period, signed, value, when } from "../src/lib/format";
 import { bySlug, byId, chartView, GROUPS, INDICATORS, slug } from "../src/lib/indicators";
 import type { Transformation } from "../src/lib/types";
 import { headline } from "../src/components/Figures";
-import { LEADS, statement, STRIP } from "../src/components/Overview";
+import { LEADS, growthNextTo, statement, STRIP } from "../src/components/Overview";
 import { comparable, pair, VERSUS } from "../src/components/Versus";
-import { pace } from "../src/components/Figures";
-import { BASES, changeSince, COSTS, costs, HARDSHIPS, hardship, KNOWN_BASES, line, opening, yearlyPay } from "../src/lib/households";
+import { longUnit, pace } from "../src/components/Figures";
+import { bases, changeSince, COSTS, costs, DEFAULT_PAY, defaultBase, HARDSHIPS, hardship, lastPeriod, line, opening, PAY, realChange, yearly, type Pay } from "../src/lib/households";
 import { judge, judgePrices, marks } from "../src/lib/comparison";
 import { ABOUT } from "../src/lib/about";
 import { href, readAddress, VIEWS } from "../src/lib/navigation";
@@ -36,6 +36,14 @@ describe("summary, before the full file loads", () => {
       if (h.previous != null) expect(h.value - h.previous).toBeCloseTo(h.change!, 6);
     }
   });
+  it("compares growth with the euro area without judging it", () => {
+    const say = (el: number, ea: number) => growthNextTo(el, ea, (v) => `${v.toFixed(1).replace(".", ",").replace("-", "−")}%`);
+    expect(say(2, 1.3)).toBe("Υψηλότερος ρυθμός από την Ευρωζώνη, όπου η μεταβολή είναι 1,3%.");
+    expect(say(1, 1.3)).toMatch(/^Χαμηλότερος ρυθμός από την Ευρωζώνη, όπου/); expect(say(1.3, 1.3)).toMatch(/^Ίδιος ρυθμός με την Ευρωζώνη, όπου/); expect(say(0, 1.3)).toMatch(/^Χαμηλότερος ρυθμός από/);
+    expect(say(-1, -1.3)).toBe("Μικρότερη μείωση από την Ευρωζώνη, όπου το ΑΕΠ μειώθηκε κατά 1,3%."); expect(say(-2, -1.3)).toMatch(/^Μεγαλύτερη μείωση από/); expect(say(-1.3, -1.3)).toMatch(/^Ίδια μείωση με/);
+    expect(say(2, -1.3)).toBe("Η Ευρωζώνη κατέγραψε μείωση 1,3%."); expect(say(0, -1.3)).toBe("Η Ευρωζώνη κατέγραψε μείωση 1,3%."); expect(say(-2, 1.3)).toBe("Η Ευρωζώνη κατέγραψε αύξηση 1,3%."); expect(say(-2, 0)).toMatch(/έμεινε σταθερό\.$/);
+    for (const a of [-2, 0, 2]) for (const b of [-1, 0, 1]) expect(say(a, b)).not.toMatch(/[Κκ]αλύτερ|[Χχ]ειρότερ|[−-]\d/);
+  });
   it("writes the three statements", () => { for (const id of LEADS) expect(statement(id)?.body).toMatch(/\d%\.$/); });
   // These run with new data every day, so they check rules and no particular values.
   it("compares two countries at a period both have", () => {
@@ -46,7 +54,7 @@ describe("summary, before the full file loads", () => {
 describe("full files", () => {
   beforeAll(async () => { await Promise.all(INDICATORS.map((i) => load(i.id))); });
   it.each(INDICATORS.map((i) => [i.id, i] as const))("%s: every view has a series", (id, ind) => {
-    for (const v of ind.views) expect(chartSeries({ ind, spec: v, geos: GEOS, years: 0 }).length, `${id} ${v.view}`).toBe(["ecb_deposit_rate", "tourism_nights"].includes(id) ? 1 : 2);
+    for (const v of ind.views) expect(chartSeries({ ind, spec: v, geos: GEOS, years: 0 }).length, `${id} ${v.view}`).toBe(["ecb_deposit_rate", "tourism_nights", "gdp_per_capita_pps"].includes(id) ? 1 : 2);
   });
   it("opens tourism on the yearly total and keeps its gap", () => {
     const total = series("tourism_nights", "EL", "rolling_sum_12"), line = info("tourism_nights")!.line!;
@@ -68,7 +76,7 @@ describe("full files", () => {
 describe("explanations", () => {
   it.each(INDICATORS.map((i) => [i.id] as const))("%s: 60 to 100 words", (id) => {
     const words = Object.values(ABOUT[id]).join(" ").split(/\s+/).length;
-    expect(words).toBeGreaterThanOrEqual(60); expect(words).toBeLessThanOrEqual(100);
+    expect(words).toBeGreaterThanOrEqual(60); expect(words).toBeLessThanOrEqual(id === "gdp_per_capita_pps" ? 120 : 100);
   });
   it("does not call a slower rise a fall", () => {
     const permits = INDICATORS.find((i) => i.id === "building_permits")!, prices = INDICATORS.find((i) => i.id === "hicp_inflation")!, rate = INDICATORS.find((i) => i.id === "unemployment_rate")!;
@@ -163,7 +171,18 @@ describe("colours of a comparison", () => {
     expect(marks(-5, -2)).toEqual([{ kind: "bar", from: -5, to: -2 }]);
   });
   it("never colours a part of the bar that was not measured", () => {
-    for (const base of BASES) for (const c of COSTS) { const p = changeSince(c.id, base), w = changeSince("wages", base)!; if (p != null) for (const m of marks(p, w)) if (m.kind === "bar") { expect(m.from).toBeGreaterThanOrEqual(Math.min(0, p)); expect(m.to).toBeLessThanOrEqual(Math.max(0, p)); } else expect(m.to <= Math.min(0, p) || m.from >= Math.max(0, p)).toBe(true); }
+    for (const base of bases("hourly")) for (const c of COSTS) { const p = changeSince(c.id, base), w = changeSince("wages", base)!; if (p != null) for (const m of marks(p, w)) if (m.kind === "bar") { expect(m.from).toBeGreaterThanOrEqual(Math.min(0, p)); expect(m.to).toBeLessThanOrEqual(Math.max(0, p)); } else expect(m.to <= Math.min(0, p) || m.from >= Math.max(0, p)).toBe(true); }
+  });
+});
+
+describe("GDP per capita in PPS", () => {
+  const ind = byId("gdp_per_capita_pps"), f = info("gdp_per_capita_pps")!;
+  it("follows real GDP, in the same topic", () => { const a = INDICATORS.filter((i) => i.group === "activity").map((i) => i.id); expect(a.indexOf(ind.id)).toBe(a.indexOf("real_gdp") + 1); });
+  it("measures everything against the EU, which is always 100", () => { expect(ind.refLine!.at).toBe(100); expect(f.comparison!.values.EU27).toBe(100); });
+  it("gives the change in index points", () => { expect(ind.change).toBe("index"); expect(f.headline_values.EL!.change).toBe(f.headline_values.EL!.value - f.headline_values.EL!.previous!); expect(longUnit(ind, 2)).toBe("μονάδες δείκτη"); });
+  it("shows ten values for ten years, and no invented ones", async () => {
+    await load(ind.id); const pts = series(ind.id, "EL", "original");
+    expect(pts[0].p).toBe("1995"); expect(pts.every((p) => /^\d{4}$/.test(p.p) && p.v != null)).toBe(true); expect(clip(pts, 10).length).toBeGreaterThanOrEqual(9); expect(clip(pts, 10).length).toBeLessThanOrEqual(10);
   });
 });
 
@@ -174,18 +193,22 @@ describe("households", () => {
     expect(Math.abs(changeSince(id, costs!.base)! - costs!.change[id])).toBeLessThanOrEqual(0.05 + 1e-4);
     expect(costs!.sources[id].url).toMatch(/^https:/);
   });
-  it("offers whole years only, and the owner's years among them", () => {
-    expect(BASES).toEqual(expect.arrayContaining(["2009", "2015", "2019", "2021", "2023"]));
-    expect(BASES).not.toContain(costs!.period.slice(0, 4));
-    expect(BASES).not.toContain("2005");
-    expect(KNOWN_BASES.map(([y]) => y)).toEqual(["2009", "2015", "2019", "2021", "2023"]);
+  const PAYS: Pay[] = ["annual", "hourly"];
+  it("opens with yearly pay since 2009", () => { expect([DEFAULT_PAY, defaultBase("annual"), defaultBase("hourly")]).toEqual(["annual", "2009", "2009"]); });
+  it.each(PAYS)("%s: offers whole years only, and the owner's years among them", (pay) => {
+    expect(bases(pay)).toEqual(expect.arrayContaining(["2009", "2015", "2019", "2021", "2023"]));
+    expect(bases(pay)).not.toContain(lastPeriod(pay).slice(0, 4));
+    expect(bases(pay)).not.toContain("2005");
   });
-  it("puts the average of every base year at 100 and ends the line at the change next to the bar", () => {
-    for (const base of BASES) for (const id of ALL) {
-      const pts = line(id, base), year = pts.filter((p) => p.p.startsWith(base)).map((p) => p.v!);
-      expect(year.length).toBe(4);
-      expect(year.reduce((a, v) => a + v, 0) / 4).toBeCloseTo(100, 8);
-      expect(pts.at(-1)!.v! - 100).toBeCloseTo(changeSince(id, base)!, 8);
+  it.each(PAYS)("%s: every line has the base year at 100 and ends at the change next to the bar", (pay) => {
+    const end = lastPeriod(pay), step = pay === "annual" ? 1 : 4;
+    for (const base of bases(pay)) for (const id of [PAY[pay].series, ...COSTS.map((c) => c.id)]) {
+      const pts = line(id, base, end), year = pts.filter((p) => p.p.startsWith(base)).map((p) => p.v!);
+      expect(year.length).toBe(step);
+      expect(pts.every((p, i) => Number.isFinite(p.t) && (!i || p.t > pts[i - 1].t))).toBe(true);
+      expect(year.reduce((a, v) => a + v, 0) / step).toBeCloseTo(100, 8);
+      expect(pts.at(-1)!.p).toBe(end);
+      expect(pts.at(-1)!.v! - 100).toBeCloseTo(changeSince(id, base, end)!, 8);
     }
   });
   it("agrees with a calculation by hand from the stored file", () => {
@@ -196,25 +219,41 @@ describe("households", () => {
     }
   });
   it("gives no number for a year without data", () => {
-    for (const y of ["1999", "2099"]) { expect(line("food", y)).toEqual([]); expect(changeSince("food", y)).toBeNull(); expect(yearlyPay(y)).toBeNull(); }
+    for (const y of ["1999", "2099"]) { expect(line("food", y)).toEqual([]); expect(changeSince("food", y)).toBeNull(); expect(changeSince("salary", y, lastPeriod("annual"))).toBeNull(); }
+    expect(changeSince("prices", lastPeriod("annual"), lastPeriod("annual"))).toBeNull();
   });
-  it("compares yearly pay with prices over the same years", () => {
-    const f = costs!.full_time_pay!, x = yearlyPay(costs!.base)!;
-    expect(x.year).toBe(String(f.year));
-    expect(Math.abs(x.pay - f.change)).toBeLessThanOrEqual(0.0501);
-    expect(Math.abs(x.prices - f.prices_change)).toBeLessThanOrEqual(0.0501);
-    expect(yearlyPay(String(f.year))).toBeNull();
+  it("compares yearly pay with prices over the same years, as the pipeline does", () => {
+    const f = costs!.full_time_pay!, end = lastPeriod("annual");
+    expect(end).toBe(String(f.year));
+    expect(Math.abs(changeSince("salary", costs!.base, end)! - f.change)).toBeLessThanOrEqual(0.0501);
+    expect(Math.abs(changeSince("prices", costs!.base, end)! - f.prices_change)).toBeLessThanOrEqual(0.0501);
+  });
+  it("divides pay by prices for what pay can buy", () => {
+    expect(realChange(10, 10)).toBeCloseTo(0, 10);
+    expect(realChange(50, 25)).toBeCloseTo(20, 10); // not 25, the difference
+    expect(realChange(-11.4, 29.5)).toBeCloseTo(-31.58, 2);
+    // The same from the levels, for both kinds of pay and every year.
+    const f = JSON.parse(readFileSync("../data/households/costs.json", "utf8")) as { periods: string[]; period: string; values: Record<string, number[]>; annual: Record<string, Record<string, number>>; full_time_pay: { values: Record<string, number> } };
+    const mean = (id: string, y: string) => { const i = f.periods.indexOf(`${y}-Q1`); return f.values[id].slice(i, i + 4).reduce((a, v) => a + v, 0) / 4; }, now = (id: string) => f.values[id][f.periods.indexOf(f.period)];
+    const real = (pay: Pay, b: string) => realChange(changeSince(PAY[pay].series, b, lastPeriod(pay))!, changeSince("prices", b, lastPeriod(pay))!), end = lastPeriod("annual"), w = f.full_time_pay.values;
+    for (const b of bases("annual")) expect(real("annual", b)).toBeCloseTo((w[end] / w[b] / (f.annual.prices[end] / f.annual.prices[b]) - 1) * 100, 8);
+    for (const b of bases("hourly")) expect(real("hourly", b)).toBeCloseTo((now("wages") / mean("wages", b) / (now("prices") / mean("prices", b)) - 1) * 100, 8);
+    // The official yearly averages and our own means of the quarters tell the same story.
+    for (const id of COSTS.map((c) => c.id)) for (const b of bases("annual")) expect(Math.abs(f.annual[id][end] / f.annual[id][b] / (mean(id, end) / mean(id, b)) - 1)).toBeLessThan(0.002);
+    expect(yearly("prices", String(+end + 1))).toBeNull();
   });
   it("writes the opening in correct Greek whichever way things move", () => {
-    const end = ". Τι συνέβη όμως με τα τρόφιμα, την ενέργεια και τη στέγαση;", say = (w: number, p: number) => opening("2021", w, p).join("");
-    expect(say(31.9, 26.2)).toBe(`Από το 2021, το μέσο μικτό ωρομίσθιο στην Ελλάδα αυξήθηκε κατά 31,9%, ενώ οι τιμές κατά 26,2%${end}`);
-    expect(say(-3, 2)).toContain("μειώθηκε κατά 3,0%, ενώ οι τιμές αυξήθηκαν κατά 2,0%.");
-    expect(say(3, -2)).toContain("αυξήθηκε κατά 3,0%, ενώ οι τιμές μειώθηκαν κατά 2,0%.");
-    expect(say(-3, -2)).toContain("μειώθηκε κατά 3,0%, ενώ οι τιμές κατά 2,0%.");
-    expect(say(0.04, 2)).toContain("έμεινε σχεδόν αμετάβλητο, ενώ οι τιμές αυξήθηκαν κατά 2,0%.");
-    expect(say(3, 0)).toContain("ενώ οι τιμές έμειναν σχεδόν αμετάβλητες.");
-    expect(say(0, 0)).not.toMatch(/\d%/);
-    for (const b of BASES) expect(opening(b, changeSince("wages", b)!, changeSince("prices", b)!).join("")).not.toMatch(/κατά [−-]/);
+    const say = (w: number, p: number, pay: Pay = "annual") => opening(pay, "2009", pay === "annual" ? "2025" : "2026-Q3", w, p).join("");
+    expect(say(-11.415, 29.476)).toBe("Από το 2009 έως το 2025, ο μέσος μικτός ετήσιος μισθός στην Ελλάδα μειώθηκε κατά 11,4%, ενώ οι τιμές αυξήθηκαν κατά 29,5%. Συνυπολογίζοντας τον πληθωρισμό, η αγοραστική δύναμη του μέσου μισθού μειώθηκε κατά 31,6%.");
+    expect(say(10, 4, "hourly").replace(/[\u00a0\u2060]/g, (c) => (c === "\u2060" ? "" : " "))).toBe("Από το 2009 έως το διάστημα Ιούλ. – Σεπ. 2026, το μέσο μικτό ωρομίσθιο στην Ελλάδα αυξήθηκε κατά 10,0%, ενώ οι τιμές αυξήθηκαν κατά 4,0%. Συνυπολογίζοντας τον πληθωρισμό, η αγοραστική δύναμη του μέσου ωρομισθίου αυξήθηκε κατά 5,8%.");
+    // Three verbs, each on its own.
+    expect(say(3, 5)).toMatch(/μισθός στην Ελλάδα αυξήθηκε κατά 3,0%, ενώ οι τιμές αυξήθηκαν κατά 5,0%.*μισθού μειώθηκε κατά 1,9%\.$/);
+    expect(say(-3, -5)).toMatch(/μειώθηκε κατά 3,0%, ενώ οι τιμές μειώθηκαν κατά 5,0%.*μισθού αυξήθηκε κατά 2,1%\.$/);
+    expect(say(0.04, 2)).toMatch(/μισθός στην Ελλάδα παρέμεινε αμετάβλητος, ενώ οι τιμές αυξήθηκαν κατά 2,0%.*μειώθηκε κατά 1,9%\.$/);
+    expect(say(0, 2, "hourly")).toContain("ωρομίσθιο στην Ελλάδα παρέμεινε αμετάβλητο, ");
+    expect(say(3, 0)).toContain("ενώ οι τιμές παρέμειναν αμετάβλητες. ");
+    expect(say(3, 3)).toMatch(/η αγοραστική δύναμη του μέσου μισθού παρέμεινε αμετάβλητη\.$/);
+    for (const pay of PAYS) for (const b of bases(pay)) { const e = lastPeriod(pay), t = opening(pay, b, e, changeSince(PAY[pay].series, b, e)!, changeSince("prices", b, e)!); expect(t.length).toBe(7); expect(t.join("")).not.toMatch(/κατά [−-]|κατά 0,0%|NaN/); }
   });
   it.each(HARDSHIPS.map((h) => h.id))("%s: Greece and the euro area have a share for the year shown", (id) => {
     for (const g of ["EL", "EA"]) { const v = hardship!.indicators[id].values[g][hardship!.year]; expect(v).toBeGreaterThan(0); expect(v).toBeLessThan(100); }

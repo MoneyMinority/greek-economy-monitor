@@ -13,12 +13,15 @@ export interface Indicator {
   /** First view is the headline figure. */
   views: ViewSpec[];
   /** Unit of the change between two headline values. */
-  change: "pp" | "pts";
+  change: "pp" | "pts" | "index";
   /** Honest y axis: zero is included unless the scale has another natural centre. */
   axis: "zero" | "free"; refLine?: { at: number; label: string }; step?: boolean; clipSpikes?: boolean;
   /** Points worth explaining on a long chart. The value and date come from the data; only the name of the event is written here. */
   notes?: Note[];
   aliases: string;
+  /** Under the title of the chart, instead of the name with the note of the view. */ subtitle?: string;
+  /** The area that every value is measured against. It is the reference line, so it is not offered as a country. */ base?: string;
+  /** Other indicators to read next, instead of the same topic. */ related?: string[];
   /** What the number counts, for the four figures on the overview, where the name is short. */ counts?: string;
   /** Must be read together with the chart. */ caveat?: string;
   /** Growth beyond this is cut off, and the chart says so. */ clipGrowth?: number;
@@ -44,6 +47,10 @@ export const INDICATORS: Indicator[] = [
     title: "Με τι ρυθμό αναπτύσσεται η οικονομία;", notes: [{ from: "2010-Q1", to: "2013-Q4", pick: "min", text: "Κρίση χρέους", side: "left", dy: 26 }, { from: "2020-Q1", to: "2020-Q4", pick: "min", text: "Πανδημία", side: "right", dy: -22 }],
     aliases: "gdp αναπτυξη ακαθαριστο",
     views: [pct("yoy_pct", YOY, "μεταβολή σε σχέση με πέρυσι, σε σταθερές τιμές"), pct("qoq_pct", "Σε σχέση με το προηγούμενο τρίμηνο", "μεταβολή σε σχέση με το προηγούμενο τρίμηνο, σε σταθερές τιμές"), { ...INDEX, title: "Πώς εξελίσσεται το μέγεθος της οικονομίας;", note: "δείκτης σε σταθερές τιμές, μέσος όρος 2021 = 100, εποχικά διορθωμένος" }] },
+  { id: "gdp_per_capita_pps", name: "Κατά κεφαλήν ΑΕΠ (PPS)", short: "Κατά κεφαλήν ΑΕΠ", group: "activity", polarity: "up", change: "index", axis: "free", base: "EU27",
+    refLine: { at: 100, label: "ΕΕ = 100" }, title: "Πόσο απέχει η Ελλάδα από τον ευρωπαϊκό μέσο όρο;", subtitle: "Κατά κεφαλήν ΑΕΠ σε μονάδες αγοραστικής δύναμης, ΕΕ = 100",
+    related: ["real_gdp", "real_income", "wages"], aliases: "gdp pps ακαθαριστο κατοικο αγοραστικη δυναμη συγκλιση ευρωπη εε μοναδες",
+    views: [{ view: "original", label: "ΕΕ = 100", unit: "index", decimals: 0, note: "σε μονάδες αγοραστικής δύναμης, ΕΕ = 100" }] },
   { id: "industrial_production", name: "Βιομηχανική παραγωγή", short: "Βιομηχανία", group: "activity", polarity: "up", change: "pp", axis: "zero",
     title: "Αυξάνεται η βιομηχανική παραγωγή;", aliases: "μεταποιηση",
     views: [pct("yoy_pct", YOY, "μεταβολή όγκου σε σχέση με πέρυσι"), { ...INDEX, title: "Πώς εξελίσσεται η βιομηχανική παραγωγή;" }] },
@@ -112,6 +119,7 @@ export const INDICATORS: Indicator[] = [
     title: "Πόσο είναι το επιτόκιο καταθέσεων της ΕΚΤ;", aliases: "ect euribor",
     views: [pct("original", "Επιτόκιο", "ενιαίο για όλη την Ευρωζώνη", 2)] },
 ];
+export const subtitleOf = (ind: Indicator, spec: ViewSpec) => ind.subtitle ?? `${ind.name}, ${spec.note}`;
 export const titleOf = (ind: Indicator, spec: ViewSpec) => spec.title ?? ind.title;
 /** The view a chart opens on. The figure next to it is always the first view. */
 export const chartView = (ind: Indicator) => ind.views.find((v) => v.view === CHART_VIEW[ind.id]) ?? ind.views[0];

@@ -1,6 +1,8 @@
 """Synthetic numbers, not economic data."""
 import json
 
+import pytest
+
 from gem import households as h, update as core
 
 QUARTERS = [f"{y}-Q{q}" for y in (2021, 2022) for q in (1, 2, 3, 4)]
@@ -30,8 +32,25 @@ def test_full_time_pay_compares_the_same_years(monkeypatch):
     monkeypatch.setattr(h.eurostat, "fetch", lambda *_: None)
     obs = [("2020", 9000, ""), ("2021", 10000, ""), ("2022", 11000, ""), ("2023", 12000, "")]
     monkeypatch.setattr(h.eurostat, "parse", lambda _: {"x": {"obs": obs}})
-    d = h.full_time_pay([(q, 100.0 if q < "2022" else 120.0) for q in QUARTERS])  # no prices for 2023 yet
+    annual = {"prices": {"2021": 50.0, "2022": 60.0, "2023": 70.0}, "rents": {"2021": 1.0, "2022": 1.0}}  # no rents for 2023 yet
+    d = h.full_time_pay(annual)
     assert (d["year"], d["change"], d["prices_change"]) == ("2022", 10.0, 20.0)
+
+
+def test_a_year_needs_all_four_quarters():
+    assert h.yearly_mean([("2021-Q1", 1), ("2021-Q2", 2), ("2021-Q3", 3), ("2021-Q4", 6), ("2022-Q1", 9)]) == {"2021": 3}
+
+
+def test_yearly_prices_must_match_the_months(monkeypatch):
+    months = {n: [(q, 100.0 if q < "2022" else 120.0) for q in QUARTERS] for n in h.COICOP}
+    monkeypatch.setattr(h.eurostat, "fetch", lambda *_: None)
+
+    def official(last):
+        monkeypatch.setattr(h.eurostat, "parse", lambda _: {c: {"dims": {"coicop18": c}, "obs": [("2021", 50.0, ""), ("2022", last, "")]} for c in h.COICOP.values()})
+        return h.yearly_prices(months)
+    assert official(60.0)["food"] == {"2021": 50.0, "2022": 60.0}
+    with pytest.raises(ValueError, match="does not match"):
+        official(61.0)
 
 
 def test_failure_keeps_the_stored_file(tmp_path, monkeypatch):
@@ -41,6 +60,7 @@ def test_failure_keeps_the_stored_file(tmp_path, monkeypatch):
         core.write(tmp_path / "data/processed" / f"{i}.json", json.dumps(
             {"derived": {"index_100": {"EL": [[q, 100.0] for q in QUARTERS]}}, "source_label_el": "s", "source_url": "u"}))
     monkeypatch.setattr(h, "price_indices", lambda: good)
+    monkeypatch.setattr(h, "yearly_prices", lambda _: {"prices": {"2021": 100.0}})
     monkeypatch.setattr(h, "full_time_pay", lambda _: {})
     monkeypatch.setattr(h, "hardship", lambda now: {"year": "2025", "indicators": {}, "retrieved_at": now})
     assert h.update()["status"] == "ok"

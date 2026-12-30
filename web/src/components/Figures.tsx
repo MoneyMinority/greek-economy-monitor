@@ -11,7 +11,8 @@ export function headline(ind: Indicator) {
   return { geo, spec, pts: series(ind.id, geo, spec.view),
     last: h && { p: h.period, v: h.value }, prev: h?.previous != null && h.previous_period ? { p: h.previous_period, v: h.previous } : undefined, diff: h?.change ?? null };
 }
-export const longUnit = (ind: Indicator, n: number) => (Math.abs(n) === 1 ? (ind.change === "pp" ? "ποσοστιαία μονάδα" : "μονάδα") : ind.change === "pp" ? "ποσοστιαίες μονάδες" : "μονάδες");
+const UNITS = { pp: ["π.μ.", "ποσοστιαία μονάδα", "ποσοστιαίες μονάδες"], pts: ["μον.", "μονάδα", "μονάδες"], index: ["μον. δείκτη", "μονάδα δείκτη", "μονάδες δείκτη"] };
+export const longUnit = (ind: Indicator, n: number) => UNITS[ind.change][Math.abs(n) === 1 ? 1 : 2];
 
 /** What the change of a rate means, so that a slower rise is not read as a fall. */
 export function pace(ind: Indicator, now: number, before: number): string {
@@ -37,7 +38,7 @@ export function Delta({ ind }: { ind: Indicator }) {
       {note && <span className="tip-note">{note}</span>}
     </>}>
       <span aria-hidden="true" className="delta-mark">{diff > 0 ? "▲" : diff < 0 ? "▼" : "■"}</span>
-      <span className="num">{signed(diff, spec.decimals)}</span> <span className="delta-unit">{ind.change === "pp" ? "π.μ." : "μον."}</span>
+      <span className="num">{signed(diff, spec.decimals)}</span> <span className="delta-unit">{UNITS[ind.change][0]}</span>
       {words && <span className="sr-only">, {words}</span>}
     </Tip>
   );

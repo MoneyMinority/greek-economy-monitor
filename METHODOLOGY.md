@@ -25,6 +25,14 @@ EA21 (fixed membership, with Bulgaria) is used where Eurostat back-calculates it
 - Greek building permits: spike in 2005-12, present in the unadjusted data and in floor area.
 - Greek employment is SA and the euro area is SCA, because Eurostat has no Greek SCA series for this concept.
 
+## GDP per capita in PPS
+
+- `gdp_per_capita_pps` is the volume index of GDP per capita in purchasing power standards, EU27 (2020 composition) = 100: `prc_ppp_ind_1`, `indic_ppp=VI_PPS_EU27_2020_HAB`, `ppp_cat18=GDP`, yearly since 1995. `tec00114` has the same numbers for the last twelve years only (checked by `gem.crosscheck`).
+- The base is always the EU, also when the reader adds countries. The euro area is not shown.
+- Whole numbers, as published. The change between two years is in index points.
+- Not used: GDP per capita in euro or dollars, price level indices, actual individual consumption. `nama_10_pc` gives a similar ratio with one decimal, recalculated with every national accounts release, so it can differ (Greece 2025: 69.6 there, 71 here).
+- Eurostat says that purchasing power parities compare places better than years, but that following the index of total GDP over time makes sense. The last two years are provisional; new results come in June and December.
+
 ## Wages, house prices, tourist nights
 
 - **Wages** ("Ωρομίσθιο") are the labour cost index, component wages and salaries (D11), not total labour cost. Eurostat describes the data as average hourly costs, gross and without employers' contributions, so "μέσο μικτό ωρομίσθιο" fits the *change*. It is an index: never show it as an amount in euro. Not adjusted for inflation. ELSTAT headlines often use the unadjusted index, so they can differ by a few tenths.
@@ -42,13 +50,16 @@ EA21 (fixed membership, with Bulgaria) is used where Eurostat back-calculates it
 
 `data/households/costs.json` holds six quarterly indices for Greece, average of 2021 = 100: wages and house prices (the indicators above), all prices, food, actual rents (CP041) and household energy (CP045: electricity, gas, heating oil and other fuels, not car fuel) from the HICP.
 
-- The series start in 2006, the first year that all six have. In 2021 pay was still below 2009 (per hour by about 12%, per full-time employee by 24%), so a chart that starts there hides the fall during the debt crisis. The jump of hourly pay in 2008-Q4 (9%) is in the published data. The reader picks the base year; 2021 is the default.
+- The series start in 2006, the first year that all six have. In 2021 pay was still below 2009 (per hour by about 12%, per full-time employee by 24%), so a chart that starts there hides the fall during the debt crisis. The jump of hourly pay in 2008-Q4 (9%) is in the published data. The reader picks the base year; 2009 is the default, by the owner's choice.
 - A quarter is the average of its three months. Change = newest quarter that all six have / average of the four quarters of the base year - 1, from the indices with six decimals, rounded only on screen. The chart shows each quarter / that average * 100. The page calculates this (`web/src/lib/households.ts`); for 2021 a test compares it with `change`, which the pipeline writes.
-- Base years: whole years from 2006 to the year before the newest quarter. A price without four quarters in the base year shows "–", never another base.
-- Wages are seasonally adjusted, prices are not, because Eurostat publishes no adjusted Greek HICP. In 2015-2019 and 2023-2025 the seasonal part of a quarter was at most about 1.1% for all prices, 1.4% for energy and 0.3% for food and rents. Differences of one or two points between bars mean nothing.
+- The reader also picks the pay. **Yearly pay** (default): Eurostat `nama_10_fte`, average full-time adjusted salary per employee, `geo=EL`, `unit=EUR`, gross, whole economy. **Hourly pay**: labour cost index, wages and salaries (D11), by quarter as above. Everything in the section then covers the same period.
+- With yearly pay every series is yearly (`annual` in the file) up to the newest whole year that all of them have. Prices: Eurostat's yearly average index `prc_hicp_ainr`, `unit=INX_A_AVG`; the pipeline stops if it differs by more than 0.2% from the mean of the months. House prices and hourly pay: mean of the four quarters. Never an average of growth rates, a December value or an incomplete year.
+- **What pay can buy** = ((1 + change of pay) / (1 + change of all prices) - 1) * 100, from unrounded changes over the same period, whichever price the chart shows. It is not the difference of the two changes. 2009 to 2025, yearly pay: -11.4%, prices +29.5%, result -31.6%. 2021 to 2025: +17.2%, +20.6%, -2.9% (rounded inputs would give -2.8%).
+- Base years: whole years from 2006 to the year before the newest period. A price without four quarters in the base year shows "–", never another base.
+- Hourly pay is seasonally adjusted, prices are not, because Eurostat publishes no adjusted Greek HICP. In 2015-2019 and 2023-2025 the seasonal part of a quarter was at most about 1.1% for all prices, 1.4% for energy and 0.3% for food and rents. Differences of one or two points between bars mean nothing.
 - Energy prices already rose sharply in the last quarter of 2021, so the base year contains part of the crisis.
 - Rents are what sitting and new tenants pay on average, not the asking price of new contracts.
-- **The answer to "did wages beat prices?" depends on the measure.** Pay per hour (labour cost index) rose 26.8% from 2021 to 2025, prices 20.6%, but the average annual pay of a full-time employee (`nama_10_fte`) only 17.2%. The two have different sources and coverage; the reason for the gap has not been established. `full_time_pay` in the file holds the second measure. The page shows it in a closed section, next to hourly pay and prices over the same whole years. With 2009 as the base the two even differ in sign up to 2025: +12.2% per hour, -11.4% per year.
+- **The answer to "did wages beat prices?" depends on the measure.** Pay per hour (labour cost index) rose 26.8% from 2021 to 2025, prices 20.6%, but the average annual pay of a full-time employee (`nama_10_fte`) only 17.2%. The two have different sources and coverage; the reason for the gap has not been established. `full_time_pay` in the file holds the second measure. The reader switches between the two, and a closed section shows both over the same whole years. With 2009 as the base the two even differ in sign up to 2025: +12.2% per hour, -11.4% per year.
 - Wages are gross pay per hour, an average for the economy. The comparison does not describe a particular household.
 
 ## Households: difficulties

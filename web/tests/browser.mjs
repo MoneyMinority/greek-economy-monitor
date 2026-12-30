@@ -34,8 +34,8 @@ const press = async (page, name) => (await button(page, name)).evaluate((b) => b
 
 const checks = {
   async widths() {
-    await Promise.all([320, 375, 390, 430, 768, 1280, 1440, 1920].map(async (w) => {
-      for (const path of ["", "charts/", "households/", "recession/", "real-income/", "methodology/"]) {
+    await Promise.all([320, 360, 375, 390, 430, 768, 1280, 1440, 1920].map(async (w) => {
+      for (const path of ["", "charts/", "households/", "recession/", "real-income/", "gdp-per-capita-pps/", "methodology/"]) {
         const v = await visit(path, w, w < 700);
         const r = await v.page.evaluate(() => {
           const row = document.querySelector(".tabs .wrap"), tabs = [...row.querySelectorAll("a")].map((a) => a.getBoundingClientRect());
@@ -61,7 +61,7 @@ const checks = {
     ok("four figures", (await v.text(".fig h2 a")).map((t) => t.replace(/ ?→/, "")).join() === "Πραγματικό διαθέσιμο εισόδημα,Ωρομίσθιο,Τιμές κατοικιών,Δημόσιο χρέος", await v.text(".fig h2 a"));
     ok("no repeated link text", !(await v.text(".strip"))[0].includes("Δες περισσότερα"));
     ok("six rows", JSON.stringify(await v.page.$$eval(".versus .db-name a", (a) => a.map((x) => x.textContent))) === JSON.stringify(["Πραγματικό ΑΕΠ", "Ανεργία", "Πληθωρισμός", "Πραγματικό διαθέσιμο εισόδημα", "Αποταμίευση νοικοκυριών", "Ισοζύγιο τρεχουσών συναλλαγών"]));
-    ok("table still has every indicator", (await v.page.$$(".i-row")).length >= 22);
+    ok("table still has every indicator", (await v.page.$$(".i-row")).length >= 23);
     const tip = ".versus-head .tip-i", open = () => document.querySelector(".versus-head .tip-box").classList.contains("is-open");
     await v.page.hover(tip); ok("explanation on hover", await v.wait(open));
     await v.page.mouse.move(5, 5); ok("explanation closes", await v.wait(() => !document.querySelector(".versus-head .tip-box").classList.contains("is-open")));
@@ -109,24 +109,41 @@ const checks = {
   async households() {
     const v = await visit("households/"), get = async () => ({ intro: (await v.text(".hh .lede"))[0], b: await v.text(".hh-row b"), sub: (await v.text(".hh-chart figcaption p"))[0], hash: await v.hash(), on: (await v.text(".hh-row[aria-pressed=true] .hh-name"))[0] });
     const start = await get();
-    ok("2021 first, clean address", start.intro.startsWith("Από το 2021,") && start.hash === "", start);
+    const payTo = (name) => v.page.evaluate((n) => [...document.querySelectorAll('.hh-pay button')].find((b) => b.innerText === n).click(), name), year = '.pick select[aria-label^="Έτος"]', years = () => v.page.$$eval(`${year} option`, (o) => o.map((x) => x.value)), fine = (t, p) => !/κατά [−-]|κατά 0,0%|NaN|undefined/.test(t.intro) && t.intro.includes(p) && t.b.every((x) => /^[+−]?\d+,\d%$/.test(x));
+    ok("yearly pay since 2009 first, clean address", start.intro.startsWith("Από το 2009 έως το ") && start.intro.includes("ο μέσος μικτός ετήσιος μισθός") && start.hash === "", start);
+    const style = await v.page.$eval(".hh .lede", (e) => ({ n: e.querySelectorAll("strong").length, c: [...e.querySelectorAll("strong")].map((x) => getComputedStyle(x).fontSize === getComputedStyle(e).fontSize), all: document.querySelectorAll(".hh .lede").length }));
+    ok("one paragraph, three bold figures of the same size", style.all === 1 && style.n === 3 && style.c.every(Boolean), style);
     ok("closed at first", !(await v.page.$eval(".pay-note", (d) => d.open)));
     await v.page.evaluate(() => [...document.querySelectorAll("button.hh-row")].find((b) => b.innerText.includes("Τρόφιμα")).click());
+    ok("another price leaves the paragraph alone", (await get()).intro === start.intro);
     await v.page.evaluate(() => { window.same = true; });
-    await v.page.select(".pick select", "2015");
+    await v.page.select(year, "2015");
     const later = await get();
-    ok("2015 everywhere", later.intro.startsWith("Από το 2015,") && later.sub.includes("2015 = 100") && later.b.every((x, i) => x !== start.b[i]) && (await v.text(".hh-note"))[0].includes("2015"), later);
+    ok("2015 everywhere", later.intro.startsWith("Από το 2015 ") && later.sub.includes("2015 = 100") && later.b.every((x, i) => x !== start.b[i]) && (await v.text(".hh-note"))[0].includes("2015"), later);
     ok("keeps the choice, no reload", later.on.startsWith("Τρόφιμα") && (await v.page.evaluate(() => window.same)));
-    ok("address follows", later.hash === "#base=2015&compare=food", later.hash);
+    ok("address follows", later.hash === "#pay=annual&base=2015&compare=food", later.hash);
     await v.page.reload({ waitUntil: "networkidle0" }); ok("refresh keeps it", JSON.stringify(await get()) === JSON.stringify(later), await get());
-    await v.page.$eval(".pay-note", (d) => { d.open = true; }); ok("yearly pay from 2015", (await v.text(".pay-note"))[0].includes("Από το 2015 έως το"));
-    for (const y of await v.page.$$eval(".pick option", (o) => o.map((x) => x.value))) { await v.page.select(".pick select", y); const t = await get(); ok(`${y}: text and bars`, t.intro.startsWith(`Από το ${y},`) && !/κατά [−-]|NaN|undefined/.test(t.intro) && t.b.every((x) => /^[+−]?\d+,\d%$/.test(x)), t); }
-    await v.page.select(".pick select", "2021"); ok("2021 as before", JSON.stringify((await get()).b) === JSON.stringify(start.b));
+    await v.page.$eval(".pay-note", (d) => { d.open = true; }); ok("both kinds of pay from 2015", (await v.text(".pay-note"))[0].includes("Από το 2015 έως το"));
+    for (const y of await years()) { await v.page.select(year, y); const t = await get(); ok(`yearly pay, ${y}: text and bars`, t.intro.startsWith(`Από το ${y} `) && fine(t, "ετήσιος μισθός"), t); }
+    await v.page.select(year, "2015"); await payTo("Ωρομίσθιο");
+    const hourly = await get();
+    ok("hourly pay moves text, rows, chart and address", hourly.intro.startsWith("Από το 2015 ") && fine(hourly, "ωρομίσθιο") && hourly.intro.includes("του μέσου ωρομισθίου") && hourly.b.every((x, i) => x !== later.b[i]) && (await v.text(".hh-chart h3"))[0].startsWith("Ωρομίσθιο και") && hourly.hash === "#pay=hourly&base=2015&compare=food", hourly);
+    const sources = async () => (await v.text(".hh-chart .main-foot p"))[0];
+    ok("source follows the choice", !(await sources()).includes("ετήσιος μισθός"));
+    for (let i = 0; i < 6; i++) await payTo(i % 2 ? "Ωρομίσθιο" : "Ετήσιος μισθός");
+    ok("switching back and forth keeps everything", JSON.stringify(await get()) === JSON.stringify(hourly), await get());
+    await payTo("Ετήσιος μισθός"); ok("and yearly pay is as before, with its source", JSON.stringify(await get()) === JSON.stringify(later) && (await sources()).includes("ετήσιος μισθός")); await payTo("Ωρομίσθιο");
+    const only = (await years()).sort().at(-1); await v.page.select(year, only); await payTo("Ετήσιος μισθός");
+    if (!(await years()).includes(only)) ok("a year that yearly pay cannot use is named", (await v.text(".hh [role=status]"))[0]?.includes(only) && (await get()).intro.startsWith("Από το 2009 "), await get());
+    await payTo("Ωρομίσθιο"); ok("and comes back with hourly pay", (await get()).intro.startsWith(`Από το ${only} `));
+    await v.page.focus(".hh-pay button"); await v.page.keyboard.press("Enter"); ok("keyboard switches pay", (await v.page.$eval(".hh-pay button", (b) => b.getAttribute("aria-pressed") === "true" && b === document.activeElement))); await payTo("Ωρομίσθιο");
+    for (const y of await years()) { await v.page.select(year, y); const t = await get(); ok(`hourly pay, ${y}: text and bars`, t.intro.startsWith(`Από το ${y} `) && fine(t, "ωρομίσθιο"), t); }
+    await v.page.select(year, "2009");
     const row = "button.hh-row", tip = (n) => document.querySelectorAll(".hh-item .tip-box")[n].classList.contains("is-open");
     await v.page.hover(row); ok("a price explains itself on hover", await v.wait(tip, 0));
     ok("both changes and the difference", /Ωρομίσθιο.*%.*Διαφορά [+−]?\d+,\d π\.μ\./.test((await v.text(".hh-item .tip-box"))[0]), await v.text(".hh-item .tip-box"));
     await v.page.mouse.move(5, 5); ok("and closes", await v.wait(() => !document.querySelector(".hh-item .is-open")));
-    await v.page.focus(".pick select"); await v.page.keyboard.press("Tab"); ok("on keyboard focus", await v.wait(tip, 0));
+    await v.page.focus(year); await v.page.keyboard.press("Tab"); ok("on keyboard focus", await v.wait(tip, 0));
     await v.page.keyboard.press("Escape"); ok("Escape closes it", await v.wait(() => !document.querySelector(".hh-item .is-open")));
     await v.done();
     const m = await visit("households/", 390, true);
@@ -134,8 +151,9 @@ const checks = {
     await m.page.tap('button.hh-row[aria-pressed="true"]'); ok("on tap", await m.wait(() => document.querySelector(".hh-item .is-open")));
     await m.done();
     const bad = await visit("households/#base=1999&compare=gold");
-    ok("a year without data is named, not swapped in silence", (await bad.text(".hh [role=status]"))[0]?.includes("2021") && (await bad.text(".hh .lede"))[0].startsWith("Από το 2021"));
+    ok("a year without data is named, not swapped in silence", (await bad.text(".hh [role=status]"))[0]?.includes("1999") && (await bad.text(".hh .lede"))[0].startsWith("Από το 2009"));
     await bad.done();
+    for (const [link, y] of [["#base=2015&compare=food", 2015], ["#compare=food", 2021]]) { const o = await visit(`households/${link}`), t = (await o.text(".hh .lede"))[0]; ok(`${link}: a first link still means hourly pay`, t.startsWith(`Από το ${y} `) && t.includes("ωρομίσθιο"), t); await o.done(); }
   },
   async recession() {
     const v = await visit("recession/");

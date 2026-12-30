@@ -66,6 +66,12 @@ def permits():
             from_eurostat("sts_cobp_m", geo, indic_bt="BPRM_DW", cpa2_1="CPA_F41001_X_410014", unit="PCH_PRE", s_adj="SCA")))
 
 
+def gdp_per_capita():
+    """The short table that Eurostat publishes for the same index. It must be the same number."""
+    yield "gdp_per_capita_pps EL against tec00114", lambda: (
+        stored("gdp_per_capita_pps", "original", "EL"), from_eurostat("tec00114", "EL", indic_ppp="VI_PPS_EU27_2020_HAB", ppp_cat18="GDP"))
+
+
 def confidence():
     for area, geo in (("EL", "EL"), ("EA", "EA21")):
         yield (f"consumer_confidence {area} second dataset", lambda area=area, geo=geo: (
@@ -213,7 +219,7 @@ CHECKS = [
     *published("wages", "yoy_pct", "PCH_SM", "CA"), *published("wages", "qoq_pct", "PCH_PRE", "SCA"), *house_prices(), *tourism(),
     *wages_other_countries(), *other_countries("house_prices", "RCH_A", None),
     *household_costs(), *household_accounts(), *current_account(), *spread(),
-    *permits(), *confidence(), *deposit_rate(),
+    *permits(), *gdp_per_capita(), *confidence(), *deposit_rate(),
     *second_source("unemployment_rate", "EL", "LFSI", "M.GR.S.UNEHRT.TOTAL0.15_74.T"),
     *second_source("youth_unemployment_rate", "EL", "LFSI", "M.GR.S.UNEHRT.TOTAL0.15_24.T"),
     *second_source("youth_unemployment_rate", "EA", "LFSI", "M.I10.S.UNEHRT.TOTAL0.15_24.T"),

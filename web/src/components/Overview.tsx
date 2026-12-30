@@ -15,6 +15,15 @@ export const LEADS = ["real_gdp", "unemployment_rate", "hicp_inflation"];
 /** The statements already show growth, unemployment and inflation. The four figures and their order are the owner's choice. */
 export const STRIP = ["real_income", "wages", "house_prices", "government_debt"];
 
+/** Greek GDP growth next to the euro area's, from the rounded figures on the page. Says which is higher, never which is better. */
+export function growthNextTo(el: number, ea: number, f: (v: number) => string): string {
+  const fall = `όπου το ΑΕΠ μειώθηκε κατά ${f(Math.abs(ea))}`;
+  if (el < 0 && ea < 0) return el === ea ? `Ίδια μείωση με την Ευρωζώνη, ${fall}.` : `${el > ea ? "Μικρότερη" : "Μεγαλύτερη"} μείωση από την Ευρωζώνη, ${fall}.`;
+  if (ea < 0) return `Η Ευρωζώνη κατέγραψε μείωση ${f(-ea)}.`;
+  if (el < 0) return ea > 0 ? `Η Ευρωζώνη κατέγραψε αύξηση ${f(ea)}.` : "Στην Ευρωζώνη το πραγματικό ΑΕΠ έμεινε σταθερό.";
+  return `${el === ea ? "Ίδιος ρυθμός με" : `${el > ea ? "Υψηλότερος" : "Χαμηλότερος"} ρυθμός από`} την Ευρωζώνη, όπου η μεταβολή είναι ${f(ea)}.`;
+}
+
 /** One statement per indicator, written by rule from the data. */
 export function statement(id: string) {
   const x = pair(id);
@@ -22,9 +31,9 @@ export function statement(id: string) {
   const { el, ea, f } = x;
   const side = (hi: string, lo: string, eq: string) => (el > ea ? hi : el < ea ? lo : eq);
   const text = id === "real_gdp"
-    ? { head: el >= 0 ? "Η οικονομία μεγαλώνει" : "Η οικονομία συρρικνώνεται", body: `${side("Καλύτερη", "Χειρότερη", "Ίδια")} επίδοση ${side("από", "από", "με")} την Ευρωζώνη, όπου η μεταβολή είναι ${f(ea)}.` }
+    ? { head: el === 0 ? "Το πραγματικό ΑΕΠ παραμένει σταθερό" : `Τόσο ${el > 0 ? "αυξάνεται" : "μειώνεται"} το πραγματικό ΑΕΠ`, body: growthNextTo(el, ea, f) }
     : id === "unemployment_rate"
-      ? { head: "Τόσοι ψάχνουν δουλειά", body: `${side("Πάνω από τον μέσο όρο", "Κάτω από τον μέσο όρο", "Όσο και ο μέσος όρος")} της Ευρωζώνης, που είναι ${f(ea)}.` }
+      ? { head: "Το ποσοστό ανεργίας", body: `${side("Πάνω από τον μέσο όρο", "Κάτω από τον μέσο όρο", "Όσο και ο μέσος όρος")} της Ευρωζώνης, που είναι ${f(ea)}.` }
       : { head: el >= 0 ? "Οι τιμές ανεβαίνουν" : "Οι τιμές πέφτουν", body: `${side("Πιο γρήγορα", "Πιο αργά", "Με τον ίδιο ρυθμό")} ${side("από την", "από την", "με την")} Ευρωζώνη, όπου ο πληθωρισμός είναι ${f(ea)}.` };
   return { ...x, ...text };
 }

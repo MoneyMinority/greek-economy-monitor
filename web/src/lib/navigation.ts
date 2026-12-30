@@ -77,7 +77,10 @@ function apply(view: string, params: Params, known: boolean) {
   if ((!ind && view !== "households") || (!has && !known)) return;
   applied++;
   if (!ind) {
-    put("household-base", params.base ?? null);
+    // The first links had no pay in them: they meant hourly pay, and 2021 where they gave no year.
+    const first = has && !params.pay;
+    put("household-base", params.base ?? (first ? "2021" : null));
+    if (first || params.pay === "hourly" || params.pay === "annual") put("household-pay", first ? "hourly" : params.pay); else drop("household-pay");
     if (params.compare) put("household-cost", params.compare.replaceAll("-", "_")); else drop("household-cost");
     return;
   }

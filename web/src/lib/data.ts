@@ -54,6 +54,7 @@ function countryObservations(f: CountryFile, geo: Geo, view: Transformation): Ob
 function nextPeriod(p: string): string {
   const q = p.match(/^(\d{4})-Q(\d)$/);
   if (q) return q[2] === "4" ? `${+q[1] + 1}-Q1` : `${q[1]}-Q${+q[2] + 1}`;
+  if (/^\d{4}$/.test(p)) return String(+p + 1);
   const [y, m] = p.split("-").map(Number);
   return m === 12 ? `${y + 1}-01` : `${y}-${String(m + 1).padStart(2, "0")}`;
 }
@@ -110,7 +111,8 @@ export const END = time(updatedAt);
 export function clip(s: Point[], years: number, step = false): Point[] {
   if (!years) return s;
   const from = END - years * YEAR;
-  const i = s.findIndex((x) => x.t >= from);
+  // A yearly value belongs to the whole year, so ten years are ten values.
+  const i = s.findIndex((x) => (/^\d{4}$/.test(x.p) ? Date.UTC(+x.p + 1, 0, 1) > from : x.t >= from));
   if (step) {
     const before = s.filter((x) => x.t < from).at(-1);
     return [...(before ? [{ ...before, t: from }] : []), ...(i < 0 ? [] : s.slice(i))];

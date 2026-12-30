@@ -37,6 +37,7 @@ const DASH = "–\u2060"; // browsers would still break after the dash without t
  * readers know which months "Q3" covers.
  */
 export function period(p: string, long = false): string {
+  if (/^\d{4}$/.test(p)) return p;
   const q = p.match(/^(\d{4})-Q(\d)$/);
   if (q) { const names = long ? FULL : SHORT, first = (+q[2] - 1) * 3; return [names[first], long ? "έως" : DASH, names[first + 2], q[1]].join(long ? " " : NB); }
   const [y, m, d] = p.split("-");
@@ -60,9 +61,10 @@ export function time(p: string): number {
   const q = p.match(/^(\d{4})-Q(\d)$/);
   if (q) return Date.UTC(+q[1], (+q[2] - 1) * 3, 1);
   const [y, m, d] = p.split("-").map(Number);
-  return Date.UTC(y, m - 1, d || 1);
+  return Date.UTC(y, (m || 1) - 1, d || 1);
 }
 
-export const lowerFirst = (s: string) => s.charAt(0).toLowerCase() + s.slice(1);
+/** Leaves abbreviations such as "ΕΕ" alone. */
+export const lowerFirst = (s: string) => (/^\p{Lu}{2}/u.test(s) ? s : s.charAt(0).toLowerCase() + s.slice(1));
 export const normalize = (s: string) =>
   s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/ς/g, "σ");

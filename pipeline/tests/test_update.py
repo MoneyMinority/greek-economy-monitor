@@ -62,7 +62,7 @@ def test_overdue_depends_on_the_release_schedule(run):
 
 def test_registry_is_consistent():
     inds = json.loads((u.Path(__file__).parents[2] / "registry/indicators.json").read_text(encoding="utf-8"))["indicators"]
-    assert len({i["id"] for i in inds}) == len(inds) == 22
+    assert len({i["id"] for i in inds}) == len(inds) == 23
     for i in inds:
         assert i["headline"] in i["transformations"]
         if "%" in i["unit"]:  # never a growth rate of a rate

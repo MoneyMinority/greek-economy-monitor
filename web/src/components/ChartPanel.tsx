@@ -5,7 +5,7 @@ import { copyText, saveBlob } from "../lib/save";
 import { DEFAULT_YEARS, RANGES, writeChart } from "../lib/share";
 import { period, value, when } from "../lib/format";
 import { addCountry, chosen, colourKey, FIRST, geoName, MAX_EXTRA, removeCountry, useSlots } from "../lib/countries";
-import { chartView, slug, titleOf, type Indicator } from "../lib/indicators";
+import { chartView, slug, subtitleOf, titleOf, type Indicator } from "../lib/indicators";
 import { href, keepInAddress, useStored } from "../lib/navigation";
 import { ChartCanvas, LoadFailed } from "./ChartCanvas";
 import { RangeStrip } from "./Figures";
@@ -43,7 +43,7 @@ function Panel({ ind, height, heading: Title = "h3", plain }: Props) {
   const slots = useSlots();
   const [extraState, setExtraState] = useState<"ready" | "failed" | null>(countriesLoaded(ind.id) ? "ready" : null);
   // Other countries have no 12-month totals.
-  const offered = spec.view === "rolling_sum_12" ? [] : info(ind.id)!.countries;
+  const offered = spec.view === "rolling_sum_12" ? [] : info(ind.id)!.countries.filter((c) => c !== ind.base);
   const extras = chosen().filter((c) => offered.includes(c));
   useEffect(() => {
     if (!extras.length || countriesLoaded(ind.id) || extraState === "failed") return;
@@ -54,7 +54,7 @@ function Panel({ ind, height, heading: Title = "h3", plain }: Props) {
   const available = ["EL", "EA", ...extras].filter((g) => series(ind.id, g, spec.view).length);
   const [hidden, setHidden] = useStored<Geo[]>(`hidden:${ind.id}`, []);
   const visible = available.filter((g) => !hidden.includes(g)), geos = visible.length ? visible : available;
-  const missing = offered.length ? chosen().filter((c) => !available.includes(c) && (!offered.includes(c) || extraState === "ready")) : [];
+  const missing = offered.length ? chosen().filter((c) => c !== ind.base && !available.includes(c) && (!offered.includes(c) || extraState === "ready")) : [];
   const root = useRef<HTMLElement>(null);
   const uid = useId();
   const input = useMemo<ChartInput>(() => ({ ind, spec, geos, years, window: own ? { from: Date.UTC(own[0], 0, 1), to: Date.UTC(own[1], 11, 31) } : undefined }), [ind, spec, geos.join(), slots, years, own]);
@@ -130,10 +130,10 @@ function Panel({ ind, height, heading: Title = "h3", plain }: Props) {
     <figure ref={root} className="chart" aria-labelledby={`${uid}-t`}>
       <figcaption className="chart-head">
         <Title id={`${uid}-t`} className="chart-title">{titleOf(ind, spec)}</Title>
-        <p className="chart-sub">{ind.name}, {spec.note}</p>
+        <p className="chart-sub">{subtitleOf(ind, spec)}</p>
       </figcaption>
       <div className="chart-controls">
-        <Ranges years={more || [1, 3].includes(years) && !own ? RANGES : [5, 10, 20, 0]} value={own ? null : years} onChange={(y) => { setYears(y); setOwn(null); }}>
+        <Ranges years={(more || [1, 3].includes(years) && !own ? RANGES : [5, 10, 20, 0]).filter((y) => y !== 1 || file.frequency !== "A")} value={own ? null : years} onChange={(y) => { setYears(y); setOwn(null); }}>
           {(more || own) && <button type="button" aria-pressed={own != null} onClick={() => setOwn(own ? null : [Math.max(y0, y1 - 10), y1])}>{own && !more ? `${own[0]} έως ${own[1]}` : "Διάστημα"}</button>}
         </Ranges>
         <button type="button" className="more" aria-expanded={more} aria-controls={`${uid}-m`} onClick={() => setMore(!more)}>{more ? "Λιγότερα" : "Περισσότερα"}</button>

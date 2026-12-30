@@ -7,7 +7,7 @@ import { draw, echarts, readTheme } from "../lib/chart";
 import { info, ours, sourceName } from "../lib/data";
 import { drawn, when } from "../lib/format";
 import { geoName } from "../lib/countries";
-import { titleOf } from "../lib/indicators";
+import { subtitleOf, titleOf } from "../lib/indicators";
 import { saveBlob } from "../lib/save";
 
 const SIZES = [
@@ -72,7 +72,7 @@ export function ExportDialog({ input, onClose }: { input: ChartInput; onClose: (
   const ref = useRef<HTMLDialogElement>(null);
   const [size, setSize] = useState(SIZES[0]);
   const [title, setTitle] = useState(titleOf(input.ind, input.spec));
-  const [subtitle, setSubtitle] = useState(`${input.ind.name}, ${input.spec.note}`);
+  const [subtitle, setSubtitle] = useState(subtitleOf(input.ind, input.spec));
   const hasNotes = Boolean(input.ind.notes?.length) && input.spec === input.ind.views[0] && input.geos.includes("EL");
   const [notes, setNotes] = useState(!input.window && (input.years === 0 || input.years === 20));
   const [src, setSrc] = useState("");

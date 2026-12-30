@@ -22,6 +22,6 @@ fetch -> validate -> store raw -> transform -> data/processed/*.json
 - **Revisions**: each run compares new values with the stored ones and logs changes to `data/revisions/`.
 - **Deployment** is a separate workflow (`publish.yml`). It publishes new data after a successful update, and new website code only from the commit in `.github/website-version`.
 
-- **Frontend**: reads the calculated fields from `data/processed` and `data/status.json` at build time and does not recalculate them. The one exception is the base year of the households page, which the reader picks. New data needs a new `npm run build`. A new indicator also needs an entry in `web/src/lib/indicators.ts`; `npm test` in `web/` checks the match.
+- **Frontend**: reads the calculated fields from `data/processed` and `data/status.json` at build time and does not recalculate them. The one exception is the wages and prices section of the households page: the reader picks the pay and the base year, so the page calculates the changes and what pay can buy. New data needs a new `npm run build`. A new indicator also needs an entry in `web/src/lib/indicators.ts`; `npm test` in `web/` checks the match.
 
 Built so far: the pipeline (Phase 2) and the website (Phase 3, awaiting review). The daily workflow (Phase 6) runs on GitHub.
