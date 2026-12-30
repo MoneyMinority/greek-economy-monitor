@@ -1,10 +1,10 @@
 /** Households: what rose more, pay or prices, then income and saving. The base year is the reader's choice. */
-import { useEffect, useId, useMemo, useRef } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { judgePrices, marks } from "../lib/comparison";
 import type { ChartInput } from "../lib/chart-data";
 import { info, lastPoint, markText, series } from "../lib/data";
 import { figure, num, period, signed } from "../lib/format";
-import { bases, changeSince, COSTS, costs, DEFAULT_PAY, defaultBase, HARDSHIPS, hardship, history, KNOWN_BASES, lastPeriod, line, LIVING, opening, PAY, PAYS, type Cost, type Pay } from "../lib/households";
+import { byYear, bases, changeSince, COSTS, costs, DEFAULT_PAY, defaultBase, HARDSHIPS, hardship, history, KNOWN_BASES, lastPeriod, line, LIVING, opening, PAY, PAYS, type Cost, type Pay } from "../lib/households";
 import { geoName } from "../lib/countries";
 import { byId, slug } from "../lib/indicators";
 import { href, keepInAddress, useStored } from "../lib/navigation";
@@ -109,11 +109,22 @@ function WagesAndPrices() {
     const ind = byId("wages"), spec = ind.views.find((v) => v.view === "index_100")!;
     return { ind, spec, geos: [], years: 0, lines: [{ geo: "EL", name: payName, pts: line(series, base, end) }, { geo: "other", name: chosen.name, pts: line(chosen.id, base, end) }], since: base };
   }, [chosen, base, series, payName, end]);
+  const frames = useMemo(() => byYear(series, base, end), [series, base, end]);
+  const [year, setYear] = useState<string | null>(null);
+  // One step per year, then the page as it was. Another choice ends it.
+  useEffect(() => setYear(null), [series, base, end]);
+  useEffect(() => {
+    if (!year) return;
+    const next = setTimeout(() => setYear(frames[frames.indexOf(year) + 1] ?? null), frames.length > 8 ? 650 : 950);
+    return () => clearTimeout(next);
+  }, [year, frames]);
   const wages = changeSince(series, base, end), prices = changeSince("prices", base, end);
   if (!costs || wages == null || prices == null) return <div className="state">Η σύγκριση μισθών και τιμών δεν είναι διαθέσιμη.</div>;
   const paySource = pay === "annual" ? costs.full_time_pay?.source : costs.sources.wages, change = (id: Cost) => changeSince(id, base, end)!;
+  // What the rows show: the newest values, or those of the year that is playing.
+  const now = (id: Cost) => (year ? changeSince(id, base, year) : null) ?? change(id), pays = (year ? changeSince(series, base, year) : null) ?? wages;
   const rows = [...known].sort((a, b) => change(b.id) - change(a.id));
-  const low = Math.min(0, wages, ...rows.map((r) => change(r.id))), high = Math.max(0, wages, ...rows.map((r) => change(r.id)));
+  const low = Math.min(0, wages, ...rows.map((r) => change(r.id)), ...(year ? frames.flatMap((y) => [changeSince(series, base, y) ?? 0, ...rows.map((r) => changeSince(r.id, base, y) ?? 0)]) : [])), high = Math.max(0, wages, ...rows.map((r) => change(r.id)), ...(year ? frames.flatMap((y) => [changeSince(series, base, y) ?? 0, ...rows.map((r) => changeSince(r.id, base, y) ?? 0)]) : []));
   const at = (v: number) => ((v - low) / (high - low || 1)) * 100;
   const bar = (v: number) => ({ left: `${at(Math.min(0, v))}%`, width: `${at(Math.max(0, v)) - at(Math.min(0, v))}%` });
   const used = [...new Map([paySource, costs.sources[chosen.id]].flatMap((s) => (s ? [[s.label_el, s] as const] : []))).values()];
@@ -132,16 +143,21 @@ function WagesAndPrices() {
         </select></span></p>
         <p className="hh-note">Αφετηρία: μέσος όρος του {base}. Τελευταία στοιχεία: {period(end)}.</p>
       </div>
+      {frames.length > 1 && <div className="hh-play">
+        <button type="button" onClick={(e) => { setYear(year ? null : frames[0]); if (!year && innerWidth <= 700) e.currentTarget.scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); }}><i className={year ? "is-stop" : ""} aria-hidden="true" />{year ? "Σταμάτημα" : "Δες το χρονιά χρονιά"}</button>
+        <span className="hh-year" aria-hidden="true">{year && <><b>{year}</b><span><i style={{ width: `${((frames.indexOf(year) + 1) / frames.length) * 100}%` }} /></span></>}</span>
+      </div>}
       {asked && asked !== base && <p className="hh-note" role="status">Με αφετηρία το {asked} δεν υπάρχουν συγκρίσιμα στοιχεία. Δείχνουμε το {base}.</p>}
-      <div className="hh-rows">
-        <div className="hh-row hh-wages"><span className="hh-name">{payName}<small>{note}</small></span><span className="hh-plot" aria-hidden="true"><i style={bar(wages)} />{low < 0 && <s style={{ left: `${at(0)}%` }} />}</span><b>{signed(wages, 1)}%</b></div>
+      <div className={year ? "hh-rows is-playing" : "hh-rows"}>
+        <div className="hh-row hh-wages"><span className="hh-name">{payName}<small>{note}</small></span><span className="hh-plot" aria-hidden="true"><i style={bar(pays)} />{low < 0 && <s style={{ left: `${at(0)}%` }} />}</span><b>{signed(pays, 1)}%</b></div>
         <div role="group" aria-label="Διάλεξε τι θα συγκριθεί με τον μισθό">
           {rows.map((r) => (
-            <CostRow key={r.id} cost={r} price={change(r.id)} wage={wages} payName={payName} base={base} at={at} on={r.id === chosen.id} pick={() => { clicked.current = true; pick(r.id); }} />
+            <CostRow key={r.id} cost={r} price={now(r.id)} wage={pays} payName={payName} base={base} at={at} on={r.id === chosen.id} pick={() => { clicked.current = true; pick(r.id); }} />
           ))}
           {unknown.map((r) => <button key={r.id} type="button" className="hh-row" disabled><span className="hh-name">{r.name}<small>χωρίς πλήρη στοιχεία για το {base}</small></span><span className="hh-plot" /><b>–</b></button>)}
         </div>
       </div>
+      <Yours base={base} end={end} prices={prices} />
       <figure ref={chart} className="main-chart hh-chart">
         <figcaption>
           <div><h3>{payName} και {chosen.name.toLocaleLowerCase("el")}</h3><p>Ελλάδα, δείκτης, {pay === "annual" ? "" : "μέσος όρος "}{base}{"\u00a0=\u00a0100"}</p></div>
@@ -158,6 +174,20 @@ function WagesAndPrices() {
   );
 }
 
+/** The reader's own pay: what it takes to buy the same after general inflation. Nothing is stored or sent. */
+function Yours({ base, end, prices }: { base: string; end: string; prices: number }) {
+  const [text, setText] = useState("1000"), id = useId(), v = Number(text.replace(/[.\s€]/g, "").replace(",", "."));
+  const ok = v > 0 && v < 1e6;
+  return (
+    <div className="yours">
+      <h3>Δοκίμασέ το με τον δικό σου μισθό</h3>
+      <p><label htmlFor={id}>Αν το {base} έπαιρνες</label> <span className="yours-in"><input id={id} inputMode="numeric" autoComplete="off" maxLength={8} value={text} onChange={(e) => setText(e.target.value)} />€</span> καθαρά τον μήνα,</p>
+      <p aria-live="polite">θα χρειαζόσουν <strong>{ok ? `${num(Math.round(v * (1 + prices / 100)), 0)} €` : "–"}</strong> για να αγοράζεις τα ίδια {end.length === 4 ? "το" : "το διάστημα"} {period(end)}.</p>
+      <p className="hh-note">Υπολογισμός με τον γενικό πληθωρισμό. Το ποσό μένει στη συσκευή σου.</p>
+    </div>
+  );
+}
+
 /** One price. The difference from pay is coloured on the bar, and written in full on hover, focus or tap. */
 function CostRow({ cost, price, wage, payName, base, at, on, pick }: { cost: (typeof COSTS)[number]; price: number; wage: number; payName: string; base: string; at: (v: number) => number; on: boolean; pick: () => void }) {
   const id = useId(), { anchor, box, open, show, hide, later } = usePopover<HTMLButtonElement>(true);
@@ -169,7 +199,7 @@ function CostRow({ cost, price, wage, payName, base, at, on, pick }: { cost: (ty
         onFocus={(e) => { if (e.currentTarget.matches(":focus-visible")) show(); }} onBlur={hide} onClick={() => { pick(); show(); }}>
         <span className="hh-name">{cost.name}<small>{cost.note}</small></span>
         <span className={`hh-plot hh-${judgePrices(price, wage)}`} aria-hidden="true"><i style={span(Math.min(0, price), Math.max(0, price))} />
-          {marks(price, wage).map((m) => <span key={m.from} className={`hh-${m.kind}`} style={span(m.from, m.to)} />)}{at(0) > 0 && <s style={{ left: `${at(0)}%` }} />}<em style={{ left: `${at(wage)}%` }} /></span>
+          {marks(price, wage).map((m) => <span key={m.kind + (m.to <= 0 ? "-" : "+")} className={`hh-${m.kind}`} style={span(m.from, m.to)} />)}{at(0) > 0 && <s style={{ left: `${at(0)}%` }} />}<em style={{ left: `${at(wage)}%` }} /></span>
         <b>{signed(price, 1)}%</b>
       </button>
       <span ref={box} id={id} role="tooltip" popover="manual" className={`tip-box hh-tip${open ? " is-open" : ""}`}>

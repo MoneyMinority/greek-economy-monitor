@@ -16,13 +16,15 @@ const HEIGHT = 250;
 const available = INDICATORS.filter((i) => info(i.id)).length;
 /** Name of the tab. The number follows the data. */
 export const CHARTS_NAME = `${available} Δείκτες`;
+/** On a phone the charts are some seventeen screens, so there the page opens with the table. */
+const phone = () => typeof matchMedia === "function" && matchMedia("(max-width: 700px)").matches;
 const VIEWS = [["charts", "Διαγράμματα"], ["table", "Πίνακας"]] as const;
 export function Charts() {
-  const [years, setYears] = useStored("charts-years", 10), [picked, setView] = useStored<string>("charts-view", "charts"), table = picked === "table";
+  const [years, setYears] = useStored("charts-years", 10), [picked, setView] = useStored<string>("charts-view", phone() ? "table" : "charts"), table = picked === "table";
   const [query, setQuery] = useStored("query", ""), [group, setGroup] = useStored("group", "");
   const slots = useSlots(), countries = table ? chosen() : [];
   useEffect(() => {
-    keepInAddress("charts", { ...(table ? { view: "table" } : {}), ...(group ? { category: group } : {}), ...(countries.length ? { countries: ["EL", "EA", ...countries].join(",") } : {}) });
+    keepInAddress("charts", { ...(table !== phone() ? { view: table ? "table" : "charts" } : {}), ...(group ? { category: group } : {}), ...(countries.length ? { countries: ["EL", "EA", ...countries].join(",") } : {}) });
   }, [table, group, slots]);
   const q = normalize(query.trim());
   const match = (i: Indicator) => inCategory(i, group) && (!q || normalize(`${i.name} ${i.short} ${i.aliases}`).includes(q));

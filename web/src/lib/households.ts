@@ -39,6 +39,8 @@ export function changeSince(id: Series, base: string, end = costs?.period ?? "")
   const [now, then] = isYear(end) ? [yearly(id, end), yearly(id, base)] : [at(id, end), yearAverage(id, base)];
   return now == null || then == null ? null : (now / then - 1) * 100;
 }
+/** The years after the base in which pay and prices both have a whole-year value, up to `end`, for showing the change year by year. */
+export const byYear = (pay: Series, base: string, end: string): string[] => [...new Set(costs?.periods.map((p) => p.slice(0, 4)))].filter((y) => y > base && y <= end.slice(0, 4) && [pay, ...COSTS.map((c) => c.id)].every((id) => changeSince(id, base, end) == null || changeSince(id, base, y) != null));
 /** The series with the average of the base year at 100, by quarter, or by year when `end` is a year. */
 export function line(id: Series, base: string, end = costs?.period ?? ""): Point[] {
   const then = isYear(end) ? yearly(id, base) : yearAverage(id, base);

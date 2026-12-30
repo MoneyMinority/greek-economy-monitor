@@ -126,7 +126,7 @@ export function Versus() {
       <Dumbbell name={name} rows={rows} />
       <div className="main-foot">
         <p>Πηγή: Eurostat. Κάθε γραμμή έχει τη δική της περίοδο και μέτρηση.</p>
-        <a className="explore" href={href("charts", ea ? { view: "charts" } : { view: "table", countries: `EL,EA,${other}` })}>Σύγκρινε περισσότερους δείκτες →</a>
+        <a className="explore" href={href("charts", ea ? {} : { view: "table", countries: `EL,EA,${other}` })}>Σύγκρινε περισσότερους δείκτες →</a>
       </div>
     </section>
   );

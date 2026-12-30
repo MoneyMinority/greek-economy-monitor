@@ -255,3 +255,25 @@ button.hh-row .hh-name { padding-left: 26px; } button.hh-row .hh-name::before { 
   .filters { grid-template-columns: 1fr; gap: 10px; } .charts-find .filters { margin-top: 14px; } .charts-bar { margin-top: 14px; gap: 10px; }
   .end-note { margin-top: 18px; line-height: 1.6; } .end-links { display: block; margin-top: 12px; font-size: 15px; } .end-links a { display: inline-block; padding-block: 8px; }
 }
+
+/* Proposal: explanations at 14 px, and on phones the debt charts beside their figures. */
+.fig { grid-row: span 4; }
+.overview .fig-note, .overview .main-foot, .overview .mfig-values > span > span, .overview .db-name small, .overview .conv-row h3 small, .households .main-foot { font-size: 14px; }
+@container page (max-width: 700px) {
+  .overview .strip-3 .fig { grid-template: "name value" "what when" / minmax(0, 1fr) auto; }
+  .minis-3 { gap: 0; } .minis-3 .mfig { display: grid; grid-row: auto; grid-template: "n c" auto "t c" auto "v c" 1fr / minmax(0, 1fr) 150px; column-gap: 16px; padding-block: 20px; border-bottom: 1px solid var(--line); }
+  .minis-3 .mfig h3 { grid-area: n; } .minis-3 .fig-note { grid-area: t; } .minis-3 .mfig-values { grid-area: v; margin-top: 8px; } .minis-3 .mfig-canvas { grid-area: c; margin-top: 0; height: 120px; }
+}
+
+/* Motion that shows something: a new country moves the dots, a new year or base moves the bars. */
+.db-line, .db-plot > .dot { transition: left .6s cubic-bezier(.3, .7, .2, 1), width .6s cubic-bezier(.3, .7, .2, 1); }
+.hh-plot i, .hh-plot span, .hh-plot em { transition: left .5s ease-out, width .5s ease-out; } .is-playing .hh-plot i, .is-playing .hh-plot span, .is-playing .hh-plot em { transition: left .65s linear, width .65s linear; }
+@media (prefers-reduced-motion: reduce) { .db-line, .db-plot > .dot, .page .hh-plot i, .page .hh-plot span, .page .hh-plot em { transition: none; } }
+.hh-play { display: flex; align-items: center; justify-content: space-between; gap: 24px; min-height: 52px; margin-top: 14px; }
+.page .hh-play button { scroll-margin-top: 64px; display: inline-flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 18px 0 16px; background: var(--geo-el); color: #fff; border: 0; border-radius: var(--radius); font-size: 15px; font-weight: 600; } .page .hh-play button:hover { background: #004f72; }
+.hh-play button i { width: 0; height: 0; border: solid transparent; border-width: 6px 0 6px 10px; border-left-color: currentColor; } .hh-play button .is-stop { width: 10px; height: 10px; border: 0; background: currentColor; }
+.hh-year { display: flex; align-items: center; gap: 16px; } .hh-year b { font: 600 44px/1 var(--font-serif); letter-spacing: -.02em; font-variant-numeric: tabular-nums; } .hh-year span { width: 120px; height: 2px; background: var(--line); } .hh-year span i { display: block; height: 100%; background: var(--dot); transition: width .65s linear; }
+.yours { margin-top: 40px; padding: 24px 28px; background: var(--band); font-size: 19px; line-height: 1.7; } .yours h3 { margin-bottom: 8px; font: 600 24px/1.2 var(--font-serif); letter-spacing: -.01em; } .yours strong { font: 600 32px/1.2 var(--font-serif); color: var(--geo-el); white-space: nowrap; } .yours .hh-note { margin-top: 6px; color: #435865; }
+.yours-in { white-space: nowrap; } .page .yours-in input { width: 5.2em; height: 44px; margin: 0 6px; padding: 0 10px; text-align: right; background: #fff; border: 1px solid var(--axis); border-radius: var(--radius); font-size: 19px; font-weight: 600; font-variant-numeric: tabular-nums; }
+@container page (max-width: 700px) { .yours { padding: 20px 16px; font-size: 17px; } .hh-year span { display: none; } }
+.is-playing .hh-tip { display: none; }
