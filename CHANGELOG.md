@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased, second phase, for the owner's review
+## 2026-12-30, second phase
 
 - Four new indicators, 27 in all: median disposable income (`median_income`), actual individual consumption in PPS (`actual_individual_consumption`), Gini coefficient (`income_inequality`), risk of poverty or social exclusion (`poverty_risk`).
 - Households: five sections. Real or median income by choice, a chart of GDP and consumption per head with EU = 100, Gini and AROPE, and a yearly history behind each of the four difficulties.
@@ -8,9 +8,9 @@
 - Footer: a mail link for errors, with the address of the page filled in.
 - Yearly indicators keep the marks of the source (provisional, estimated, break) and name them under the chart.
 
-## Unreleased, first phase, for the owner's review
+## 2026-12-30, first phase
 
-- Households: yearly or hourly pay, yearly pay since 2009 first. With yearly pay all series are yearly. The opening adds what pay can buy after inflation.
+- Households: yearly or hourly pay, yearly pay first; the comparison still opens at 2021. With yearly pay all series are yearly. The opening adds what pay can buy after inflation.
 - New indicator, the 23rd: GDP per capita in PPS, EU = 100 (`gdp_per_capita_pps`). The pipeline and charts now know yearly data.
 - Overview: the GDP statement says "higher" or "lower" growth, not "better" or "worse"; "Το ποσοστό ανεργίας".
 - Links to the households section name the pay. Older links mean hourly pay, as before.

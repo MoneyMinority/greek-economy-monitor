@@ -250,7 +250,7 @@ describe("households", () => {
     expect(costs!.sources[id].url).toMatch(/^https:/);
   });
   const PAYS: Pay[] = ["annual", "hourly"];
-  it("opens with yearly pay since 2009", () => { expect([DEFAULT_PAY, defaultBase("annual"), defaultBase("hourly")]).toEqual(["annual", "2009", "2009"]); });
+  it("opens with yearly pay since 2021", () => { expect([DEFAULT_PAY, defaultBase("annual"), defaultBase("hourly")]).toEqual(["annual", "2021", "2021"]); });
   it.each(PAYS)("%s: offers whole years only, and the owner's years among them", (pay) => {
     expect(bases(pay)).toEqual(expect.arrayContaining(["2009", "2015", "2019", "2021", "2023"]));
     expect(bases(pay)).not.toContain(lastPeriod(pay).slice(0, 4));

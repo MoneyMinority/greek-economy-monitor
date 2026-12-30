@@ -54,7 +54,7 @@ export const bases = (pay: Pay): string[] => [...new Set(costs?.periods.map((p) 
 /** What the page opens with, by the owner's choice. */
 export const PAYS = (["annual", "hourly"] as const).filter((p) => bases(p).length);
 export const DEFAULT_PAY: Pay = PAYS[0] ?? "hourly";
-export const defaultBase = (pay: Pay): string => (bases(pay).includes("2009") ? "2009" : bases(pay)[0]);
+export const defaultBase = (pay: Pay): string => (bases(pay).includes("2021") ? "2021" : bases(pay)[0]);
 /** Offered first, with the reason that the year is a useful start. */
 export const KNOWN_BASES = [["2009", "Πριν από την κρίση"], ["2015", "Capital controls"], ["2019", "Πριν από την πανδημία"], ["2021", "Πριν από την πληθωριστική έξαρση"], ["2023", ""]];
 
