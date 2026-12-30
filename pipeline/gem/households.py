@@ -135,11 +135,32 @@ def costs(now):
     return build(series, {n: sources[n] for n in ORDER}, now) | {"annual": annual, "full_time_pay": full_time_pay(annual)}
 
 
+def country_codes():
+    """{our code: Eurostat code} of the other EU countries in registry/countries.json."""
+    doc = json.loads((core.ROOT / "registry/countries.json").read_text(encoding="utf-8"))
+    return {c["code"]: c["eurostat_code"] for c in doc["countries"] if c["code"] not in AREAS}
+
+
+def other_countries(name, by_geo, codes, stored):
+    """{country: {year: value}} for the comparison with Greece. A country with a problem keeps its stored values and never stops the file."""
+    out = {}
+    for code, geo in codes.items():
+        obs, old = by_geo.get(geo, []), stored.get(code, {})
+        # A year that the source does not have stays missing; only the newest year is compared.
+        issues = [i for i in check(obs, "A", 0, 100) if not i.startswith("gap")] or compare(list(old.items()), [o[:2] for o in obs])[0]
+        if issues:
+            log.warning("%s %s: %s", name, code, "; ".join(issues))
+        if values := old if issues else {o[0]: o[1] for o in obs}:
+            out[code] = values
+    return out
+
+
 def hardship(now):
     """Share of people in households with each difficulty, by survey year (EU-SILC)."""
-    out = {}
+    out, codes, path = {}, country_codes(), core.ROOT / "data/households/hardship.json"
+    stored = json.loads(path.read_text(encoding="utf-8"))["indicators"] if path.exists() else {}
     for name, (dataset, params) in HARDSHIP.items():
-        parsed = eurostat.parse(eurostat.fetch(dataset, {**params, "rskpovth": "TOTAL", "unit": "PC", "geo": list(AREAS.values())}))
+        parsed = eurostat.parse(eurostat.fetch(dataset, {**params, "rskpovth": "TOTAL", "unit": "PC", "geo": [*AREAS.values(), *codes.values()]}))
         by_geo = {s["dims"]["geo"]: s["obs"] for s in parsed.values()}
         item = {"values": {}, "flags": {}}
         for area, geo in AREAS.items():
@@ -148,6 +169,7 @@ def hardship(now):
             item["values"][area] = {o[0]: o[1] for o in by_geo[geo]}
             if flags := {o[0]: o[2] for o in by_geo[geo] if o[2]}:
                 item["flags"][area] = flags
+        item["countries"] = other_countries(name, by_geo, codes, stored.get(name, {}).get("countries", {}))
         item["source"] = {"label_el": "Eurostat, έρευνα εισοδήματος και συνθηκών διαβίωσης (EU-SILC)",
                           "url": f"https://ec.europa.eu/eurostat/databrowser/view/{dataset}/default/table?lang=en"}
         out[name] = item

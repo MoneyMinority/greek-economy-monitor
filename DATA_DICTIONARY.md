@@ -70,7 +70,7 @@ An observation is `["2026-Q3", 52212.3, "p"]`: period, value, provider flag. Per
 
 ## `data/households/hardship.json`
 
-`year` (newest survey year that all four have for `EL` and `EA`), `indicators[id]`: `values[area][year]` (% of people; a missing year has no key), `flags[area][year]` (Eurostat flags, only where there is one), `source`. Areas `EL`, `EA`, `EU27`.
+`year` (newest survey year that all four have for `EL` and `EA`), `indicators[id]`: `values[area][year]` (% of people; a missing year has no key), `flags[area][year]` (Eurostat flags, only where there is one), `source`. Areas `EL`, `EA`, `EU27`. `countries[code][year]`: the same share for the other EU countries, for the comparison on the overview; a country with a problem keeps its stored values.
 
 ## `data/recession/monitor.json`
 

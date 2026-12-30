@@ -2,7 +2,7 @@
 
 Status: **final direction.** The owner chose version D and its airier layout on 2026-12-29.
 
-Refined on 2026-12-29 for simplicity: fewer elements, everything else one click away. Fifteen changes the owner specified on 2026-12-30 are included below; they wait for the review of the preview.
+Refined on 2026-12-29 for simplicity: fewer elements, everything else one click away.
 
 Code: tokens in `web/src/styles/tokens.css`, shared structure in `components.css`, table, charts and collections in `views.css`, frame, overview and indicator page in `site.css`.
 
@@ -23,10 +23,13 @@ The picture of the economy in 10 seconds, the main developments in 30, depth in 
 1. **Masthead** (120 px with the tabs, phone 102): logo, centred "Data Lab", two links. Only the tabs stay on screen while scrolling. A planned tab has no address in `Page.tsx` and is not shown.
 2. **Lead band** on pale blue, the only large coloured ground. Title, one sentence, then three statements written from the data. They are tabs: the chosen one is white, carries the brand line and opens into the chart below.
 3. **Main chart** with its whole history and event notes. No controls, only a link to the indicator.
-4. **Four figures**, chosen by the owner: real disposable income, hourly pay, house prices, debt. One row, two by two on tablets and phones. The whole figure is one link with a small arrow; only the explanation of the change lies above it.
-5. **Greece and the euro area** (`Versus.tsx`): six rows chosen by the owner (GDP, unemployment, inflation, real income, saving, current account) on one scale, filled and hollow dot, the newest period that both have. The country in the title is a select, so another country can replace the euro area when it has values in at least two rows. A row without a comparable value stays and says so. How to read it is behind the ⓘ next to the title. A name opens its indicator, a dot shows the exact difference.
-6. **Table** of all indicators: name with unit and period, value, sparkline. The chart opens under its row.
-7. Slim footer: MarketShots, date of the last update, methodology.
+4. **Five topics**, each with a title, a hairline above and a last line: source on the left, one text link to the tab with more on the right. The owner chose the topics, their order and every figure; no number appears twice.
+   - *Households*: four figures, then yearly pay next to prices and what pay can buy, both from 2009 (`PAY_BASE`; the households tab opens at a year of its own).
+   - *Distance from Europe*: GDP per head and actual consumption per head in PPS as two bars that start at zero, with a line at the EU average of 100.
+   - *Greece and the euro area* (`Versus.tsx`): five rows on one scale, filled and hollow dot, the newest period that both have. The country in the title is a select; it lists countries with values in at least two rows. A row without a comparable value stays and says "Μη διαθέσιμο". When two dots almost meet, the hollow one becomes a ring around the other; neither moves. How to read it is behind the ⓘ. The dot or the line shows the exact difference.
+   - *Debt, financing and external balance*: three figures with their last ten years.
+   - *Leading indicators*: three figures and a sentence that they are not a forecast. No scores.
+5. Slim footer: MarketShots, date of the last update, methodology.
 
 The owner chose this top half over a denser white version with figures, ranges and explanations in the first screen. **Before adding an element, remove one**, or put it behind "Περισσότερα", in an explanation (`Tip.tsx`) or a closed section. Section gap 80 px (phone 56), content width 1200 px.
 
@@ -34,13 +37,13 @@ The owner chose this top half over a denser white version with figures, ranges a
 
 ### Other views
 
-- **"27 Δείκτες"** (`Charts.tsx`, the number follows the data): every indicator as a small chart, two per row, by topic, with one range and one topic filter for all of them (`CategorySelect.tsx`, shared with the table). A click anywhere on a chart opens the indicator.
+- **"27 Δείκτες"** (`Charts.tsx`, the number follows the data): every indicator by topic, as small charts, two per row, with one range for all of them, or as the table. "Διαγράμματα" comes first. Search and topic filter (`CategorySelect.tsx`) hold for both. Besides the topics the filter has the set that the debt section of the overview links to (`PRESETS`). A click anywhere on a chart opens the indicator; a row opens its chart below it.
 - **"Νοικοκυριά"** (`Households.tsx`): one row per price with its rise since the base year, longest first, and a vertical line at the change of pay. Two small buttons above the text, like those of the time ranges, choose yearly (default) or hourly pay for the whole section. A row is a button: the chosen price is drawn next to pay in the chart below. Then four more sections: income (two small buttons choose real income per head or the median, never both on one axis) next to saving; GDP and consumption per head for Greece on one scale with EU = 100, where the colours stand for indicators, so the second line is green (`--geo-c1`) and not the amber of the euro area; Gini and AROPE side by side; four yearly shares of the population next to the euro area (`Dumbbell`, shared with the overview), whose rows open a history below them, one at a time. One closed explanation at the end. The shares count people, not households, and the page does not present the 2025 jump in "Έκτακτο έξοδο" as a trend, because the source gives no reason for it. The base year is one select in the line above the rows: the owner's five years with their reason, then every other whole year. It moves the text, rows, line and chart. The opening is one paragraph written by rule: pay, prices and what pay can buy, with only the three figures in bold and no colour. A thin grey line marks zero when something fell. Yearly and hourly pay can point in different directions, so a closed section under the chart shows both over the same years. Prices use the neutral `--other` (`#7B8A93`), because the blue is Greece's pay and amber is the euro area.
 - **"Κίνδυνος ύφεσης"** (`Risk.tsx`): 14 rows in three groups by kind, all open. The groups are for reading; they rank nothing and predict nothing.
 - **Indicator** (`Detail.tsx`), in this order: name, value, period, difference, euro area, chart, "Τι σημαίνει αυτός ο δείκτης;" (closed; also holds the estimated next release, adjustment and last check). Related indicators at the end.
 - **Μεθοδολογία** (`Method.tsx`): short questions, closed except the first. The formulas are a table, stacked on phones; the list of changes comes last. The other views only link to it.
 
-**Going back** restores scroll position, search, category, opened rows and ranges. The back link returns to the collection the reader came from; after a shared link it opens the table.
+**Going back** restores scroll position, search, category, opened rows and ranges. The back link returns to the collection the reader came from; after a shared link it goes to "27 Δείκτες".
 
 ## 3. Colour
 
@@ -106,7 +109,9 @@ Numbers go through `web/src/lib/format.ts`: `1.234,5`, `7,7%`, `−1,5%` with a 
 
 **Explanation** (`Tip.tsx`): opens on hover, keyboard focus or tap, closes with Escape. In the top layer, so nothing cuts it.
 
-**Four figures** (`Figure` in `Overview.tsx`): name with the link, unit, value, difference, period.
+**Figures** (`Figure` in `Overview.tsx`): name with the link, what the number counts, value, difference, period. The whole figure is one link; only the explanation of the difference lies above it.
+
+**Small charts of the overview** (`mini` in `lib/chart.ts`): one or two lines, first and last date only, the zero line or the dashed 100, the tooltip of the other charts. Drawn when they come near the screen.
 
 **Table** (`IndicatorTable.tsx`): name with unit and period, latest value, sparkline (10 years), open button. The difference sits on the indicator page and opens both values with their periods and, for rates of change, says whether the rise or fall continues more slowly. The previous value and the place in the 20-year range are in the opened row. Sticky header, several rows can be open, the chart opens directly under its row. Search ignores accents and knows common words such as "ακρίβεια".
 
@@ -143,7 +148,7 @@ Numbers go through `web/src/lib/format.ts`: `1.234,5`, `7,7%`, `−1,5%` with a 
 
 ## 8. Responsive
 
-- Above 700 px: full table, three statements and four figures in a row. Between 701 and 1100 px ranges use short names (`10Ε`).
+- Above 700 px: full table, three statements and the figures of a topic in a row. Between 701 and 1100 px ranges use short names (`10Ε`).
 - Up to 700 px: own layout. The tabs use short names ("Δείκτες", "Ύφεση") so that all four fit from 320 px; screen readers get the full ones. Statements stack, figures in two columns; each table row is name and value; the chart is full width; end labels move into the legend; controls are 44 px high.
 
 ## 9. Accessibility

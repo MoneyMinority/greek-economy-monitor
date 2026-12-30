@@ -5,7 +5,7 @@ import * as echarts from "echarts/core";
 import { CanvasRenderer } from "echarts/renderers";
 import { chartSeries, spikeLimit, type ChartInput } from "./chart-data";
 import { END, type Geo } from "./data";
-import { drawn, num, period, value, when, signed } from "./format";
+import { drawn, endMonth, num, period, value, when, signed } from "./format";
 import { chosen, colourKey, geoName } from "./countries";
 
 echarts.use([LineChart, GridComponent, MarkAreaComponent, MarkLineComponent, GraphicComponent, TooltipComponent, CanvasRenderer]);
@@ -19,6 +19,10 @@ export function readTheme(el: Element): Theme {
     geo: Object.fromEntries([["EL", v("--geo-el")], ["EA", v("--geo-ea")], ["other", v("--other")], ["second", v("--geo-c1")], ...chosen().map((c) => [c, v(`--geo-${colourKey(c).toLowerCase()}`)])]) };
 }
 
+/** A small chart has no room for its explanation, so that opens above it and stays inside its width. */
+const above = (at: number[], _p: unknown, _d: unknown, _r: unknown, size: { contentSize: number[]; viewSize: number[] }) =>
+  [Math.max(0, Math.min(size.viewSize[0] - size.contentSize[0], at[0] - size.contentSize[0] / 2)), 6 - size.contentSize[1]];
+
 /** Space for the names at the ends of the lines. */
 const endRoom = (input: ChartInput) => Math.max(138, ...(input.lines?.map((l) => l.name) ?? input.geos.map(geoName)).map((n) => n.length * 8.6 + 62));
 
@@ -26,7 +30,7 @@ export function buildOption(input: ChartInput, th: Theme, width: number, scale =
   const { ind, spec } = input;
   const stepEnd = Math.min(END, input.window?.to ?? END);
   const data = chartSeries(input);
-  const narrow = width / scale < 560;
+  const mini = Boolean(input.mini), narrow = mini || width / scale < 560;
   const fs = (narrow ? 12 : 13) * scale;
   const spike = spikeLimit(input);
   const labelRoom = (narrow ? 14 : endRoom(input)) * scale;
@@ -45,29 +49,30 @@ export function buildOption(input: ChartInput, th: Theme, width: number, scale =
   const y0 = Math.ceil(new Date(t0).getUTCFullYear() / every) * every;
   const values: number[] = [];
   for (let y = y0; multiYear && Date.UTC(y, 0, 1) <= t0 + span; y += every) if (Date.UTC(y, 0, 1) >= t0) values.push(Date.UTC(y, 0, 1));
-  const years = multiYear ? { customValues: values } : {};
+  const years = mini ? { customValues: [t0, t0 + span] } : multiYear ? { customValues: values } : {};
 
   return {
     animation: false,
     textStyle: { fontFamily: th.font },
-    grid: { left: th.inside ? 0 : 4 * scale, right: labelRoom, top: 14 * scale, bottom: 6 * scale, containLabel: !th.inside, ...(th.inside ? { top: 26 * scale, bottom: 30 * scale } : {}) },
+    grid: { left: th.inside ? 0 : 4 * scale, right: labelRoom, top: 14 * scale, bottom: 6 * scale, containLabel: !th.inside, ...(th.inside ? { top: (mini ? 20 : 26) * scale, bottom: (mini ? 26 : 30) * scale } : {}) },
     xAxis: {
       type: "time", min: lead ? t0 - lead : undefined, max: ind.step ? stepEnd : undefined,
       axisLine: { onZero: false, lineStyle: { color: th.axis, width: scale } }, axisTick: { show: true, length: 5 * scale, ...years, lineStyle: { color: th.axis } }, splitLine: { show: false },
       splitNumber: narrow ? 4 : 8,
-      axisLabel: { color: th.muted, fontSize: fs, margin: 10 * scale, ...years, hideOverlap: true,
-        formatter: (t: number) => { if (t < t0 - 40 * 864e5) return ""; const d = new Date(t); return multiYear ? String(d.getUTCFullYear()) : period(`${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, "0")}`); } },
+      axisLabel: { color: th.muted, fontSize: fs, margin: 10 * scale, ...years, hideOverlap: true, ...(mini ? { alignMinLabel: "left" as const, alignMaxLabel: "right" as const } : {}),
+        formatter: (t: number) => { if (mini) return endMonth(names.get(t) ?? "");
+          if (t < t0 - 40 * 864e5) return ""; const d = new Date(t); return multiYear ? String(d.getUTCFullYear()) : period(`${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, "0")}`); } },
     },
     yAxis: {
       type: "value", scale: base === null,
       // An indicator measured against an area always shows how far that area is, with room for the name of the line.
-      ...(ind.base && ref ? { max: (v: { max: number }) => (v.max < ref.at + 5 ? ref.at + 10 : null) } : { max: spike?.limit }), splitNumber: narrow ? 4 : 5,
+      ...(ind.base && ref ? { max: (v: { max: number }) => (v.max < ref.at + 5 ? ref.at + 10 : null) } : { max: spike?.limit }), ...(mini && ref?.at === 100 ? { interval: 40, min: (v: { min: number }) => 100 - 40 * Math.ceil((100 - v.min) / 40), max: (v: { max: number }) => 100 + 40 * Math.ceil((v.max - 100) / 40) } : {}), splitNumber: mini ? 2 : narrow ? 4 : 5,
       axisLine: { show: false }, axisTick: { show: false },
       splitLine: { lineStyle: { color: th.grid, width: scale } },
       axisLabel: { color: th.muted, fontSize: fs, ...(th.inside ? { inside: true, margin: 0, verticalAlign: "bottom" as const, padding: [0, 0, 4 * scale, 0] } : {}), formatter: (v: number) => (spec.unit === "percent" ? `${num(v, Number.isInteger(v) ? 0 : 1)}%` : spec.unit === "nights" ? num(v / 1e6, 0) : num(v, Number.isInteger(v) ? 0 : 1)) },
     },
     tooltip: {
-      trigger: "axis", confine: true, backgroundColor: th.surface, borderColor: th.axis, borderWidth: 1, padding: [8, 12],
+      trigger: "axis", confine: !mini, ...(mini ? { position: above } : {}), backgroundColor: th.surface, borderColor: th.axis, borderWidth: 1, padding: [8, 12],
       extraCssText: "box-shadow:none;border-radius:2px;", textStyle: { color: th.ink, fontSize: 13, fontFamily: th.font },
       axisPointer: { type: "line", snap: true, lineStyle: { color: th.muted, width: 1, type: "solid" } },
       formatter: (raw: unknown) => {
@@ -105,7 +110,7 @@ export function buildOption(input: ChartInput, th: Theme, width: number, scale =
       if (ind.step) names.set(stepEnd, last.p);
       return {
         name: s.name ?? geoName(s.geo), type: "line", data: pts, step: ind.step ? "end" : false, connectNulls: false, z: s.geo === "EL" ? 5 : 3,
-        color: th.geo[s.geo], lineStyle: { width: (s.geo === "EL" ? (th.inside ? 3.5 : 2.5) : th.inside ? 2.75 : 2) * scale, cap: "round", join: "round" },
+        color: th.geo[s.geo], lineStyle: { width: (mini ? 2.25 : s.geo === "EL" ? (th.inside ? 3.5 : 2.5) : th.inside ? 2.75 : 2) * scale, cap: "round", join: "round" },
         symbol: "circle", showSymbol: true, itemStyle: { color: th.geo[s.geo], borderColor: th.surface, borderWidth: 1.5 * scale },
         symbolSize: (v: number[]) => (v[0] === end ? 9 * scale : 0), emphasis: { scale: false },
         endLabel: narrow ? undefined : { show: true, distance: 10 * scale, fontSize: fs, color: th.ink, lineHeight: 17 * scale,

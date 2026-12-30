@@ -1,6 +1,6 @@
 /** Wages next to prices in Greece, on one base. The pipeline writes the indices; this file moves them to the base year that the reader picks and works out what pay can buy. */
 import summary from "virtual:data-summary";
-import { toPoints, type Point } from "./data";
+import { info, markText, series, toPoints, type Point } from "./data";
 import { num, period } from "./format";
 import type { Costs, Hardship } from "./types";
 
@@ -64,6 +64,12 @@ export const KNOWN_BASES = [["2009", "Πριν από την κρίση"], ["201
  */
 export const realChange = (pay: number, prices: number): number => ((1 + pay / 100) / (1 + prices / 100) - 1) * 100;
 
+/** Real change of pay since the base year, one value per year, zero in the base year. From the same unrounded series as `line`. */
+export function realLine(pay: Pay, base: string, end = lastPeriod(pay)): Point[] {
+  const prices = new Map(line("prices", base, end).map((p) => [p.p, p.v]));
+  return line(PAY[pay].series, base, end).map((p) => { const x = prices.get(p.p); return { ...p, v: p.v == null || x == null ? null : realChange(p.v - 100, x - 100) }; });
+}
+
 type Words = [up: string, down: string, same: string];
 const way = (v: number) => Math.sign(Number(v.toFixed(1)));
 /** "αυξήθηκε κατά " and "3,0%", never "αυξήθηκε κατά −3%". No figure when the change rounds to zero. */
@@ -88,3 +94,21 @@ export const HARDSHIPS: { id: string; name: string; note: string }[] = [
   { id: "utility_arrears", name: "Λογαριασμοί που καθυστέρησαν", note: "ρεύμα, νερό ή θέρμανση, έστω μία φορά σε 12 μήνες" },
   { id: "housing_overburden", name: "Ακριβή στέγη", note: "παίρνει πάνω από το 40% του εισοδήματος" },
 ];
+
+/** Greece next to the EU average, which is 100: the two series behind the chart on this page and the bars on the overview. The keys pick the colours of the lines. */
+export const LIVING = [{ id: "gdp_per_capita_pps", key: "EL", name: "Κατά κεφαλήν ΑΕΠ" }, { id: "actual_individual_consumption", key: "second", name: "Κατανάλωση (AIC)" }];
+/** Both at the newest year they share. Null when one of them is missing. */
+export function convergence(): { year: string; rows: { id: string; value: number }[]; marks: string; source?: { url: string; dataset?: string } } | null {
+  const all = LIVING.map((l) => new Map(series(l.id, "EL", "original").flatMap((p) => (p.v == null ? [] : [[p.p, p.v] as const]))));
+  const year = [...all[0].keys()].filter((y) => all.every((m) => m.has(y))).at(-1);
+  if (!year) return null;
+  const marks = new Set(LIVING.map((l) => markText(info(l.id)?.marks, (g, y) => g === "EL" && y === year)).filter(Boolean)), f = info(LIVING[0].id);
+  return { year, rows: LIVING.map((l, i) => ({ id: l.id, value: all[i].get(year)! })), marks: [...marks].join(" "), source: f && { url: f.source_url, dataset: f.retrieval.dataset } };
+}
+/** How far a value is from the EU average of 100, from the figure as shown. */
+export function fromAverage(v: number): string {
+  const d = Math.round(v) - 100;
+  return d === 0 ? "Ίσο με τον μέσο όρο της ΕΕ" : `${num(Math.abs(d), 0)}% ${d < 0 ? "κάτω" : "πάνω"} από τον μέσο όρο της ΕΕ`;
+}
+/** End of the scale of the bars: always past 100, and past a value that is higher. */
+export const barEnd = (values: number[]) => Math.max(110, Math.ceil((Math.max(...values) + 5) / 10) * 10);

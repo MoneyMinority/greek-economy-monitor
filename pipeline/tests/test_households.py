@@ -74,10 +74,21 @@ def test_failure_keeps_the_stored_file(tmp_path, monkeypatch):
         assert (tmp_path / "data/households/costs.json").read_bytes() == before
 
 
-def test_hardship_year_needs_greece_and_the_euro_area(monkeypatch):
+def test_a_country_with_a_problem_keeps_its_stored_values():
+    good, codes = [("2024", 10.0, ""), ("2025", 11.0, "")], {"DE": "DE", "IT": "IT", "CY": "CY", "BG": "BG"}
+    fetched = {"DE": good, "IT": [("2025", 130.0, "")], "CY": good[1:]}
+    stored = {"IT": {"2024": 20.0}, "CY": {str(y): 5.0 for y in range(2010, 2026)}}
+    out = h.other_countries("x", fetched, codes, stored)
+    assert out == {"DE": {"2024": 10.0, "2025": 11.0}, "IT": stored["IT"], "CY": stored["CY"]}  # no Bulgaria: nothing is made up
+
+
+def test_hardship_year_needs_greece_and_the_euro_area(monkeypatch, tmp_path):
+    core.write(tmp_path / "registry/countries.json", json.dumps({"countries": [{"code": c, "eurostat_code": c} for c in ("DE", "PT")]}))
+    monkeypatch.setattr(core, "ROOT", tmp_path)
+
     def parse(dataset):
         years = {"EL": ("2023", "2024", "2025"), "EA21": ("2023", "2024") if dataset == "ilc_mdes02" else ("2023", "2024", "2025"),
-                 "EU27_2020": ("2023",)}
+                 "EU27_2020": ("2023",), "DE": ("2023",)}
         return {g: {"dims": {"geo": g}, "obs": [(y, 10.0, "b" if y == "2024" else "") for y in ys]} for g, ys in years.items()}
     monkeypatch.setattr(h.eurostat, "fetch", lambda dataset, _: dataset)
     monkeypatch.setattr(h.eurostat, "parse", parse)
@@ -85,3 +96,4 @@ def test_hardship_year_needs_greece_and_the_euro_area(monkeypatch):
     assert d["year"] == "2024"
     assert d["indicators"]["no_holiday"]["values"]["EA"] == {"2023": 10.0, "2024": 10.0}
     assert d["indicators"]["no_holiday"]["flags"] == {"EL": {"2024": "b"}, "EA": {"2024": "b"}}
+    assert d["indicators"]["no_holiday"]["countries"] == {"DE": {"2023": 10.0}}

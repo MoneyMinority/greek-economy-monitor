@@ -4,7 +4,7 @@ import { judgePrices, marks } from "../lib/comparison";
 import type { ChartInput } from "../lib/chart-data";
 import { info, lastPoint, markText, series } from "../lib/data";
 import { figure, num, period, signed } from "../lib/format";
-import { bases, changeSince, COSTS, costs, DEFAULT_PAY, defaultBase, HARDSHIPS, hardship, history, KNOWN_BASES, lastPeriod, line, opening, PAY, PAYS, type Cost, type Pay } from "../lib/households";
+import { bases, changeSince, COSTS, costs, DEFAULT_PAY, defaultBase, HARDSHIPS, hardship, history, KNOWN_BASES, lastPeriod, line, LIVING, opening, PAY, PAYS, type Cost, type Pay } from "../lib/households";
 import { geoName } from "../lib/countries";
 import { byId, slug } from "../lib/indicators";
 import { href, keepInAddress, useStored } from "../lib/navigation";
@@ -61,7 +61,6 @@ function Income() {
 }
 
 /** Two indicators for Greece on one scale, EU = 100. The colours stand for the indicators, not for countries. */
-const LIVING = [{ id: "gdp_per_capita_pps", key: "EL", name: "Κατά κεφαλήν ΑΕΠ" }, { id: "actual_individual_consumption", key: "second", name: "Κατανάλωση (AIC)" }];
 function Living() {
   const input = useMemo<ChartInput>(() => {
     const ind = byId("gdp_per_capita_pps");
@@ -71,7 +70,7 @@ function Living() {
   if (rows.length < 2) return null;
   const marks = markText(rows[0].f.marks), same = rows[0].f.source_url === rows[1].f.source_url;
   return (
-    <section className="eco-group" aria-labelledby="hh-living">
+    <section className="eco-group" id="living-standards" aria-labelledby="hh-living">
       <h2 id="hh-living">Πώς συγκρίνεται το βιοτικό μας επίπεδο με την Ευρώπη;</h2>
       <p className="lede">Το κατά κεφαλήν ΑΕΠ δείχνει πόσο παράγει μια οικονομία ανά κάτοικο. Η πραγματική ατομική κατανάλωση δείχνει πόσα αγαθά και υπηρεσίες καταναλώνουν οι κάτοικοί της, συμπεριλαμβανομένων όσων παρέχει το κράτος, όπως η υγεία και η εκπαίδευση.</p>
       <figure className="main-chart hh-living">
@@ -217,7 +216,7 @@ function Hardships() {
   });
   const source = rows.length ? indicators[rows[0].id].source : null;
   return source && (
-    <section className="versus" aria-labelledby="hh-hard">
+    <section className="versus" id="hardship" aria-labelledby="hh-hard">
       <h2 id="hh-hard">Πόσοι τα βγάζουν δύσκολα πέρα;</h2>
       <p className="versus-sub">Ποσοστό του πληθυσμού, έρευνα του {year}. Πάτησε σε μια γραμμή για να δεις πώς άλλαξε στον χρόνο.</p>
       <p className="versus-keys" aria-hidden="true"><span><i className="dot dot-EL" />Ελλάδα</span><span><i className="dot dot-EA" />Ευρωζώνη</span></p>

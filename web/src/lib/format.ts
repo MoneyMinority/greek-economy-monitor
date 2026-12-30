@@ -47,6 +47,9 @@ export function period(p: string, long = false): string {
   return [long ? FULL[i] : SHORT[i], y].join(long ? " " : NB);
 }
 
+/** The last month of a period, for the two ends of a small time axis: "2026-Q3" is "Σεπ. 2026". */
+export const endMonth = (p: string) => period(p.replace(/-Q(\d)$/, (_, q) => `-${String(+q * 3).padStart(2, "0")}`));
+
 /** The months a value covers: three for a 3-month average, twelve for a yearly total. A survey is named, because its incomes are of the year before. */
 export function when(p: string, { view, year, survey }: { view: string; year?: boolean; survey?: boolean }, long = false): string {
   if (survey) return `έρευνα${long ? " του " : NB}${p}`;

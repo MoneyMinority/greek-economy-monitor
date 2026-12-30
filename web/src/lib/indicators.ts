@@ -42,6 +42,13 @@ export const GROUPS: { id: string; name: string }[] = [
   { id: "finance", name: "Χρέος και επιτόκια" },
 ];
 
+/** Ready selections across topics, for links from the overview. They leave the topic of every indicator alone. */
+export const PRESETS: { id: string; name: string; ids: string[] }[] = [
+  { id: "debt-external", name: "Χρέος και εξωτερικό ισοζύγιο", ids: ["government_debt", "greek_10y_yield", "bond_spread", "current_account"] },
+];
+export const isCategory = (id: string | undefined): id is string => id != null && [...GROUPS, ...PRESETS].some((c) => c.id === id);
+export const inCategory = (ind: Indicator, category: string) => !category || ind.group === category || Boolean(PRESETS.find((p) => p.id === category)?.ids.includes(ind.id));
+
 /** From the metadata of EU-SILC: the reference period of the survey is its year, that of the incomes the calendar year before. */
 const INCOME_YEAR = "Το έτος είναι αυτό της έρευνας. Τα εισοδήματα αφορούν το προηγούμενο ημερολογιακό έτος.";
 
@@ -71,10 +78,10 @@ export const INDICATORS: Indicator[] = [
     title: "Πόσο υψηλή είναι η ανεργία;", notes: [{ from: "2010-01", to: "2016-12", pick: "max", text: "Κρίση χρέους", side: "right", dy: 0 }],
     aliases: "εργασια",
     views: [pct("original", "Ποσοστό", "% του εργατικού δυναμικού, εποχικά διορθωμένο")] },
-  { id: "youth_unemployment_rate", name: "Ανεργία νέων", short: "Ανεργία νέων", group: "labour", polarity: "down", change: "pp", axis: "zero",
+  { id: "youth_unemployment_rate", name: "Ανεργία νέων", short: "Ανεργία νέων", group: "labour", polarity: "down", comparison: "lower_is_favorable", change: "pp", axis: "zero",
     title: "Πόσο υψηλή είναι η ανεργία των νέων;", aliases: "εργασια κατω 25",
     views: [pct("original", "Ποσοστό", "% του εργατικού δυναμικού κάτω των 25 ετών")] },
-  { id: "employment", name: "Απασχόληση", short: "Απασχόληση", group: "labour", polarity: "up", change: "pp", axis: "zero",
+  { id: "employment", name: "Απασχόληση", short: "Απασχόληση", group: "labour", polarity: "up", comparison: "higher_is_favorable", change: "pp", axis: "zero",
     title: "Αυξάνεται ο αριθμός των εργαζομένων;", aliases: "εργαζομενοι",
     views: [pct("yoy_pct", YOY, "μεταβολή απασχολουμένων σε σχέση με πέρυσι"), { ...INDEX, title: "Πώς εξελίσσεται ο αριθμός των εργαζομένων;" }] },
   { id: "current_account", name: "Ισοζύγιο τρεχουσών συναλλαγών", short: "Ισοζύγιο", counts: "% του ΑΕΠ", group: "activity", polarity: "up", change: "pp", axis: "zero",
@@ -97,7 +104,7 @@ export const INDICATORS: Indicator[] = [
     title: "Πόσο άνισα κατανέμεται το εισόδημα;", subtitle: "Συντελεστής Gini ισοδύναμου διαθέσιμου εισοδήματος, από 0 έως 100", caveat: INCOME_YEAR,
     related: ["median_income", "poverty_risk", "real_income", "actual_individual_consumption"], aliases: "gini τζινι ανισοτητες κατανομη εισοδημα silc",
     views: [{ view: "original", label: "Συντελεστής Gini", unit: "index", decimals: 1, note: "συντελεστής Gini, από 0 έως 100", survey: true }] },
-  { id: "poverty_risk", name: "Κίνδυνος φτώχειας ή κοινωνικού αποκλεισμού", short: "Κίνδυνος φτώχειας", group: "households", polarity: "down", change: "pp", axis: "zero",
+  { id: "poverty_risk", name: "Κίνδυνος φτώχειας ή κοινωνικού αποκλεισμού", short: "Κίνδυνος φτώχειας", group: "households", polarity: "down", comparison: "lower_is_favorable", change: "pp", axis: "zero",
     title: "Πόσοι κινδυνεύουν από φτώχεια ή κοινωνικό αποκλεισμό;", subtitle: "Ποσοστό του πληθυσμού, AROPE",
     caveat: `${INCOME_YEAR} Η σειρά αρχίζει το 2015, με τον ορισμό που ισχύει για τους στόχους της ΕΕ έως το 2030. Δεν ενώνεται με τον παλιότερο ορισμό.`,
     related: ["median_income", "income_inequality", "unemployment_rate", "real_income"], aliases: "arope φτωχεια αποκλεισμος στερηση ανισοτητα silc",
@@ -122,7 +129,7 @@ export const INDICATORS: Indicator[] = [
   { id: "consumer_confidence", name: "Καταναλωτική εμπιστοσύνη", short: "Εμπιστοσύνη", group: "sentiment", polarity: "up", change: "pts", axis: "zero",
     title: "Πόση εμπιστοσύνη έχουν οι καταναλωτές;", aliases: "καταναλωτες",
     views: [{ view: "original", label: "Ισοζύγιο", unit: "points", decimals: 1, note: "ισοζύγιο θετικών και αρνητικών απαντήσεων" }] },
-  { id: "economic_sentiment", name: "Οικονομικό κλίμα", short: "Οικονομικό κλίμα", group: "sentiment", polarity: "up", change: "pts", axis: "free",
+  { id: "economic_sentiment", name: "Οικονομικό κλίμα", short: "Οικονομικό κλίμα", group: "sentiment", polarity: "up", change: "index", axis: "free",
     refLine: { at: 100, label: "Μέσος όρος 100" }, title: "Πώς βλέπουν την οικονομία επιχειρήσεις και καταναλωτές;", aliases: "esi",
     views: [{ view: "original", label: "Δείκτης", unit: "index", decimals: 1, note: "δείκτης, μακροχρόνιος μέσος όρος = 100" }] },
   { id: "government_debt", name: "Δημόσιο χρέος", short: "Δημόσιο χρέος", group: "finance", polarity: "down", change: "pp", axis: "zero",

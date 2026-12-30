@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-30, third phase
+
+- Overview rebuilt: households, distance from the EU average, five new rows against the euro area or a country, debt and external balance, leading indicators. Every section ends with one link.
+- Tabs in the order Επισκόπηση, Νοικοκυριά, 27 Δείκτες, Κίνδυνος ύφεσης.
+- The table of all indicators moved from the overview to `/charts/`, next to the charts, with one search and one topic filter for both. `#indicators` still opens it.
+- `hardship.json` has all EU countries, so that the country select has values for unexpected expenses and housing costs.
+- Links to places inside "Νοικοκυριά": `#living-standards`, `#hardship`. The tab still opens at 2021.
+
 ## 2026-12-30, second phase
 
 - Four new indicators, 27 in all: median disposable income (`median_income`), actual individual consumption in PPS (`actual_individual_consumption`), Gini coefficient (`income_inequality`), risk of poverty or social exclusion (`poverty_risk`).

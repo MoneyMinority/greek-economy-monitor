@@ -1,34 +1,19 @@
 /** All indicators by topic. Rows open in place, more than one at a time. */
 import { Fragment, useId } from "react";
 import { isOverdue, load } from "../lib/data";
-import { figure, lowerFirst, normalize, when } from "../lib/format";
-import { GROUPS, INDICATORS, type Indicator } from "../lib/indicators";
+import { figure, lowerFirst, when } from "../lib/format";
+import type { Indicator } from "../lib/indicators";
 import { useStored } from "../lib/navigation";
-import { CategorySelect } from "./CategorySelect";
 import { ChartPanel } from "./ChartPanel";
 import { headline, Sparkline } from "./Figures";
 
 const COLS = 4;
 
-export function IndicatorTable() {
-  const [query, setQuery] = useStored("query", "");
-  const [group, setGroup] = useStored("group", "");
+/** The rows come from the page, which holds the search and the topic for both of its views. */
+export function IndicatorTable({ groups }: { groups: { id: string; name: string; rows: Indicator[] }[] }) {
   const [open, setOpen] = useStored<string[]>("open-rows", []);
-  const q = normalize(query.trim());
-  const match = (i: Indicator) => (!group || i.group === group) && (!q || normalize(`${i.name} ${i.short} ${i.aliases}`).includes(q));
-  const groups = GROUPS.map((g) => ({ ...g, rows: INDICATORS.filter((i) => i.group === g.id && match(i)) })).filter((g) => g.rows.length);
   return (
-    <section className="indicators" id="indicators" aria-label="Όλοι οι δείκτες">
-      <div className="indicators-head">
-        <h2>Όλοι οι δείκτες</h2>
-        <div className="filters">
-          <label><span className="sr-only">Αναζήτηση δείκτη</span><input type="search" placeholder="Αναζήτηση δείκτη" value={query} onChange={(e) => setQuery(e.target.value)} /></label>
-          <CategorySelect value={group} onChange={setGroup} />
-        </div>
-      </div>
-      {groups.length === 0 ? (
-        <div className="state" role="status"><strong>Δεν βρέθηκε δείκτης.</strong> <button type="button" className="link" onClick={() => { setQuery(""); setGroup(""); }}>Καθαρισμός φίλτρων</button></div>
-      ) : (
+    <section className="indicators" aria-label="Πίνακας δεικτών">
         <table className="itable" role="table">
           <thead role="rowgroup"><tr role="row">
             <th role="columnheader" scope="col" className="c-name">Δείκτης</th><th role="columnheader" scope="col" className="c-num">Τελευταία τιμή</th>
@@ -41,7 +26,6 @@ export function IndicatorTable() {
             </tbody>
           ))}
         </table>
-      )}
     </section>
   );
 }

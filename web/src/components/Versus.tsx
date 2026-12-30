@@ -1,12 +1,12 @@
 /** Greece next to the euro area, or to another country, on one scale. */
 import { useId, useMemo, useRef, useState, type ReactNode } from "react";
-import { judge, TONE_WORDS, type Tone } from "../lib/comparison";
+import { judge, TONE_WORDS, type Interpretation, type Tone } from "../lib/comparison";
 import { FIRST, geoName } from "../lib/countries";
 import { info, series, type Geo } from "../lib/data";
-import { num, signed, value, when } from "../lib/format";
+import { figure, num, signed, value, when } from "../lib/format";
+import { hardship } from "../lib/households";
 import { byId, slug } from "../lib/indicators";
 import { href, useStored } from "../lib/navigation";
-import { longUnit } from "./Figures";
 import { Tip } from "./Tip";
 
 /** Latest period that both have, so the comparison is like for like. */
@@ -26,10 +26,29 @@ export function pair(id: string, other: Geo = "EA") {
   return { ind, spec, p, el: r(el.get(p)!), ea: r(ea.get(p)!), f };
 }
 
-/** The rows and their order are the owner's choice. */
-export const VERSUS = ["real_gdp", "unemployment_rate", "hicp_inflation", "real_income", "household_saving_rate", "current_account"];
+/** The rows and their order are the owner's choice, whatever they say about Greece. The last two come from the households page. */
+export const VERSUS: { id: string; name?: string; note: string; tone?: Interpretation }[] = [
+  { id: "youth_unemployment_rate", note: "% του εργατικού δυναμικού 15\u2060–\u206024 ετών" },
+  { id: "employment", note: "αριθμός απασχολουμένων, σε σχέση με πέρυσι" },
+  { id: "poverty_risk", note: "% του πληθυσμού (AROPE)" },
+  { id: "unexpected_expense", name: "Αδυναμία κάλυψης έκτακτου εξόδου", note: "% του πληθυσμού", tone: "lower_is_favorable" },
+  { id: "housing_overburden", name: "Υπερβολικό κόστος στέγασης", note: "% του πληθυσμού με κόστος πάνω από το 40% του διαθέσιμου εισοδήματος", tone: "lower_is_favorable" },
+];
+const SHARE = byId("poverty_risk").views[0]; // the same unit and survey
+
+/** One row next to an area: the newest period and definition that both have. `other` is null when there is none, and the Greek value stands alone. */
+export function versusRow({ id, name, note, tone }: (typeof VERSUS)[number], geo: Geo): Gap | null {
+  const share = hardship?.indicators[id], ind = share ? undefined : byId(id), spec = ind?.views[0] ?? SHARE;
+  const s = share?.comparison[geo], x = share ? s && { p: s.period, el: s.el, ea: s.other } : pair(id, geo);
+  const h = share ? { period: hardship!.year, value: share.values.EL?.[hardship!.year] } : info(id)?.headline_values.EL;
+  if (!x && h?.value == null) return null;
+  return { id, name: name ?? ind!.name, href: ind ? href(slug(id)) : href("households", "hardship"), el: x ? x.el : h!.value!, other: x ? x.ea : null, decimals: spec.decimals,
+    show: (v) => figure(v, spec), unit: (n) => (Math.abs(n) === 1 ? "ποσοστιαία μονάδα" : "ποσοστιαίες μονάδες"),
+    tone: x ? judge(tone ?? ind?.comparison, x.el, x.ea) : undefined, note: `${note}, ${when(x ? x.p : h!.period, spec)}` };
+}
 /** Countries with a value in at least two rows. The other rows say that there is nothing to compare. */
-export const comparable = () => [...new Set(VERSUS.flatMap((id) => Object.keys(info(id)?.comparison?.values ?? {})))].filter((g) => g !== "EL" && g !== "EA" && VERSUS.filter((id) => pair(id, g)).length > 1)
+export const comparable = () => [...new Set(VERSUS.flatMap(({ id }) => Object.keys(hardship?.indicators[id]?.comparison ?? info(id)?.comparison?.values ?? {})))]
+  .filter((g) => g !== "EL" && g !== "EA" && VERSUS.filter((v) => versusRow(v, g)?.other != null).length > 1)
   .sort((a, b) => (FIRST.indexOf(a) + 1 || 99) - (FIRST.indexOf(b) + 1 || 99) || geoName(a).localeCompare(geoName(b), "el"));
 
 /** One row of the plot. Both values are in percent or percentage points, so all rows can share one axis. */
@@ -50,7 +69,7 @@ export function Dumbbell({ rows, name, detail }: { rows: Gap[]; name: string; /*
         if (r.other == null) return (
           <div className="db-row db-empty" role="row" key={r.id}>
             <span className="db-name" role="rowheader">{r.href ? <a href={r.href}>{r.name}</a> : r.name}<small>{r.note}</small></span>
-            <span className="db-plot" role="cell">Δεν υπάρχουν συγκρίσιμα στοιχεία</span>
+            <span className="db-plot" role="cell">Μη διαθέσιμο</span>
             <span className="db-val" role="cell">{r.show(r.el)}</span><span className="db-val db-ea" role="cell">–</span>
           </div>
         );
@@ -58,7 +77,7 @@ export function Dumbbell({ rows, name, detail }: { rows: Gap[]; name: string; /*
         return (
           <div className={`db-item${open === r.id ? " is-open" : ""}`} role="rowgroup" key={r.id}
             onTransitionEnd={(e) => { if (open === r.id && e.propertyName === "grid-template-rows") e.currentTarget.scrollIntoView({ block: "nearest", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); }}>
-          <div className={`db-row${hover === r.id ? " is-hover" : ""}`} role="row" onPointerEnter={() => setHover(r.id)} onPointerLeave={() => setHover("")}
+          <div className={`db-row${hover === r.id ? " is-hover" : ""}${Math.abs(X(r.el) - X(other)) < 2.5 ? " db-near" : ""}`} role="row" onPointerEnter={() => setHover(r.id)} onPointerLeave={() => setHover("")}
             // On a phone a tap on the line between the dots gives the difference, as on the overview; the rest of the row opens it.
             onClick={detail && ((e) => { if (!(e.nativeEvent as PointerEvent).pointerType?.match(/touch|pen/) || !(e.target as Element).closest(".db-tip")) toggle(r.id); })}>
             <span className="db-name" role="rowheader">{r.href ? <a href={r.href}>{r.name}</a> : detail
@@ -90,18 +109,12 @@ export function Dumbbell({ rows, name, detail }: { rows: Gap[]; name: string; /*
 export function Versus() {
   const [chosen, setOther] = useStored<Geo>("versus", "EA");
   const list = useMemo(comparable, []), other = list.includes(chosen) ? chosen : "EA", name = geoName(other), ea = other === "EA";
-  // A row without a comparable value keeps the Greek one, with its own period.
-  const rows: Gap[] = VERSUS.flatMap((id) => {
-    const x = pair(id, other), ind = byId(id), spec = ind.views[0], h = info(id)?.headline_values.EL;
-    if (!x && !h) return [];
-    return [{ id, name: ind.name, href: href(slug(id)), el: x ? x.el : h!.value, other: x ? x.ea : null, decimals: spec.decimals, show: (v: number) => value(v, spec.unit, spec.decimals), unit: (n: number) => longUnit(ind, n), tone: x ? judge(ind.comparison, x.el, x.ea) : undefined,
-      note: `${ind.counts ? `${ind.counts}, ` : ""}${spec.growth ? "σε σχέση με πέρυσι, " : ""}${when(x ? x.p : h!.period, spec)}` }];
-  });
+  const rows = VERSUS.flatMap((v) => versusRow(v, other) ?? []);
   const option = (g: string) => <option key={g} value={g}>{geoName(g)}</option>;
   const rest = list.filter((g) => !FIRST.includes(g));
   return (
-    <section className={`versus${ea ? "" : " versus-country"}`}>
-      <div className="versus-head"><h2>Ελλάδα και {list.length > 0
+    <section className={`versus${ea ? "" : " versus-country"}`} aria-labelledby="ov-versus">
+      <div className="versus-head"><h2 id="ov-versus">Ελλάδα και {list.length > 0
         ? <span className="versus-with">{name}<select aria-label="Σύγκριση της Ελλάδας με" value={other} onChange={(e) => setOther(e.target.value)}><option value="EA">Ευρωζώνη</option>{list.filter((g) => FIRST.includes(g)).map(option)}<optgroup label="Όλες οι άλλες">{rest.map(option)}</optgroup></select></span>
         : name}</h2>
         <Tip label="Πώς διαβάζεται το διάγραμμα;" tip={<>
@@ -111,6 +124,10 @@ export function Versus() {
         </>} /></div>
       <p className="versus-keys" aria-hidden="true"><span><i className="dot dot-EL" />Ελλάδα</span><span><i className="dot dot-EA" />{name}</span></p>
       <Dumbbell name={name} rows={rows} />
+      <div className="main-foot">
+        <p>Πηγή: Eurostat. Κάθε γραμμή έχει τη δική της περίοδο και μέτρηση.</p>
+        <a className="explore" href={href("charts", ea ? { view: "charts" } : { view: "table", countries: `EL,EA,${other}` })}>Σύγκρινε περισσότερους δείκτες →</a>
+      </div>
     </section>
   );
 }

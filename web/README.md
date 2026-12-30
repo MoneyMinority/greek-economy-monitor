@@ -24,8 +24,9 @@ Another folder on the server: `BASE_PATH=/other/ npm run build`. New data needs 
 | Address | View |
 |---|---|
 | `/greek-economy/` | Overview |
-| `/greek-economy/#indicators` | Overview, at the table |
-| `/greek-economy/charts/`, `households/`, `recession/` | The other tabs |
+| `/greek-economy/households/`, `charts/`, `recession/` | The other tabs |
+| `/greek-economy/charts/#view=table&category=debt-external` | All indicators as a table, one topic. `?view=table` works too |
+| `/greek-economy/households/#living-standards`, `#hardship` | Places inside a tab (`ANCHORS`) |
 | `/greek-economy/methodology/` | Sources and rules |
 | `/greek-economy/real-gdp/` | One indicator: the ID with hyphens |
 | `/greek-economy/real-gdp/#countries=EL,DE,IT&range=20y` | The same with the reader's choices |
@@ -33,7 +34,7 @@ Another folder on the server: `BASE_PATH=/other/ npm run build`. New data needs 
 
 Choices on an indicator page: `countries` (EL, EA, EU27 and EU codes, up to four besides Greece and the euro area), `range` (`1y`, `3y`, `5y`, `10y`, `20y`, `all`) or `from` and `to` (years), `view` (`yoy`, `yoy-3m`, `qoq`, `index`, `sum-12m`, `level`), `show=table`. They sit after `#`, so the server needs no rules. `src/lib/share.ts` writes and checks them; a part that makes no sense is dropped. A link without fixed years always shows the newest data.
 
-Each address is a real file, `dist/<view>/index.html`, written by `prerender.mjs` with its own text, title and description (`src/lib/pages.ts`). WordPress therefore does not have to route anything below the folder. Links are made with `href()` in `src/lib/navigation.ts`. Older forms still open the right view: `/greek-economy/#real-gdp/DE-IT`, `#economy` and `/greek-economy/real-gdp/#DE-IT`. `/greek-economy/#real-gdp?countries=EL,DE` works too. The one-file version keeps hashes, because it has no folders.
+Each address is a real file, `dist/<view>/index.html`, written by `prerender.mjs` with its own text, title and description (`src/lib/pages.ts`). WordPress therefore does not have to route anything below the folder. Links are made with `href()` in `src/lib/navigation.ts`. Older forms still open the right view: `/greek-economy/#real-gdp/DE-IT`, `#economy`, `#indicators` (the table, on the overview until 2026-12-30) and `/greek-economy/real-gdp/#DE-IT`. `/greek-economy/#real-gdp?countries=EL,DE` works too. The one-file version keeps hashes, because it has no folders.
 
 `dist/sitemap.xml` lists all the addresses.
 

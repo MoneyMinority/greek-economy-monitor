@@ -9,7 +9,7 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import type { Plugin } from "vite";
 import { CHART_VIEW } from "./src/lib/chart-view";
-import type { Costs, CountryFile, DataFile, Hardship, Monitor, Status, Summary } from "./src/lib/types";
+import type { Costs, CountryFile, DataFile, Hardship, HardshipFile, Monitor, Status, Summary } from "./src/lib/types";
 
 /** Charts at the top of the page start with their whole history. */
 const FULL_HISTORY = ["real_gdp", "unemployment_rate", "hicp_inflation"];
@@ -41,6 +41,22 @@ export function summarize(f: DataFile, other?: CountryFile): Summary {
   return { marks, id, name_el, explanation_el, why_it_matters_el, source_url, source_label_el, computed, retrieval, frequency, seasonal_adjustment, headline, headline_values, transformations, next_release_by, retrieved_at, recent: cut(headline), line: view && { view, recent: cut(view) }, countries: Object.keys(other?.values[f.headline] ?? {}).sort(), comparison: other && { ...other.comparison, shared: shared(f, other) } };
 }
 
+/**
+ * The page needs the other countries only next to Greece, so it gets one year of each: the newest in common, not older than a year before the Greek one.
+ * Selects, never fills in.
+ */
+export function sharesOf(h?: HardshipFile): Hardship | undefined {
+  if (!h) return undefined;
+  return { ...h, indicators: Object.fromEntries(Object.entries(h.indicators).map(([id, { countries, ...i }]) => {
+    const el = i.values.EL ?? {}, last = Object.keys(el).filter((y) => el[y] != null).sort().at(-1);
+    const areas = { ...Object.fromEntries(Object.entries(i.values).filter(([g]) => g !== "EL")), ...countries };
+    return [id, { ...i, comparison: Object.fromEntries(Object.entries(areas).flatMap(([geo, obs]) => {
+      const year = Object.keys(obs).filter((y) => last && y >= String(+last - 1) && obs[y] != null && el[y] != null).sort().at(-1);
+      return year ? [[geo, { period: year, el: el[year]!, other: obs[year]! }]] : [];
+    })) }];
+  })) };
+}
+
 /** The recession page shows 20 years, so older values stay out of the page. */
 function recent(m?: Monitor): Monitor | undefined {
   if (!m) return undefined;
@@ -53,7 +69,7 @@ export function readSummary(dataDir: string): { updated: string; indicators: Rec
   const status = JSON.parse(readFileSync(join(dataDir, "status.json"), "utf8")) as Status;
   const files = readdirSync(dir).filter((n) => n.endsWith(".json")).map((n) => JSON.parse(readFileSync(join(dir, n), "utf8")) as DataFile);
   const extra = <T>(...name: string[]) => { const path = join(dataDir, ...name); return existsSync(path) ? JSON.parse(readFileSync(path, "utf8")) as T : undefined; };
-  return { updated: status.last_successful_update, costs: extra<Costs>("households", "costs.json"), hardship: extra<Hardship>("households", "hardship.json"), monitor: recent(extra<Monitor>("recession", "monitor.json")), indicators: Object.fromEntries(files.map((f) => {
+  return { updated: status.last_successful_update, costs: extra<Costs>("households", "costs.json"), hardship: sharesOf(extra<HardshipFile>("households", "hardship.json")), monitor: recent(extra<Monitor>("recession", "monitor.json")), indicators: Object.fromEntries(files.map((f) => {
     const path = join(dir, "countries", `${f.id}.json`);
     return [f.id, summarize(f, existsSync(path) ? JSON.parse(readFileSync(path, "utf8")) as CountryFile : undefined)];
   })) };

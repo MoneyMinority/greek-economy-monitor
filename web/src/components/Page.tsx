@@ -4,7 +4,7 @@ import logo from "../assets/moneyminority-logo.webp?inline";
 import { updatedAt } from "../lib/data";
 import { period } from "../lib/format";
 import { bySlug } from "../lib/indicators";
-import { href, savedScroll, useAddress, useApplied } from "../lib/navigation";
+import { href, savedScroll, toAnchor, useAddress, useApplied } from "../lib/navigation";
 import { pageOf, reportMail } from "../lib/pages";
 import { Charts, CHARTS_NAME } from "./Charts";
 import { Detail } from "./Detail";
@@ -16,8 +16,8 @@ import { Overview } from "./Overview";
 const NEWSLETTER = "https://moneyminority.com/newsletter/";
 /** A tab without an address is planned and not shown yet. */
 const TABS: { name: string; /** On a phone, so that all tabs fit. Screen readers always get the full name. */ short?: string; hash: string | null }[] = [
-  { name: "Επισκόπηση", hash: "" }, { name: CHARTS_NAME, short: "Δείκτες", hash: "charts" },
-  { name: "Νοικοκυριά", hash: "households" }, { name: RISK_NAME, short: "Ύφεση", hash: "recession" },
+  { name: "Επισκόπηση", hash: "" }, { name: "Νοικοκυριά", hash: "households" },
+  { name: CHARTS_NAME, short: "Δείκτες", hash: "charts" }, { name: RISK_NAME, short: "Ύφεση", hash: "recession" },
 ];
 
 /** Puts the reader back where this history entry was left, also while charts are still taking their space. */
@@ -26,8 +26,7 @@ function useScroll(address: string) {
   useLayoutEffect(() => {
     const target = savedScroll();
     if (target == null) {
-      if (address === "indicators") document.getElementById("indicators")!.scrollIntoView();
-      else if (!first.current) scrollTo(0, 0);
+      if (!toAnchor() && !first.current) scrollTo(0, 0);
     }
     if (!first.current) document.querySelector("main")!.focus({ preventScroll: true });
     first.current = false;
@@ -60,7 +59,7 @@ export function Page() {
         {TABS.map((t) => t.hash != null && <a key={t.name} href={href(t.hash)} aria-current={tab === t.hash ? "page" : undefined}>{t.short ? <><span className="long">{t.name}</span><span className="short" aria-hidden="true">{t.short}</span></> : t.name}</a>)}
       </div></nav>
       <main tabIndex={-1}>
-        {ind ? <Detail key={`${ind.id}:${applied}`} ind={ind} /> : tab === "charts" ? <Charts /> : tab === "households" ? <Households key={applied} /> : tab === "recession" ? <Risk /> : tab == null ? <MethodView /> : <Overview />}
+        {ind ? <Detail key={`${ind.id}:${applied}`} ind={ind} /> : tab === "charts" ? <Charts key={applied} /> : tab === "households" ? <Households key={applied} /> : tab === "recession" ? <Risk /> : tab == null ? <MethodView /> : <Overview />}
       </main>
       <footer className="end"><div className="wrap">
         <p>Η οικονομία κάθε εβδομάδα στο email σου. <a href={NEWSLETTER}>Εγγραφή στο MarketShots →</a></p>

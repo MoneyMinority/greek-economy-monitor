@@ -1,34 +1,54 @@
-/** Every indicator as a chart, by topic, with one time range for all of them. */
+/** Every indicator by topic, as charts with one time range or as a table. Search and topic hold for both. */
 import { useEffect, useMemo, useState } from "react";
 import type { ChartInput } from "../lib/chart-data";
+import { chosen, geoName, setCountries, useSlots } from "../lib/countries";
 import { info, isLoaded, load, series, sourceName, type Geo } from "../lib/data";
-import { figure, lowerFirst, when } from "../lib/format";
-import { chartView, GROUPS, INDICATORS, slug, subtitleOf, titleOf, type Indicator } from "../lib/indicators";
-import { href, useStored } from "../lib/navigation";
+import { figure, lowerFirst, normalize, when } from "../lib/format";
+import { chartView, GROUPS, inCategory, INDICATORS, slug, subtitleOf, titleOf, type Indicator } from "../lib/indicators";
+import { href, keepInAddress, useStored } from "../lib/navigation";
 import { CategorySelect } from "./CategorySelect";
 import { ChartCanvas, LoadFailed } from "./ChartCanvas";
 import { headline } from "./Figures";
+import { IndicatorTable } from "./IndicatorTable";
 import { Ranges } from "./Ranges";
 
 const HEIGHT = 250;
 const available = INDICATORS.filter((i) => info(i.id)).length;
 /** Name of the tab. The number follows the data. */
 export const CHARTS_NAME = `${available} Δείκτες`;
+const VIEWS = [["charts", "Διαγράμματα"], ["table", "Πίνακας"]] as const;
 export function Charts() {
-  const [years, setYears] = useStored("charts-years", 10), [group, setGroup] = useStored("charts-group", "");
+  const [years, setYears] = useStored("charts-years", 10), [picked, setView] = useStored<string>("charts-view", "charts"), table = picked === "table";
+  const [query, setQuery] = useStored("query", ""), [group, setGroup] = useStored("group", "");
+  const slots = useSlots(), countries = table ? chosen() : [];
+  useEffect(() => {
+    keepInAddress("charts", { ...(table ? { view: "table" } : {}), ...(group ? { category: group } : {}), ...(countries.length ? { countries: ["EL", "EA", ...countries].join(",") } : {}) });
+  }, [table, group, slots]);
+  const q = normalize(query.trim());
+  const match = (i: Indicator) => inCategory(i, group) && (!q || normalize(`${i.name} ${i.short} ${i.aliases}`).includes(q));
+  const groups = GROUPS.map((g) => ({ ...g, rows: INDICATORS.filter((i) => i.group === g.id && match(i)) })).filter((g) => g.rows.length);
   return (
     <div className="wrap charts">
       <h1>{CHARTS_NAME}</h1>
       <p className="lede">Εξερεύνησε την πορεία κάθε δείκτη και σύγκρινε την Ελλάδα με την Ευρωζώνη.</p>
-      <div className="charts-bar">
-        <Ranges years={[5, 10, 20, 0]} value={years} onChange={setYears} />
-        <CategorySelect value={group} onChange={setGroup} />
-        <p className="keys"><span><i className="key key-EL" />Ελλάδα</span><span><i className="key key-EA" />Ευρωζώνη</span></p>
+      <div className="charts-find">
+        <div className="seg" role="group" aria-label="Προβολή">{VIEWS.map(([v, name]) => <button key={v} type="button" aria-pressed={table === (v === "table")} onClick={() => setView(v)}>{name}</button>)}</div>
+        <div className="filters">
+          <label><span className="sr-only">Αναζήτηση δείκτη</span><input type="search" placeholder="Αναζήτηση δείκτη" value={query} onChange={(e) => setQuery(e.target.value)} /></label>
+          <CategorySelect value={group} onChange={setGroup} />
+        </div>
       </div>
-      {GROUPS.filter((g) => !group || g.id === group).map((g) => (
+      {!table && <div className="charts-bar">
+        <Ranges years={[5, 10, 20, 0]} value={years} onChange={setYears} />
+        <p className="keys"><span><i className="key key-EL" />Ελλάδα</span><span><i className="key key-EA" />Ευρωζώνη</span></p>
+      </div>}
+      {countries.length > 0 && <p className="charts-with">Άνοιξε έναν δείκτη για να τον συγκρίνεις. Επιλεγμένες χώρες: <strong>{countries.map(geoName).join(", ")}</strong>. <button type="button" className="link" onClick={() => setCountries([])}>Καθαρισμός</button></p>}
+      {groups.length === 0 ? (
+        <div className="state charts-none" role="status"><strong>Δεν βρέθηκε δείκτης.</strong> <button type="button" className="link" onClick={() => { setQuery(""); setGroup(""); }}>Καθαρισμός φίλτρων</button></div>
+      ) : table ? <IndicatorTable groups={groups} /> : groups.map((g) => (
         <section key={g.id} className="eco-group" aria-labelledby={`g-${g.id}`}>
           <h2 id={`g-${g.id}`}>{g.name}</h2>
-          <div className="eco-grid">{INDICATORS.filter((i) => i.group === g.id).map((i) => <Tile key={i.id} ind={i} years={years} />)}</div>
+          <div className="eco-grid">{g.rows.map((i) => <Tile key={i.id} ind={i} years={years} />)}</div>
         </section>
       ))}
     </div>

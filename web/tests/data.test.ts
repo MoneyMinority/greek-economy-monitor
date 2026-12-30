@@ -5,13 +5,14 @@ import { clip, historicRange, info, isOverdue, lastPoint, load, loadCountries, m
 import { readFileSync } from "node:fs";
 import { addCountry, chosen, colourKey, COUNTRY_NAME, geoName, removeCountry, setCountries } from "../src/lib/countries";
 import { num, period, signed, value, when } from "../src/lib/format";
-import { bySlug, byId, chartView, GROUPS, INDICATORS, slug } from "../src/lib/indicators";
-import type { Transformation } from "../src/lib/types";
+import { bySlug, byId, chartView, GROUPS, inCategory, INDICATORS, PRESETS, slug } from "../src/lib/indicators";
+import { sharesOf } from "../data-summary";
+import type { HardshipFile, Transformation } from "../src/lib/types";
 import { headline } from "../src/components/Figures";
-import { LEADS, growthNextTo, statement, STRIP } from "../src/components/Overview";
-import { comparable, pair, VERSUS } from "../src/components/Versus";
+import { DEBT, growthNextTo, HOUSEHOLDS, inflationNextTo, LEADING, LEADS, PAY_BASE, statement } from "../src/components/Overview";
+import { comparable, pair, VERSUS, versusRow } from "../src/components/Versus";
 import { longUnit, pace } from "../src/components/Figures";
-import { bases, changeSince, COSTS, costs, DEFAULT_PAY, defaultBase, HARDSHIPS, hardship, history, lastPeriod, line, opening, PAY, realChange, yearly, type Pay } from "../src/lib/households";
+import { barEnd, bases, changeSince, convergence, fromAverage, COSTS, costs, DEFAULT_PAY, defaultBase, HARDSHIPS, hardship, history, lastPeriod, line, opening, PAY, realChange, realLine, yearly, type Pay } from "../src/lib/households";
 import { judge, judgePrices, marks } from "../src/lib/comparison";
 import { ABOUT } from "../src/lib/about";
 import { href, readAddress, VIEWS } from "../src/lib/navigation";
@@ -44,6 +45,12 @@ describe("summary, before the full file loads", () => {
     expect(say(-1, -1.3)).toBe("Μικρότερη μείωση από την Ευρωζώνη, όπου το ΑΕΠ μειώθηκε κατά 1,3%."); expect(say(-2, -1.3)).toMatch(/^Μεγαλύτερη μείωση από/); expect(say(-1.3, -1.3)).toMatch(/^Ίδια μείωση με/);
     expect(say(2, -1.3)).toBe("Η Ευρωζώνη κατέγραψε μείωση 1,3%."); expect(say(0, -1.3)).toBe("Η Ευρωζώνη κατέγραψε μείωση 1,3%."); expect(say(-2, 1.3)).toBe("Η Ευρωζώνη κατέγραψε αύξηση 1,3%."); expect(say(-2, 0)).toMatch(/έμεινε σταθερό\.$/);
     for (const a of [-2, 0, 2]) for (const b of [-1, 0, 1]) expect(say(a, b)).not.toMatch(/[Κκ]αλύτερ|[Χχ]ειρότερ|[−-]\d/);
+  });
+  it("says what prices do, also at zero and below", () => {
+    const say = (el: number, ea: number) => { const x = inflationNextTo(el, ea, (v) => value(v, "percent")); return `${x.head}. ${x.body}`; };
+    expect(say(4.4, 3.7)).toBe("Οι τιμές ανεβαίνουν. Πιο γρήγορα από την Ευρωζώνη, όπου ο πληθωρισμός είναι 3,7%."); expect(say(2, 3.7)).toContain("Πιο αργά από την"); expect(say(2, 2)).toContain("Με τον ίδιο ρυθμό με την Ευρωζώνη");
+    expect(say(0, 1)).toBe("Οι τιμές παραμένουν σταθερές. Ο πληθωρισμός είναι χαμηλότερος από την Ευρωζώνη, όπου είναι 1,0%.");
+    expect(say(-1, -2)).toBe("Οι τιμές πέφτουν. Ο πληθωρισμός είναι υψηλότερος από την Ευρωζώνη, όπου είναι −2,0%."); expect(say(-1, -1)).toContain("Όσο και στην Ευρωζώνη"); expect(say(1, -1)).toMatch(/^Οι τιμές ανεβαίνουν\. Ο πληθωρισμός είναι υψηλότερος/);
   });
   it("writes the three statements", () => { for (const id of LEADS) expect(statement(id)?.body).toMatch(/\d%\.$/); });
   // These run with new data every day, so they check rules and no particular values.
@@ -149,12 +156,13 @@ describe("colours of a comparison", () => {
   it("follows the owner's rules, from Greece's side", () => {
     expect(judge(rule("real_gdp"), 2, 1)).toBe("favorable"); expect(judge(rule("real_gdp"), 1, 2)).toBe("unfavorable");
     expect(judge(rule("unemployment_rate"), 2, 1)).toBe("unfavorable"); expect(judge(rule("unemployment_rate"), 1, 2)).toBe("favorable");
+    expect(judge(rule("employment"), 0.7, 0.4)).toBe("favorable"); for (const id of ["youth_unemployment_rate", "poverty_risk"]) expect(judge(rule(id), 20, 10)).toBe("unfavorable");
     for (const id of ["real_income", "household_saving_rate"]) { expect(judge(rule(id), 2, 1)).toBe("favorable"); expect(judge(rule(id), -2, 1)).toBe("unfavorable"); }
     for (const id of ["hicp_inflation", "current_account"]) { expect(judge(rule(id), 9, 1)).toBe("neutral"); expect(judge(rule(id), 1, 9)).toBe("neutral"); }
   });
   it("is neutral for equal values and without a rule", () => {
     expect(judge("higher_is_favorable", 3.4, 3.4)).toBe("neutral"); expect(judge(undefined, 9, 1)).toBe("neutral");
-    expect(INDICATORS.filter((i) => i.comparison).map((i) => i.id).sort()).toEqual(["household_saving_rate", "real_gdp", "real_income", "unemployment_rate"]);
+    expect(INDICATORS.filter((i) => i.comparison).map((i) => i.id).sort()).toEqual(["employment", "household_saving_rate", "poverty_risk", "real_gdp", "real_income", "unemployment_rate", "youth_unemployment_rate"]);
   });
   it("keeps half a point either side of pay neutral", () => {
     for (const wage of [31.9, 0, -4.3]) {
@@ -317,9 +325,15 @@ describe("households", () => {
 });
 
 describe("overview", () => {
-  it("shows the four figures in the owner's order", () => { expect(STRIP).toEqual(["real_income", "wages", "house_prices", "government_debt"]); for (const id of STRIP) expect(headline(byId(id)).last).toBeDefined(); });
-  it("compares the six indicators in the owner's order", () => { expect(VERSUS).toEqual(["real_gdp", "unemployment_rate", "hicp_inflation", "real_income", "household_saving_rate", "current_account"]); });
-  it.each(VERSUS)("%s: both values belong to the period next to them, for every country", async (id) => {
+  it("shows the owner's figures in the owner's order, each once", () => {
+    const ids = [HOUSEHOLDS, DEBT, LEADING].map((l) => l.map((f) => f.id));
+    expect(ids).toEqual([["real_income", "household_saving_rate", "house_prices", "food_inflation"], ["government_debt", "current_account", "bond_spread"], ["economic_sentiment", "consumer_confidence", "building_permits"]]);
+    for (const id of ids.flat()) expect(headline(byId(id)).last, id).toBeDefined();
+    const all = [...LEADS, ...ids.flat(), ...VERSUS.map((v) => v.id)]; expect(new Set(all).size).toBe(all.length);
+  });
+  it("gives every change its own unit", () => { expect(longUnit(byId("economic_sentiment"), 2)).toBe("μονάδες δείκτη"); expect(longUnit(byId("consumer_confidence"), 2)).toBe("μονάδες ισοζυγίου"); expect(longUnit(byId("building_permits"), 2)).toBe("ποσοστιαίες μονάδες"); });
+  it("compares the five rows in the owner's order", () => { expect(VERSUS.map((v) => v.id)).toEqual(["youth_unemployment_rate", "employment", "poverty_risk", "unexpected_expense", "housing_overburden"]); });
+  it.each(VERSUS.filter((v) => !hardship!.indicators[v.id]).map((v) => v.id))("%s: both values belong to the period next to them, for every country", async (id) => {
     await Promise.all([load(id), loadCountries(id)]);
     const view = byId(id).views[0].view, at = (g: Geo, p: string) => series(id, g, view).find((x) => x.p === p)?.v;
     expect(pair(id)).not.toBeNull();
@@ -332,6 +346,36 @@ describe("overview", () => {
       expect(x.p, g).toBe(both.p);
     }
   });
+  it.each(["unexpected_expense", "housing_overburden"])("%s: both shares are stored ones of the same survey", (id) => {
+    const f = (JSON.parse(readFileSync("../data/households/hardship.json", "utf8")) as HardshipFile).indicators[id], v = VERSUS.find((x) => x.id === id)!;
+    for (const [g, c] of Object.entries(hardship!.indicators[id].comparison)) {
+      const own = f.values[g] ?? f.countries![g], row = versusRow(v, g)!;
+      expect([c.el, c.other]).toEqual([f.values.EL[c.period], own[c.period]]); expect([row.el, row.other]).toEqual([c.el, c.other]); expect(row.note).toContain(c.period);
+      expect(Object.keys(own).filter((y) => y > c.period && own[y] != null && f.values.EL[y] != null)).toEqual([]);
+    }
+    expect(versusRow(v, "EA")!.other).toBe(f.values.EA[hardship!.year]);
+  });
+  it("takes the newest year in common, and says when there is none", () => {
+    const f = { year: "2025", indicators: { x: { values: { EL: { "2023": 1, "2024": 2, "2025": 3 }, EA: { "2025": 9 } }, countries: { DE: { "2024": 7 }, IT: { "2023": 7 }, FR: { "2025": null } }, source: { label_el: "", url: "" } } } } as HardshipFile;
+    expect(sharesOf(f)!.indicators.x.comparison).toEqual({ EA: { period: "2025", el: 3, other: 9 }, DE: { period: "2024", el: 2, other: 7 } });
+    const none = versusRow(VERSUS[3], "XX")!; expect(none.other).toBeNull(); expect(none.tone).toBeUndefined(); expect(none.el).toBeGreaterThan(0);
+  });
+  it("draws what is left of pay from zero in the base year to the figure above it", () => {
+    for (const base of [PAY_BASE, defaultBase("annual")]) {
+      const pts = realLine("annual", base), end = lastPeriod("annual"), w = costs!.full_time_pay!.values, p = costs!.annual!.prices;
+      expect(pts.find((x) => x.p === base)!.v).toBeCloseTo(0, 10);
+      for (const x of pts) if (x.v != null) expect(x.v).toBeCloseTo((w[x.p] / w[base] / (p[x.p] / p[base]) - 1) * 100, 8);
+      expect(pts.at(-1)!.p).toBe(end); expect(pts.at(-1)!.v).toBeCloseTo(realChange(changeSince("salary", base, end)!, changeSince("prices", base, end)!), 8);
+    }
+    expect(realChange(10, 5)).toBeGreaterThan(0); expect(realChange(5, 10)).toBeLessThan(0);
+  });
+  it("shows the two series of the households page next to the EU", () => {
+    const c = convergence()!;
+    for (const r of c.rows) { expect(r.value).toBe(series(r.id, "EL", "original").find((p) => p.p === c.year)!.v); expect(headline(byId(r.id)).last!.p >= c.year).toBe(true); }
+    expect([71, 100, 104].map(fromAverage)).toEqual(["29% κάτω από τον μέσο όρο της ΕΕ", "Ίσο με τον μέσο όρο της ΕΕ", "4% πάνω από τον μέσο όρο της ΕΕ"]);
+    expect(barEnd([71, 83])).toBe(110); for (const v of [104, 110, 137.2, 260]) { expect(barEnd([71, v])).toBeGreaterThan(v); }
+  });
+  it("has presets that leave the topics alone", () => { for (const p of PRESETS) { expect(INDICATORS.filter((i) => inCategory(i, p.id)).map((i) => i.id).sort()).toEqual([...p.ids].sort()); expect(GROUPS.map((g) => g.id)).not.toContain(p.id); } expect(PRESETS[0].ids).toEqual(expect.arrayContaining(DEBT.map((d) => d.id))); });
   it("keeps every indicator in one topic of the filter", () => { for (const i of INDICATORS) expect(GROUPS.filter((g) => g.id === i.group).length).toBe(1); });
 });
 
@@ -356,11 +400,17 @@ describe("recession risk", () => {
 describe("addresses", () => {
   const base = import.meta.env.BASE_URL;
   it("reads back every address it writes, with and without countries", () => {
-    for (const v of ["", "indicators", ...VIEWS]) for (const c of (v === "" || v === "indicators" ? [{}] : [{}, { countries: "EL,ES,PT", range: "20y" }]) as Params[]) {
+    for (const v of ["", ...VIEWS]) for (const c of (v === "" ? [{}] : [{}, { countries: "EL,ES,PT", range: "20y" }]) as Params[]) {
       const u = new URL(href(v, c), "https://example.org");
       expect(readAddress(u.pathname, u.hash)).toEqual({ view: v, params: c, old: false });
     }
     expect(href("unemployment-rate", { countries: "EL,ES,PT", range: "20y" })).toBe(`${base}unemployment-rate/#countries=EL,ES,PT&range=20y`);
+  });
+  it("links to a place inside a view", () => {
+    expect(href("households", "living-standards")).toBe(`${base}households/#living-standards`);
+    expect(readAddress(`${base}households/`, "#living-standards")).toEqual({ view: "households", params: {}, old: false, anchor: "living-standards" });
+    expect(readAddress(`${base}households/`, "#base=2009")).toEqual({ view: "households", params: { base: "2009" }, old: false });
+    expect(readAddress(base, "#indicators")).toEqual({ view: "charts", params: { view: "table" }, old: true });
   });
   it("still opens every older form of link", () => {
     const both = { countries: "EL,EA,DE,IT" };

@@ -199,3 +199,41 @@ button.hh-row .hh-name { padding-left: 26px; } button.hh-row .hh-name::before { 
 .formulas { width: 100%; margin: 6px 0 18px; border-collapse: collapse; font-size: 14.5px; line-height: 1.5; } .formulas th, .formulas td { padding: 11px 24px 11px 0; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; font-weight: 400; } .formulas thead th { font-size: 13px; color: var(--ink-2); } .formulas tbody th { width: 24%; font-weight: 600; } .formulas .formula { width: 38%; } .formulas td:last-child { padding-right: 0; color: var(--ink-2); }
 .changes { max-width: 78ch; margin: 0 0 14px; padding: 0; list-style: none; } .changes li { padding-block: 14px; border-top: 1px solid var(--line); } .changes time { font-size: 13px; color: var(--ink-2); } .changes h3 { margin-block: 2px 4px; font-size: 16px; font-weight: 600; } .page .changes p { padding: 0; }
 @container page (max-width: 700px) { .formulas, .formulas tbody, .formulas tr, .formulas th, .formulas td { display: block; } .formulas thead { display: none; } .formulas tr { padding-block: 12px; border-bottom: 1px solid var(--line); } .page .formulas th, .page .formulas td { width: auto; padding: 0; border: 0; } .formulas .formula { margin-block: 4px; } }
+/* Overview: one topic per section, a hairline between them, and a last line with the source on the left and the link on the right. */
+.say-foot { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 2px 12px; width: 100%; margin-top: auto; font-size: 14px; color: var(--ink-2); } .say-foot .say-go { margin: 0; }
+.page .lead-own { white-space: nowrap; text-decoration: underline; } .overview .lead-chart .main-foot > p { max-width: none; } .page .lead-own:hover { color: var(--geo-el); }
+.overview .part, .overview .versus { margin-top: 44px; padding-top: 40px; border-top: 1px solid var(--line); }
+.part > h2 { font: 600 var(--fs-section)/1.15 var(--font-serif); letter-spacing: -.018em; text-wrap: balance; } .part-sub { margin-top: 8px; font-size: 15px; color: var(--ink-2); }
+.overview .main-foot { margin-top: 20px; } .overview .main-foot > p { flex: 1 1 340px; max-width: 74ch; } .overview .lead-chart .main-foot { margin-top: 8px; } .overview .explore { margin-left: auto; text-align: right; }
+.overview .strip { padding-top: 24px; } .strip-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.fig h3 { font-size: 16px; font-weight: 600; line-height: 1.3; } .overview .fig-value { font-size: 42px; }
+.page .fig h3 a, .page .mfig h3 a { text-decoration: none; } .fig h3 a::after { content: ""; position: absolute; inset: -12px; border-radius: var(--radius); } .page .fig h3 a:focus-visible { outline: none; } .fig h3 a:focus-visible::after { outline: 2px solid var(--focus); }
+.page .mfig h3 a:hover { color: var(--geo-el); } .mfig h3 a:hover .fig-go { color: var(--geo-el); transform: translateX(3px); }
+.minis { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 56px; margin-top: 24px; } .minis-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 40px; } .minis-pay { margin-top: 28px; padding-top: 24px; border-top: 1px solid var(--line); }
+.mfig { display: grid; grid-row: span 4; grid-template-rows: subgrid; align-content: start; } .mfig h3 { font: 600 20px/1.25 var(--font-serif); letter-spacing: -.01em; }
+.mfig-values { display: flex; flex-wrap: wrap; gap: 4px 28px; margin-top: 8px; } .mfig-values > span > span { display: flex; align-items: center; gap: 7px; font-size: 13.5px; color: var(--ink-2); } .mfig-values .key { flex: none; height: 4px; } .mfig-values b { font: 600 32px/1.2 var(--font-serif); letter-spacing: -.02em; } .mfig-values small { margin-left: .05em; font-size: .6em; color: var(--ink-2); }
+.minis-3 .mfig-values > span { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 10px; }
+.mfig-canvas { height: 160px; margin-top: 4px; } .minis-pay .mfig-canvas { height: 180px; }
+/* Greece on a scale where the EU is 100. */
+.conv { margin-top: 12px; } .conv-row { display: grid; grid-template-columns: 330px minmax(0, 1fr) 56px; column-gap: 20px; align-items: center; min-height: 60px; padding-block: 9px; border-bottom: 1px solid var(--line); } .conv-row h3 { font-size: 16px; font-weight: 600; line-height: 1.25; } .conv-row h3 a:hover { color: var(--geo-el); } .conv-row h3 small { display: block; margin-top: 2px; font-size: 13px; font-weight: 400; color: var(--ink-2); }
+.conv-plot { position: relative; align-self: stretch; margin-block: -9px; } .conv-plot b { position: absolute; left: 0; top: 50%; height: 14px; margin-top: -7px; background: var(--geo-el); } .conv-plot i { position: absolute; top: 0; bottom: -1px; border-left: 2px dashed var(--ink-2); }
+.conv-top { min-height: 26px; padding-block: 0; border: 0; font-size: 13px; color: var(--ink-2); } .conv-top .conv-plot { margin: 0; } .conv-top .conv-plot i { top: 2px; bottom: auto; border: 0; font-style: normal; white-space: nowrap; transform: translateX(-50%); } .conv-value { text-align: right; font: 600 28px/1 var(--font-serif); font-variant-numeric: tabular-nums; }
+/* Two dots at almost the same place: the hollow one becomes a ring around the other. Neither moves. */
+.db-near .db-plot .dot-EA { width: 21px; height: 21px; }
+@container page (min-width: 1101px) { .overview .db-row { grid-template-columns: 330px minmax(0, 1fr) 96px 116px; } }
+/* All indicators: one search and one topic for both views. */
+.charts-find { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 24px; margin-top: 18px; } .charts-find .seg { margin-left: -10px; } .charts-with { margin-top: 10px; font-size: 14px; color: var(--ink-2); } .charts-with strong { font-weight: 600; color: var(--ink); } .charts .charts-none { margin-top: 24px; } .page .charts .indicators { padding-top: 16px; }
+[id="living-standards"], [id="hardship"] { scroll-margin-top: 0; }
+@container page (min-width: 701px) and (max-width: 1100px) { .conv-row { grid-template-columns: 250px minmax(0, 1fr) 52px; } .minis { column-gap: 36px; } .minis-3 { column-gap: 24px; } .mfig h3 { font-size: 18px; } }
+@container page (min-width: 701px) and (max-width: 900px) { .minis-3 .mfig h3 { font-size: 16.5px; } .overview .strip-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 24px; } .strip:not(.strip-3) + .minis-pay { margin-top: 56px; } }
+@container page (max-width: 700px) {
+  .say-foot { grid-column: 2; } .page .says button { row-gap: 2px; }
+  .overview .part, .overview .versus { margin-top: 26px; padding-top: 26px; } .overview .main-foot { margin-top: 10px; } .overview .main-foot > p { flex-basis: 100%; }
+  .overview .strip { padding-top: 18px; margin-bottom: -26px; } .overview .fig { margin-bottom: 26px; } .overview .fig-value { font-size: 34px; margin-top: 4px; }
+  .minis { grid-template-columns: 1fr; gap: 22px; margin-top: 18px; } .minis-pay { margin-top: 26px; } .mfig { display: block; } .mfig-canvas, .minis-pay .mfig-canvas { height: 136px; }
+  /* Leading indicators: a list, name on the left and value on the right. */
+  .overview .strip-3 { display: block; padding-top: 6px; margin-bottom: 0; } .overview .strip-3 .fig { grid-row: auto; grid-template: "name value" "what delta" "when delta" / minmax(0, 1fr) auto; gap: 0 14px; margin: 0; padding-block: 14px; border-bottom: 1px solid var(--line); } .strip-3 .fig h3 { grid-area: name; } .strip-3 .fig h3 a::after { inset: 0; } .strip-3 .fig-what { grid-area: what; } .strip-3 .fig-value { grid-area: value; text-align: right; } .overview .strip-3 .fig-value { margin: 0; font-size: 28px; line-height: 1.1; } .strip-3 .fig-delta { grid-area: delta; margin: 0; text-align: right; } .strip-3 .fig-when { grid-area: when; }
+  .conv-row { grid-template-columns: minmax(0, 1fr) auto; row-gap: 8px; padding-block: 12px 14px; min-height: 0; } .conv-row .conv-plot { grid-column: 1 / -1; grid-row: 2; height: 18px; margin-block: 0; } .conv-top { padding-block: 0; } .conv-top .conv-plot { grid-row: 1; height: 22px; } .conv-top > :not(.conv-plot) { display: none; } .conv-top .conv-plot i { transform: translateX(-80%); }
+  .overview .fig .fig-go { position: static; }
+  .charts-find { display: block; margin-top: 12px; } .charts-find .seg { margin-left: -8px; } .charts-find .filters { margin-top: 8px; }
+}

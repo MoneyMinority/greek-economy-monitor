@@ -23,7 +23,7 @@ EA21 (fixed membership, with Bulgaria) is used where Eurostat back-calculates it
 - Greek 10-year yield: no value for 2015-07 (market closed).
 - HICP: from January 2026 only ECOICOP version 2 is updated. In the back series the Greek all-items and core rates differ from the archived ones by at most 0.1 pp. Food differs by up to 0.9 pp in 1997-1998.
 - Greek building permits: spike in 2005-12, present in the unadjusted data and in floor area.
-- Greek employment is SA and the euro area is SCA, because Eurostat has no Greek SCA series for this concept.
+- Greek employment is SA and the euro area is SCA, because Eurostat has no Greek SCA series for this concept. Eurostat's press releases compute the change from a year ago from data without seasonal adjustment, so they can differ by 0.1 points (2026-Q3: 0.6% there, 0.7% here, both Eurostat values).
 
 ## GDP per capita in PPS
 
