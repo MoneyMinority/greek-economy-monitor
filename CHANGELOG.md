@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-30, recession material hidden
+
+- The tab "Κίνδυνος ύφεσης" and the leading indicators on the overview are off, by one switch: `SHOW_RECESSION` in `web/src/lib/features.ts`. Code, tests and daily data stay.
+- `/recession/` and `#recession` open the overview. The address is out of the sitemap, and its page names the overview as canonical.
+
 ## 2026-12-30, third phase
 
 - Overview rebuilt: households, distance from the EU average, five new rows against the euro area or a country, debt and external balance, leading indicators. Every section ends with one link.

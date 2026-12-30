@@ -1,4 +1,4 @@
-/** Overview: six sections, from the whole economy to households, Europe, debt and the leading indicators. Each one ends with a link to the tab that has more. */
+/** Overview: the whole economy, then households, Europe, the euro area and debt; the leading indicators come last while features.ts shows them. Each one ends with a link to the tab that has more. */
 import { useEffect, useMemo, useRef, type ReactNode } from "react";
 import type { ChartInput } from "../lib/chart-data";
 import { clip, info, ours, series, sourceName } from "../lib/data";
@@ -6,6 +6,7 @@ import { figure, num, period, signed, when } from "../lib/format";
 import { barEnd, bases, changeSince, convergence, fromAverage, lastPeriod, line, realChange, realLine } from "../lib/households";
 import { byId, slug, type Indicator, type ViewSpec } from "../lib/indicators";
 import { href, useStored } from "../lib/navigation";
+import { SHOW_RECESSION } from "../lib/features";
 import { ROWS } from "../lib/recession";
 import { ChartCanvas } from "./ChartCanvas";
 import { CHARTS_NAME } from "./Charts";
@@ -96,9 +97,9 @@ export function Overview() {
         <Part id="ov-debt" title="Χρέος, δανεισμός και συναλλαγές με το εξωτερικό" foot={<Sources ids={DEBT.map((d) => d.id)} />} to={href("charts", { view: "charts", category: "debt-external" })} link="Εξερεύνησε τους σχετικούς δείκτες">
           <div className="minis minis-3">{DEBT.map((d) => <History key={d.id} {...d} />)}</div>
         </Part>
-        <Part id="ov-leading" title="Τι δείχνουν οι πρόδρομες ενδείξεις;" foot="Οι δείκτες αποτυπώνουν την πρόσφατη οικονομική δραστηριότητα και τις προσδοκίες. Δεν αποτελούν πρόβλεψη ύφεσης." to={href("recession")} link={`Εξερεύνησε τους ${ROWS.length} δείκτες`}>
+        {SHOW_RECESSION && <Part id="ov-leading" title="Τι δείχνουν οι πρόδρομες ενδείξεις;" foot="Οι δείκτες αποτυπώνουν την πρόσφατη οικονομική δραστηριότητα και τις προσδοκίες. Δεν αποτελούν πρόβλεψη ύφεσης." to={href("recession")} link={`Εξερεύνησε τους ${ROWS.length} δείκτες`}>
           <div className="strip strip-3">{LEADING.map((f) => <Figure key={f.id} {...f} />)}</div>
-        </Part>
+        </Part>}
       </div>
     </>
   );

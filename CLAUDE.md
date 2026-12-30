@@ -11,5 +11,6 @@
 - The daily workflow commits `data/` and `reports/` to `main`. Pull before you change them, and do not edit them by hand.
 - Do not widen a `plausible_range` until you have checked the value at the source, and note why.
 - Do not touch the live WordPress site without the owner's explicit approval. New data go live automatically (approved 2026-12-29). New website code goes live only when the owner approves it: never change `.github/website-version` before that.
+- The recession tab and the leading indicators on the overview are hidden (`web/src/lib/features.ts`). Their data and tests stay.
 - The recession page (Phase 9, approved 2026-12-29) describes only: no thresholds, signals, forecasts or probabilities. Recession dates follow the published rule in METHODOLOGY.md.
 - Before finishing: `cd pipeline && python -m pytest`. After changing `transform.py` also run `python -m gem.crosscheck`.

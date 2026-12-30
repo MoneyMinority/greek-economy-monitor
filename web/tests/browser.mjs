@@ -3,12 +3,14 @@
  * Needs a built site and Chrome: npm run build && npm run test:browser. CHROME_PATH says where the browser is.
  * Rules only, no particular values, so that new data do not break it.
  */
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { preview } from "vite";
 import puppeteer from "puppeteer-core";
 
 const executablePath = [process.env.CHROME_PATH, "/opt/pw-browsers/chromium", "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", "/usr/bin/google-chrome"].find((p) => p && existsSync(p));
 if (!executablePath) throw new Error("Chrome not found. Set CHROME_PATH.");
+/** The recession tab and the leading indicators can be hidden: src/lib/features.ts. */
+const RECESSION = readFileSync(new URL("../src/lib/features.ts", import.meta.url), "utf8").includes("SHOW_RECESSION: boolean = true");
 const server = await preview({ preview: { port: 4199, strictPort: true }, logLevel: "error" });
 const BASE = "http://localhost:4199/greek-economy/";
 const browser = await puppeteer.launch({ executablePath, args: ["--no-sandbox"] });
@@ -45,9 +47,9 @@ const checks = {
         });
         ok(`${w} ${path} no sideways scrolling`, r.over <= 0, r);
         ok(`${w} ${path} all tabs fit`, r.scroll <= 0 && r.first >= 0 && r.last <= r.wide && !r.overlap && r.size >= 14, r);
-        const names = w <= 700 ? ["Επισκόπηση", "Νοικοκυριά", "Δείκτες", "Ύφεση"] : ["Επισκόπηση", "Νοικοκυριά", /^\d+ Δείκτες$/, "Κίνδυνος ύφεσης"];
+        const names = w <= 700 ? ["Επισκόπηση", "Νοικοκυριά", "Δείκτες", ...(RECESSION ? ["Ύφεση"] : [])] : ["Επισκόπηση", "Νοικοκυριά", /^\d+ Δείκτες$/, ...(RECESSION ? ["Κίνδυνος ύφεσης"] : [])];
         // innerText also has the full name that only screen readers get.
-        ok(`${w} ${path} names of the tabs`, r.names.every((n, i) => (names[i] instanceof RegExp ? names[i].test(n) : n.endsWith(names[i]))), r.names);
+        ok(`${w} ${path} names of the tabs`, r.names.length === names.length && r.names.every((n, i) => (names[i] instanceof RegExp ? names[i].test(n) : n.endsWith(names[i]))), r.names);
         await v.done();
       }
     }));
@@ -60,15 +62,15 @@ const checks = {
     ok("statements are aligned", await v.page.$$eval(".says button", (all) => [".say-num", ".say-foot"].every((s) => new Set(all.map((b) => Math.round(b.querySelector(s).getBoundingClientRect().top))).size === 1)));
     ok("main chart without ranges", (await v.page.$$(".lead-chart .seg")).length === 0);
     for (const n of [1, 2, 0]) { await v.page.evaluate((i) => document.querySelectorAll(".says button")[i].click(), n); ok(`statement ${n + 1} opens its chart`, await v.wait((i) => document.querySelectorAll(".says button")[i].getAttribute("aria-pressed") === "true" && document.querySelector(".lead-own").pathname.endsWith(["/real-gdp/", "/unemployment-rate/", "/hicp-inflation/"][i]), n)); }
-    ok("sections in order", JSON.stringify(await v.text(".overview .part > h2, .versus h2")).replace(/Ευρωζώνη[^"]*/, "Ευρωζώνη") === JSON.stringify(["Η οικονομία των νοικοκυριών", "Πόσο απέχουμε από την Ευρώπη;", "Ελλάδα και Ευρωζώνη", "Χρέος, δανεισμός και συναλλαγές με το εξωτερικό", "Τι δείχνουν οι πρόδρομες ενδείξεις;"]), await v.text(".overview .part > h2, .versus h2"));
-    ok("figures", (await v.text(".fig h3 a")).map((t) => t.replace(/ ?→/, "")).join() === "Πραγματικό διαθέσιμο εισόδημα,Αποταμίευση νοικοκυριών,Τιμές διαμερισμάτων,Πληθωρισμός τροφίμων,Οικονομικό κλίμα,Καταναλωτική εμπιστοσύνη,Οικοδομικές άδειες", await v.text(".fig h3 a"));
+    ok("sections in order", JSON.stringify(await v.text(".overview .part > h2, .versus h2")).replace(/Ευρωζώνη[^"]*/, "Ευρωζώνη") === JSON.stringify(["Η οικονομία των νοικοκυριών", "Πόσο απέχουμε από την Ευρώπη;", "Ελλάδα και Ευρωζώνη", "Χρέος, δανεισμός και συναλλαγές με το εξωτερικό", ...(RECESSION ? ["Τι δείχνουν οι πρόδρομες ενδείξεις;"] : [])]), await v.text(".overview .part > h2, .versus h2"));
+    ok("figures", (await v.text(".fig h3 a")).map((t) => t.replace(/ ?→/, "")).join() === "Πραγματικό διαθέσιμο εισόδημα,Αποταμίευση νοικοκυριών,Τιμές διαμερισμάτων,Πληθωρισμός τροφίμων" + (RECESSION ? ",Οικονομικό κλίμα,Καταναλωτική εμπιστοσύνη,Οικοδομικές άδειες" : ""), await v.text(".fig h3 a"));
     ok("small charts", (await v.text(".mfig h3 a")).map((t) => t.replace(/ ?→/, "")).join() === "Μισθοί και τιμές,Αγοραστική δύναμη μισθού,Δημόσιο χρέος,Ισοζύγιο τρεχουσών συναλλαγών,Spread ελληνικού 10ετούς", await v.text(".mfig h3 a"));
     ok("the start of the pay charts is written", (await v.text(".minis-pay .fig-note")).every((t) => t.includes("2009")));
     ok("no table on the overview", (await v.page.$(".i-row, input[type=search]")) === null);
     ok("one h1, no skipped heading", await v.page.evaluate(() => { const l = [...document.querySelectorAll("h1, h2, h3, h4")].map((h) => +h.tagName[1]); return l.filter((x) => x === 1).length === 1 && l.every((x, i) => !i || x <= l[i - 1] + 1); }));
     ok("bars match their figures", await v.page.$$eval(".conv-row:not(.conv-top)", (rows) => rows.length === 2 && rows.every((r) => { const plot = r.querySelector(".conv-plot").getBoundingClientRect(), bar = r.querySelector("b").getBoundingClientRect().width, hundred = r.querySelector(".conv-plot i").getBoundingClientRect().left - plot.left; return hundred > 0 && hundred <= plot.width && Math.abs((bar / hundred) * 100 - Number(r.querySelector(".conv-value").textContent)) < 1; })));
     const go = () => v.page.$$eval(".explore", (a) => a.map((x) => x.pathname.replace("/greek-economy", "") + x.hash));
-    ok("last links", JSON.stringify(await go()) === JSON.stringify(["/charts/#view=charts", "/households/", "/households/#living-standards", "/charts/#view=charts", "/charts/#view=charts&category=debt-external", "/recession/"]), await go());
+    ok("last links", JSON.stringify(await go()) === JSON.stringify(["/charts/#view=charts", "/households/", "/households/#living-standards", "/charts/#view=charts", "/charts/#view=charts&category=debt-external", ...(RECESSION ? ["/recession/"] : [])]), await go());
     ok("rows", JSON.stringify(await v.page.$$eval(".versus .db-name a", (a) => a.map((x) => x.textContent))) === JSON.stringify(["Ανεργία νέων", "Απασχόληση", "Κίνδυνος φτώχειας ή κοινωνικού αποκλεισμού", "Δεν μπορούν να καλύψουν ένα έκτακτο έξοδο", "Υπερβολικό κόστος στέγασης"]), await v.text(".versus .db-name a"));
     ok("small charts are drawn when they come near", await v.page.$$eval(".mfig", (all) => all.at(-1).querySelector("canvas") === null));
     for (let i = 0; i < 5; i++) {
@@ -266,6 +268,14 @@ await v.page.click(".fig:nth-child(2) .fig-value"); ok("the whole figure is a li
   },
   async recession() {
     const v = await visit("recession/");
+    if (!RECESSION) {
+      ok("a hidden tab opens the overview at its own address", await v.wait(() => location.pathname === "/greek-economy/" && document.querySelector(".overview") && document.querySelector(".tabs [aria-current]")?.innerText === "Επισκόπηση"), v.page.url());
+      ok("nothing leads to it", !(await v.page.$$eval("a", (a) => a.some((x) => x.href.includes("recession")))) && !/ύφεσ|πρόδρομ/i.test((await v.text("body"))[0]));
+      const file = await (await fetch(`${BASE}recession/`)).text(), map = await (await fetch(`${BASE}sitemap.xml`)).text();
+      ok("search engines are sent to the overview", file.includes('rel="canonical" href="https://moneyminority.com/greek-economy/"') && !map.includes("recession"));
+      await v.page.click(".tabs a:nth-child(2)"); await v.wait(() => location.pathname.endsWith("/households/")); await v.page.goBack(); ok("and back works", await v.wait(() => location.pathname === "/greek-economy/" && document.querySelector(".overview")), v.page.url());
+      return v.done();
+    }
     ok("14 rows in three groups", (await v.page.$$(".risk-row")).length === 14 && JSON.stringify(await v.text(".risk-list > h2")) === JSON.stringify(["Πρόδρομες ενδείξεις", "Πραγματική οικονομία", "Τράπεζες και αγορές"]));
     ok("intro", (await v.text(".lede"))[0].startsWith("Παρακολούθησε 14 οικονομικούς δείκτες"));
     ok("new name", (await v.text(".risk-name")).some((n) => n.startsWith("Ανεργία σε σχέση με το χαμηλό 12μήνου")) && !(await v.text("main"))[0].includes("Άνοδος της ανεργίας"));
@@ -297,7 +307,7 @@ await v.page.click(".fig:nth-child(2) .fig-value"); ok("the whole figure is a li
     await press(own.page, "Λήψη εικόνας"); ok("image export opens", await own.wait(() => document.querySelector(".export-view img")?.naturalWidth === 1600));
     await own.done();
     for (const [link, path, test] of [
-      ["#charts", "charts/", ".charts-bar"], ["#households", "households/", ".hh"], ["#recession", "recession/", ".risk"], ["#building-permits", "building-permits/", ".detail"], ["#economy", "charts/", ".charts-bar"],
+      ["#charts", "charts/", ".charts-bar"], ["#households", "households/", ".hh"], ["#recession", RECESSION ? "recession/" : "greek-economy/", RECESSION ? ".risk" : ".overview"], ["recession/", RECESSION ? "recession/" : "greek-economy/", RECESSION ? ".risk" : ".overview"], ["#building-permits", "building-permits/", ".detail"], ["#economy", "charts/", ".charts-bar"],
       ["#real-gdp/DE-IT", "real-gdp/", ".key-C2"], ["real-gdp/#DE-IT", "real-gdp/", ".key-C2"], ["#unemployment-rate?countries=EL,ES&range=20y", "unemployment-rate/", ".key-C1"],
     ]) { const o = await visit(link); ok(`old link ${link}`, (await o.wait((s) => document.querySelector(s), test)) && new URL(o.page.url()).pathname.endsWith(`/${path}`), o.page.url()); await o.done(); }
     for (const link of ["unemployment-rate/#countries=XX,%E0&range=9y&from=2020&to=1990&view=foo&show=bar", "household-saving-rate/#countries=EL,MT", "wages/#from=1950&to=1955", "tourism-nights/#countries=EA", "ecb-deposit-rate/#countries=EL,DE", "#nothing?x=1"]) {

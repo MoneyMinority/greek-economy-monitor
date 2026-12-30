@@ -16,6 +16,7 @@ import { barEnd, bases, changeSince, convergence, fromAverage, COSTS, costs, DEF
 import { judge, judgePrices, marks } from "../src/lib/comparison";
 import { ABOUT } from "../src/lib/about";
 import { href, readAddress, VIEWS } from "../src/lib/navigation";
+import { SHOW_RECESSION } from "../src/lib/features";
 import { parseParams, readChart, writeChart, writeParams, type ChartState, type Params } from "../src/lib/share";
 import { pageOf, reportMail } from "../src/lib/pages";
 import { CHANGES, FORMULAS } from "../src/components/Method";
@@ -416,7 +417,10 @@ describe("addresses", () => {
     const both = { countries: "EL,EA,DE,IT" };
     expect(readAddress(base, "#real-gdp/DE-IT")).toEqual({ view: "real-gdp", params: both, old: true });
     expect(readAddress(`${base}real-gdp/`, "#DE-IT")).toEqual({ view: "real-gdp", params: both, old: false });
-    for (const v of ["charts", "households", "recession", "building-permits"]) expect(readAddress(base, `#${v}`)).toEqual({ view: v, params: {}, old: true });
+    for (const v of ["charts", "households", "building-permits"]) expect(readAddress(base, `#${v}`)).toEqual({ view: v, params: {}, old: true });
+    // A hidden view opens the overview.
+    for (const [p, h] of [[`${base}recession/`, ""], [base, "#recession"]]) expect(readAddress(p, h).view).toBe(SHOW_RECESSION ? "recession" : "");
+    expect(VIEWS.includes("recession")).toBe(SHOW_RECESSION);
     expect(readAddress(base, "#economy")).toMatchObject({ view: "charts", old: true });
     expect(readAddress(base, "#unemployment-rate?countries=EL,ES&range=20y")).toEqual({ view: "unemployment-rate", params: { countries: "EL,ES", range: "20y" }, old: true });
   });

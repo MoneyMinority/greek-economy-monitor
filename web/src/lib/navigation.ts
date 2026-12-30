@@ -3,6 +3,7 @@
  * searches, filters and time ranges survive a visit to another view. It all lives in the tab's session.
  */
 import { useState, useSyncExternalStore } from "react";
+import { SHOW_RECESSION } from "./features";
 import { COUNTRY_NAME, setCountries } from "./countries";
 import { bySlug, chartView, INDICATORS, isCategory, slug } from "./indicators";
 import { parseParams, readChart, writeParams, type Params } from "./share";
@@ -35,8 +36,10 @@ interface Entry { id: number; at: number }
 let entry: Entry = { id: 0, at: 0 };
 let address = "", anchor = "";
 /** Every view with an address of its own, besides the overview. */
-export const VIEWS = ["charts", "households", "recession", "methodology", ...INDICATORS.map((i) => slug(i.id))];
-const KNOWN = new Set(VIEWS);
+export const VIEWS = ["charts", "households", ...(SHOW_RECESSION ? ["recession"] : []), "methodology", ...INDICATORS.map((i) => slug(i.id))];
+/** Addresses of hidden views. They are in shared links and in search engines, so they open the overview; the build writes a file for each. */
+export const HIDDEN = SHOW_RECESSION ? [] : ["recession"];
+const KNOWN = new Set(["", ...VIEWS]);
 /** Places inside a view that a link can open: /households/#living-standards. They are ids in the page, so they also work without JavaScript. */
 export const ANCHORS: Record<string, string[]> = { households: ["living-standards", "hardship"] };
 const listeners = new Set<() => void>();
@@ -62,6 +65,7 @@ export function readAddress(path: string, hash: string, base = BASE): { view: st
   const text = hash.replace(/^#/, "");
   const read = (s: string): Params => (s.includes("=") ? parseParams(s) : s ? { countries: ["EL", "EA", ...s.split("-").filter(Boolean)].join(",") } : {});
   const place = (view: string, s: string) => (ANCHORS[view]?.includes(s) ? { params: {}, anchor: s } : { params: read(s) });
+  if (HIDDEN.includes(folder || text.split(/[/?]/)[0])) return { view: "", params: {}, old: FOLDERS };
   if (folder) return { view: folder, ...place(folder, text), old: false };
   const [, first = "", second = ""] = text.match(/^([^/?]*)[/?]?(.*)$/)!;
   // The table was on the overview until the end of 2026. Its links open the same table in the tab of the indicators.

@@ -21,7 +21,7 @@ globalThis.location = { hash: "", href: "", pathname: base };
 const server = await createServer({ root, base, mode: "production", appType: "custom", server: { middlewareMode: true, hmr: false, ws: false }, optimizeDeps: { noDiscovery: true } });
 try {
   const { Page } = await server.ssrLoadModule("/src/components/Page.tsx");
-  const { VIEWS, href, setAddress } = await server.ssrLoadModule("/src/lib/navigation.ts");
+  const { VIEWS, HIDDEN, href, setAddress } = await server.ssrLoadModule("/src/lib/navigation.ts");
   const { pageOf } = await server.ssrLoadModule("/src/lib/pages.ts");
   const { updatedAt } = await server.ssrLoadModule("/src/lib/data.ts");
   const template = readFileSync(`${root}dist/index.html`, "utf8");
@@ -43,6 +43,8 @@ try {
     html = put(html, /(<meta property="og:url" content=")[^"]*(")/, urls[i]);
     mkdirSync(`${root}dist/${view}`, { recursive: true });
     writeFileSync(`${root}dist/${view ? `${view}/` : ""}index.html`, html);
+    // The overview once more under the address of a hidden view. Its canonical address stays that of the overview.
+    if (view === "") for (const h of HIDDEN) { mkdirSync(`${root}dist/${h}`, { recursive: true }); writeFileSync(`${root}dist/${h}/index.html`, html); }
   });
   writeFileSync(`${root}dist/sitemap.xml`, `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((u) => `  <url><loc>${u}</loc><lastmod>${updatedAt}</lastmod></url>`).join("\n")}\n</urlset>\n`);
   console.log(`prerendered ${views.length} pages and sitemap.xml`);

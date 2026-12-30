@@ -24,7 +24,8 @@ Another folder on the server: `BASE_PATH=/other/ npm run build`. New data needs 
 | Address | View |
 |---|---|
 | `/greek-economy/` | Overview |
-| `/greek-economy/households/`, `charts/`, `recession/` | The other tabs |
+| `/greek-economy/households/`, `charts/` | The other tabs |
+| `/greek-economy/recession/` | Hidden tab, opens the overview. `SHOW_RECESSION` in `src/lib/features.ts` brings it back |
 | `/greek-economy/charts/#view=table&category=debt-external` | All indicators as a table, one topic. `?view=table` works too |
 | `/greek-economy/households/#living-standards`, `#hardship` | Places inside a tab (`ANCHORS`) |
 | `/greek-economy/methodology/` | Sources and rules |

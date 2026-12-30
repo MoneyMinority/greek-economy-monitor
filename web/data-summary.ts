@@ -9,6 +9,7 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import type { Plugin } from "vite";
 import { CHART_VIEW } from "./src/lib/chart-view";
+import { SHOW_RECESSION } from "./src/lib/features";
 import type { Costs, CountryFile, DataFile, Hardship, HardshipFile, Monitor, Status, Summary } from "./src/lib/types";
 
 /** Charts at the top of the page start with their whole history. */
@@ -64,12 +65,12 @@ function recent(m?: Monitor): Monitor | undefined {
   return { ...m, indicators: Object.fromEntries(Object.entries(m.indicators).map(([id, i]) => [id, { ...i, series: i.series.filter(([p]) => p >= from) }])) };
 }
 
-export function readSummary(dataDir: string): { updated: string; indicators: Record<string, Summary>; costs?: Costs; hardship?: Hardship; monitor?: Monitor } {
+export function readSummary(dataDir: string, monitor = SHOW_RECESSION): { updated: string; indicators: Record<string, Summary>; costs?: Costs; hardship?: Hardship; monitor?: Monitor } {
   const dir = join(dataDir, "processed");
   const status = JSON.parse(readFileSync(join(dataDir, "status.json"), "utf8")) as Status;
   const files = readdirSync(dir).filter((n) => n.endsWith(".json")).map((n) => JSON.parse(readFileSync(join(dir, n), "utf8")) as DataFile);
   const extra = <T>(...name: string[]) => { const path = join(dataDir, ...name); return existsSync(path) ? JSON.parse(readFileSync(path, "utf8")) as T : undefined; };
-  return { updated: status.last_successful_update, costs: extra<Costs>("households", "costs.json"), hardship: sharesOf(extra<HardshipFile>("households", "hardship.json")), monitor: recent(extra<Monitor>("recession", "monitor.json")), indicators: Object.fromEntries(files.map((f) => {
+  return { updated: status.last_successful_update, costs: extra<Costs>("households", "costs.json"), hardship: sharesOf(extra<HardshipFile>("households", "hardship.json")), monitor: monitor ? recent(extra<Monitor>("recession", "monitor.json")) : undefined, indicators: Object.fromEntries(files.map((f) => {
     const path = join(dir, "countries", `${f.id}.json`);
     return [f.id, summarize(f, existsSync(path) ? JSON.parse(readFileSync(path, "utf8")) as CountryFile : undefined)];
   })) };
@@ -81,14 +82,14 @@ export function dataFiles(dataDir: string, single: boolean): Plugin {
   const dir = join(dataDir, "processed");
   const names = () => [...readdirSync(dir), ...(existsSync(join(dir, "countries")) ? readdirSync(join(dir, "countries")).map((n) => `countries/${n}`) : [])].filter((n) => n.endsWith(".json"));
   const small = (name: string) => JSON.stringify(JSON.parse(readFileSync(join(dir, name), "utf8")));
-  let inline = single;
+  let inline = single, test = false;
   return {
     name: "data-files",
-    configResolved(c) { inline = single || c.mode === "test"; },
+    configResolved(c) { test = c.mode === "test"; inline = single || test; },
     resolveId: (x) => (x === SUMMARY || x === FILES ? `\0${x}` : undefined),
     load(x, options) {
       const here = inline || options?.ssr; // no page and no server to read from: the one-file version, tests, prerender
-      if (x === `\0${SUMMARY}`) return `export default JSON.parse(${here ? JSON.stringify(JSON.stringify(readSummary(dataDir))) : 'document.getElementById("data-summary").textContent'})`;
+      if (x === `\0${SUMMARY}`) return `export default JSON.parse(${here ? JSON.stringify(JSON.stringify(readSummary(dataDir, SHOW_RECESSION || test))) : 'document.getElementById("data-summary").textContent'})`;
       if (x !== `\0${FILES}`) return;
       return here
         ? `const files = {${names().map((n) => `${JSON.stringify(n)}: () => import(${JSON.stringify(join(dir, n))})`).join(",")}};\nexport const loadFile = async (name) => (await files[name]()).default;`
