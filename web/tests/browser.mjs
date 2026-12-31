@@ -321,14 +321,14 @@ await v.page.click(".fig:nth-child(2) .fig-value"); ok("the whole figure is a li
   async visits() {
     for (const w of [320, 390, 1280]) {
       const v = await visit("", w, w < 700, true);
-      const s = await v.page.evaluate(() => { const c = document.querySelector(".consent"), b = [...c.querySelectorAll("button")].map((x) => { const y = getComputedStyle(x), r = x.getBoundingClientRect(); return [Math.round(r.width), r.height, y.color, y.backgroundColor, y.fontWeight].join(); }); return { b, high: c.offsetHeight / innerHeight, over: document.documentElement.scrollWidth - innerWidth }; });
-      ok(`${w} the two answers look the same`, s.b.length === 2 && s.b[0] === s.b[1] && s.over <= 0 && s.high < 0.35, s);
-      await press(v.page, "Δεν δέχομαι"); ok(`${w} closes`, (await v.page.$(".consent")) === null);
+      const s = await v.page.evaluate(() => { const c = document.querySelector(".consent"), b = [...c.querySelectorAll("button")].map((x) => { const y = getComputedStyle(x), r = x.getBoundingClientRect(); return [Math.round(r.width), r.height, y.color, y.backgroundColor, y.fontWeight].join(); }); return { b, high: c.offsetHeight, wide: c.getBoundingClientRect().right <= innerWidth, over: document.documentElement.scrollWidth - innerWidth }; });
+      ok(`${w} one line, the two answers look the same`, s.b.length === 2 && s.b[0] === s.b[1] && s.over <= 0 && s.high <= 40 && s.wide, s);
+      await press(v.page, "Όχι"); ok(`${w} closes`, (await v.page.$(".consent")) === null);
       await v.page.reload({ waitUntil: "networkidle0" }); ok(`${w} does not ask twice`, (await v.page.$(".consent")) === null);
       await press(v.page, "Cookies"); ok(`${w} the footer asks again`, (await v.page.$(".consent")) !== null);
       await v.done();
     }
-    const local = await visit("", 1280, false, true); await press(local.page, "Δέχομαι");
+    const local = await visit("", 1280, false, true); await press(local.page, "Ναι");
     ok("a local copy never measures", await local.page.evaluate(() => !window.dataLayer && !document.querySelector("script[src*=googletagmanager]"))); await local.done();
     // The live address, answered from the built files. Google is never reached.
     const context = await browser.createBrowserContext(), page = await context.newPage(), google = [];
@@ -343,12 +343,12 @@ await v.page.click(".fig:nth-child(2) .fig-value"); ok("the whole figure is a li
     const sent = () => page.evaluate(() => (window.dataLayer ?? []).map((a) => [...a]).filter((a) => a[0] === "event" || a[0] === "config").map((a) => [a[1], a[2]?.choice ?? ""].join(":")));
     const cookies = () => page.evaluate(() => document.cookie);
     await open(); ok("nothing before the answer", google.length === 0 && (await page.evaluate(() => !window.dataLayer)), google);
-    await press(page, "Δεν δέχομαι"); await press(page, "Ωρομίσθιο"); await open(); ok("nothing after a no", google.length === 0 && (await page.evaluate(() => !window.dataLayer)), google);
-    await press(page, "Cookies"); await press(page, "Δέχομαι"); await press(page, "Ωρομίσθιο");
+    await press(page, "Όχι"); await press(page, "Ωρομίσθιο"); await open(); ok("nothing after a no", google.length === 0 && (await page.evaluate(() => !window.dataLayer)), google);
+    await press(page, "Cookies"); await press(page, "Ναι"); await press(page, "Ωρομίσθιο");
     ok("a yes loads Google once and counts the choice", google.length === 1 && google[0].includes("gtag/js?id=G-") && /^G-\w+:,household_choice:hourly$/.test((await sent()).join()), [google, await sent()]);
     ok("no advertising", await page.evaluate(() => { const c = window.dataLayer.map((a) => [...a]).filter((a) => a[0] === "consent"); return c[0][1] === "default" && Object.values(c[0][2]).every((x) => x === "denied") && JSON.stringify(c[1][2]) === '{"analytics_storage":"granted"}'; }));
     await open(); ok("the next visit loads it by itself", google.length === 2 && (await page.$(".consent")) === null, google);
-    await page.evaluate(() => { document.cookie = "_ga=x; path=/"; }); await press(page, "Cookies"); await press(page, "Δεν δέχομαι"); await press(page, "Ετήσιος μισθός");
+    await page.evaluate(() => { document.cookie = "_ga=x; path=/"; }); await press(page, "Cookies"); await press(page, "Όχι"); await press(page, "Ετήσιος μισθός");
     ok("a changed mind stops it and removes the cookie", !(await cookies()).includes("_ga") && (await sent()).length === 1 && (await page.evaluate(() => Object.entries(window).some(([k, x]) => k.startsWith("ga-disable-") && x === true))), [await cookies(), await sent()]);
     await page.evaluate(() => localStorage.setItem("datalab-visits", JSON.stringify({ answer: "no", at: Date.now() - 181 * 864e5 }))); await open(); ok("asks again after six months", (await page.$(".consent")) !== null);
     await context.close();
