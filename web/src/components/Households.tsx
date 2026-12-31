@@ -1,13 +1,12 @@
 /** Households: what rose more, pay or prices, then income and saving. The base year is the reader's choice. */
-import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { useEffect, useId, useMemo, useRef } from "react";
 import { judgePrices, marks } from "../lib/comparison";
 import type { ChartInput } from "../lib/chart-data";
 import { info, lastPoint, markText, series } from "../lib/data";
 import { figure, num, period, signed } from "../lib/format";
-import { bases, byYear, changeSince, COSTS, costs, DEFAULT_PAY, defaultBase, HARDSHIPS, hardship, history, KNOWN_BASES, lastPeriod, line, LIVING, opening, PAY, PAYS, type Cost, type Pay } from "../lib/households";
+import { bases, changeSince, COSTS, costs, DEFAULT_PAY, defaultBase, HARDSHIPS, hardship, history, KNOWN_BASES, lastPeriod, line, LIVING, opening, PAY, PAYS, type Cost, type Pay } from "../lib/households";
 import { geoName } from "../lib/countries";
 import { useGlide } from "../lib/glide";
-import { reducedMotion } from "../lib/motion";
 import { byId, slug } from "../lib/indicators";
 import { href, keepInAddress, useStored } from "../lib/navigation";
 import { track } from "../lib/visits";
@@ -103,15 +102,7 @@ function WagesAndPrices() {
   // A price without data for the year cannot be drawn. All prices always can (bases).
   const known = COSTS.filter((c) => changeSince(c.id, base, end) != null), unknown = COSTS.filter((c) => !known.includes(c));
   const chosen = known.find((c) => c.id === picked) ?? COSTS[0];
-  const frames = useMemo(() => byYear(series, base, end), [series, base, end]), step = frames.length > 8 ? 650 : 950;
-  // The year that is playing. It belongs to one base and pay, so another choice ends it.
-  const [playing, play] = useState<{ of: string; year: string } | null>(null), of = `${pay} ${base}`, year = playing?.of === of ? playing.year : null;
-  useEffect(() => {
-    if (!year) return;
-    const next = frames[frames.indexOf(year) + 1], timer = setTimeout(() => play(next ? { of, year: next } : null), next ? step : step + 700);
-    return () => clearTimeout(timer);
-  }, [year, of, frames]);
-  useGlide(list, `${of} ${year}`, year && year !== frames[0] ? step : 0);
+  useGlide(list, `${pay} ${base}`);
   useEffect(() => {
     const usual = pay === DEFAULT_PAY && base === defaultBase(pay) && chosen.id === "prices";
     // Pay and year together, so that a link means the same after the defaults change.
@@ -125,10 +116,7 @@ function WagesAndPrices() {
   if (!costs || wages == null || prices == null) return <div className="state">Η σύγκριση μισθών και τιμών δεν είναι διαθέσιμη.</div>;
   const paySource = pay === "annual" ? costs.full_time_pay?.source : costs.sources.wages, change = (id: Cost) => changeSince(id, base, end)!;
   const rows = [...known].sort((a, b) => change(b.id) - change(a.id));
-  // What the rows show: the newest values, or those of the year that is playing, on one scale for all years. The order stays that of the newest values.
-  const then = (id: Cost) => (year ? changeSince(id, base, year) : null) ?? change(id), pays = (year ? changeSince(series, base, year) : null) ?? wages;
-  const all = [wages, ...rows.map((r) => change(r.id)), ...(year ? frames.flatMap((y) => [series, ...rows.map((r) => r.id)].map((id) => changeSince(id, base, y) ?? 0)) : [])];
-  const low = Math.min(0, ...all), high = Math.max(0, ...all);
+  const low = Math.min(0, wages, ...rows.map((r) => change(r.id))), high = Math.max(0, wages, ...rows.map((r) => change(r.id)));
   const at = (v: number) => ((v - low) / (high - low || 1)) * 100;
   const bar = (v: number) => ({ left: `${at(Math.min(0, v))}%`, width: `${at(Math.max(0, v)) - at(Math.min(0, v))}%` });
   const used = [...new Map([paySource, costs.sources[chosen.id]].flatMap((s) => (s ? [[s.label_el, s] as const] : []))).values()];
@@ -147,16 +135,12 @@ function WagesAndPrices() {
         </select></span></p>
         <p className="hh-note">Αφετηρία: μέσος όρος του {base}. Τελευταία στοιχεία: {period(end)}.</p>
       </div>
-      {frames.length > 1 && <div className="hh-play">
-        <button type="button" onClick={(e) => { play(year ? null : { of, year: frames[0] }); if (!year && innerWidth <= 700) e.currentTarget.scrollIntoView({ block: "start", behavior: reducedMotion() ? "auto" : "smooth" }); }}><i className={year ? "is-stop" : ""} aria-hidden="true" />{year ? "Σταμάτημα" : "Δες το χρονιά χρονιά"}</button>
-        {year && <p className="hh-year" aria-hidden="true"><b>{year}</b><span><i style={{ width: `${((frames.indexOf(year) + 1) / frames.length) * 100}%` }} /></span></p>}
-      </div>}
       {asked && asked !== base && <p className="hh-note" role="status">Με αφετηρία το {asked} δεν υπάρχουν συγκρίσιμα στοιχεία. Δείχνουμε το {base}.</p>}
-      <div ref={list} className={year ? "hh-rows is-playing" : "hh-rows"}>
-        <div className="hh-row hh-wages" data-row="pay"><span className="hh-name">{payName}<small>{note}</small></span><span className="hh-plot" aria-hidden="true"><i data-mark="value" style={bar(pays)} />{low < 0 && <s data-mark="zero" style={{ left: `${at(0)}%` }} />}</span><b>{signed(pays, 1)}%</b></div>
+      <div ref={list} className="hh-rows">
+        <div className="hh-row hh-wages" data-row="pay"><span className="hh-name">{payName}<small>{note}</small></span><span className="hh-plot" aria-hidden="true"><i data-mark="value" style={bar(wages)} />{low < 0 && <s data-mark="zero" style={{ left: `${at(0)}%` }} />}</span><b>{signed(wages, 1)}%</b></div>
         <div role="group" aria-label="Διάλεξε τι θα συγκριθεί με τον μισθό">
           {rows.map((r) => (
-            <CostRow key={r.id} cost={r} price={then(r.id)} wage={pays} payName={payName} base={base} at={at} on={r.id === chosen.id} pick={() => { clicked.current = true; pick(r.id); }} />
+            <CostRow key={r.id} cost={r} price={change(r.id)} wage={wages} payName={payName} base={base} at={at} on={r.id === chosen.id} pick={() => { clicked.current = true; pick(r.id); }} />
           ))}
           {unknown.map((r) => <button key={r.id} type="button" className="hh-row" disabled><span className="hh-name">{r.name}<small>χωρίς πλήρη στοιχεία για το {base}</small></span><span className="hh-plot" /><b>–</b></button>)}
         </div>

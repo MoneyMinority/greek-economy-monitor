@@ -160,7 +160,6 @@ Numbers go through `web/src/lib/format.ts`: `1.234,5`, `7,7%`, `−1,5%` with a 
 - Motion only shows how to read something, runs once and is off under `prefers-reduced-motion`. No counting numbers or moving backgrounds.
   - The main chart and the two pay charts of the overview are drawn from left to right in under two seconds, the first time each is on screen; event notes appear when the line reaches them (`reveal.ts`).
   - Another country moves the dots of "Ελλάδα και…" (CSS). Another base year or pay moves the bars and rows of "Νοικοκυριά" (`glide.ts`). The numbers change at once.
-  - "Δες το χρονιά χρονιά" on "Νοικοκυριά" plays pay and prices from the base year to the newest one, only when pressed. The scale and the order of the rows stay fixed while it plays; the text and the chart below keep the newest values. It ends where it started.
 
 ## 10. Known gaps
 

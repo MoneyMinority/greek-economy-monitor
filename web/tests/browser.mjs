@@ -190,7 +190,7 @@ await v.page.click(".fig:nth-child(2) .fig-value"); ok("the whole figure is a li
     await v.page.hover(row); ok("a price explains itself on hover", await v.wait(tip, 0));
     ok("both changes and the difference", /Ωρομίσθιο.*%.*Διαφορά [+−]?\d+,\d π\.μ\./.test((await v.text(".hh-item .tip-box"))[0]), await v.text(".hh-item .tip-box"));
     await v.page.mouse.move(5, 5); ok("and closes", await v.wait(() => !document.querySelector(".hh-item .is-open")));
-    await v.page.focus(".hh-play button"); await v.page.keyboard.press("Tab"); ok("on keyboard focus", await v.wait(tip, 0));
+    await v.page.focus(year); await v.page.keyboard.press("Tab"); ok("on keyboard focus", await v.wait(tip, 0));
     await v.page.keyboard.press("Escape"); ok("Escape closes it", await v.wait(() => !document.querySelector(".hh-item .is-open")));
     await v.done();
     const m = await visit("households/", 390, true);
@@ -376,19 +376,6 @@ await v.page.click(".fig:nth-child(2) .fig-value"); ok("the whole figure is a li
       await new Promise((r) => setTimeout(r, 700)); ok(`${name}: bars rest`, (await moving(".hh-rows")) === 0);
       await context.close();
     }
-  },
-  async playback() {
-    const v = await visit("households/#pay=annual&base=2009"), b = () => v.text(".hh-rows .hh-row b"), start = await b(), intro = await v.text(".hh .lede");
-    const names = await v.text(".hh-row .hh-name");
-    await press(v.page, "Δες το χρονιά χρονιά"); ok("starts one year after the base", await v.wait(() => document.querySelector(".hh-year b")?.textContent === "2010"));
-    ok("the rows show that year, in the same order", JSON.stringify(await b()) !== JSON.stringify(start) && JSON.stringify(await v.text(".hh-row .hh-name")) === JSON.stringify(names) && JSON.stringify(await v.text(".hh .lede")) === JSON.stringify(intro));
-    ok("bars stay inside", await v.page.$$eval(".hh-plot > *", (all) => all.every((e) => { const l = parseFloat(e.style.left), w = parseFloat(e.style.width) || 0; return l >= -0.01 && l + w <= 100.01; })));
-    ok("goes on", await v.wait(() => Number(document.querySelector(".hh-year b")?.textContent) > 2010));
-    await press(v.page, "Σταμάτημα"); ok("stop brings the newest values back", (await v.page.$(".hh-year")) === null && JSON.stringify(await b()) === JSON.stringify(start));
-    await press(v.page, "Δες το χρονιά χρονιά"); await v.page.select("select[aria-label='Έτος αφετηρίας']", "2021"); ok("another base year ends it", (await v.page.$(".hh-year")) === null);
-    const from = await b(); await press(v.page, "Δες το χρονιά χρονιά");
-    ok("ends by itself with the newest values", (await v.page.waitForFunction(() => !document.querySelector(".hh-year"), { timeout: 15000 }).then(() => true, () => false)) && JSON.stringify(await b()) === JSON.stringify(from));
-    await v.done();
   },
 };
 const only = process.argv.slice(2);
