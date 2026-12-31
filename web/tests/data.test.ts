@@ -4,7 +4,7 @@ import { chartSeries } from "../src/lib/chart-data";
 import { clip, historicRange, info, isOverdue, lastPoint, load, loadCountries, markText, series, toPoints, type Geo } from "../src/lib/data";
 import { readFileSync } from "node:fs";
 import { addCountry, chosen, colourKey, COUNTRY_NAME, geoName, removeCountry, setCountries } from "../src/lib/countries";
-import { num, period, signed, value, when } from "../src/lib/format";
+import { figure, num, period, signed, value, when } from "../src/lib/format";
 import { bySlug, byId, chartView, GROUPS, inCategory, INDICATORS, PRESETS, slug } from "../src/lib/indicators";
 import { sharesOf } from "../data-summary";
 import type { HardshipFile, Transformation } from "../src/lib/types";
@@ -19,6 +19,7 @@ import { href, readAddress, VIEWS } from "../src/lib/navigation";
 import { SHOW_RECESSION } from "../src/lib/features";
 import { parseParams, readChart, writeChart, writeParams, type ChartState, type Params } from "../src/lib/share";
 import { pageOf, reportMail } from "../src/lib/pages";
+import { shareCard } from "../src/lib/share-card";
 import { CHANGES, FORMULAS } from "../src/components/Method";
 import { episodes, RECESSIONS, RISK_GROUPS, ROWS as rows, shown } from "../src/lib/recession";
 
@@ -447,5 +448,16 @@ describe("addresses", () => {
     const pages = ["", ...VIEWS].map(pageOf);
     for (const k of ["title", "description"] as const) expect(new Set(pages.map((p) => p[k])).size).toBe(pages.length);
     for (const p of pages) expect(p.description).not.toMatch(/\d,\d|—|–/);
+  });
+});
+describe("pictures for shared links", () => {
+  it("shows the figure of the page with its period, for every indicator", () => {
+    for (const ind of INDICATORS) {
+      const { last, spec } = headline(ind), card = shareCard(ind)!, text = card.html.replace(/<svg.*<\/svg>/s, "").replace(/<[^>]+>/g, "");
+      const bare = (s: string) => s.replace(/[\s\u00a0\u2060]/g, "");
+      expect(card.view).toBe(slug(ind.id));
+      for (const part of [figure(last!.v, spec), when(last!.p, spec), pageOf(card.view).heading]) { expect(bare(text), ind.id).toContain(bare(part)); expect(bare(card.alt), ind.id).toContain(bare(part)); }
+      expect(card.html, ind.id).toContain("<path"); expect(card.html, ind.id).not.toMatch(/NaN|undefined|Infinity/);
+    }
   });
 });

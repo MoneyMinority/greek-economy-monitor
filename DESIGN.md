@@ -165,5 +165,6 @@ Numbers go through `web/src/lib/format.ts`: `1.234,5`, `7,7%`, `−1,5%` with a 
 ## 10. Known gaps
 
 - `web/public/og-image.png` (1200×630) is the picture for shared links: title, logo and the real GDP lines without numbers, also in the text, so it does not go out of date. After changing it, raise `?v=` in `web/index.html`, because social networks keep old pictures.
+- Every indicator has a picture of its own (`src/lib/share-card.ts`): name, latest figure, what it counts, period, source, and Greece over ten years in the same measure. It is drawn again at every build and its address changes with its content. A post that was shared earlier keeps the picture of that day, so the period is always on it. When spikes would flatten the line, it shows the level of the small chart, with its name.
 - The logo is the 200×100 px file from the site. A vector (SVG) file is needed for sharp 1920×1080 exports.
 - First visit: about 590 KB in all, compressed, mostly fonts and the drawing library. A full series adds 2 to 55 KB.

@@ -57,6 +57,7 @@ Each address is a real file, `dist/<view>/index.html`, written by `prerender.mjs
 | `src/components/` | `Page` frame, `Overview`, `Charts`, `Versus`, `Detail`, `Method`, `ChartPanel`, `Tip`, `ExportDialog` |
 | `src/styles/` | Loaded in this order: `tokens`, `components`, `views`, `site` |
 | `prerender.mjs` | Last step of the build. Writes the overview as text into `dist/index.html` |
+| `pictures.mjs`, `src/lib/share-card.ts` | Share picture of every indicator, `dist/<view>/share.png`, drawn with Chrome at every build. Without Chrome the build goes on and the pages keep the general picture |
 | `public/` | Copied as is: share image, `.htaccess` |
 | `tests/` | Run on the real data files |
 
