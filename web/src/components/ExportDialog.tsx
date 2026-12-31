@@ -9,6 +9,7 @@ import { drawn, when } from "../lib/format";
 import { geoName } from "../lib/countries";
 import { subtitleOf, titleOf } from "../lib/indicators";
 import { saveBlob } from "../lib/save";
+import { track } from "../lib/visits";
 
 const SIZES = [
   { id: "newsletter", label: "Newsletter", w: 1600, h: 900, k: 1.75 },
@@ -83,7 +84,7 @@ export function ExportDialog({ input, onClose }: { input: ChartInput; onClose: (
     void compose(canvasPen, input, texts, size, ref.current!).then((b) => { if (live) setSrc(url = URL.createObjectURL(b)); });
     return () => { live = false; if (url) URL.revokeObjectURL(url); };
   }, [input, title, subtitle, notes, size]);
-  const save = async (kind: "png" | "svg") => saveBlob(`${input.ind.id}-${size.id}.${kind}`, await compose(kind === "png" ? canvasPen : svgPen, input, texts, size, ref.current!));
+  const save = async (kind: "png" | "svg") => { track("chart_image", { indicator: input.ind.id, choice: `${size.id}-${kind}` }); return saveBlob(`${input.ind.id}-${size.id}.${kind}`, await compose(kind === "png" ? canvasPen : svgPen, input, texts, size, ref.current!)); };
   return (
     <dialog ref={ref} className="export" onClose={onClose} aria-label="Λήψη εικόνας">
       <div className="export-head">

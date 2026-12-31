@@ -8,6 +8,7 @@ import { bySlug } from "../lib/indicators";
 import { href, savedScroll, toAnchor, useAddress, useApplied } from "../lib/navigation";
 import { pageOf, reportMail } from "../lib/pages";
 import { Charts, CHARTS_NAME } from "./Charts";
+import { askAgain, Consent } from "./Consent";
 import { Detail } from "./Detail";
 import { Households } from "./Households";
 import { MethodView } from "./Method";
@@ -51,6 +52,7 @@ export function Page() {
   useEffect(() => { const a = document.querySelector<HTMLElement>(".tabs a[aria-current]"), row = a?.parentElement; if (a && row) row.scrollLeft = a.offsetLeft - (row.clientWidth - a.offsetWidth) / 2; }, [address]);
   return (
     <div className="page">
+      <Consent />
       <header className="mast wrap">
         <a className="brand" href="https://moneyminority.com/"><img src={logo} width={120} height={60} alt="The Money Minority" /></a>
         <a className="mast-name" href={href("")}>Data Lab</a>
@@ -64,7 +66,7 @@ export function Page() {
       </main>
       <footer className="end"><div className="wrap">
         <p>Η οικονομία κάθε εβδομάδα στο email σου. <a href={NEWSLETTER}>Εγγραφή στο MarketShots →</a></p>
-        <p className="end-note">Ενημέρωση {period(updatedAt)}. Greek Economy Monitor, MoneyMinority Data Lab. Δεν αποτελεί επενδυτική συμβουλή. <span className="end-links"><a href={href("methodology")}>Μεθοδολογία</a> · <a href={reportMail(address)}>Αναφορά σφάλματος</a></span></p>
+        <p className="end-note">Ενημέρωση {period(updatedAt)}. Greek Economy Monitor, MoneyMinority Data Lab. Δεν αποτελεί επενδυτική συμβουλή. <span className="end-links"><a href={href("methodology")}>Μεθοδολογία</a> · <a href={reportMail(address)}>Αναφορά σφάλματος</a> · <button type="button" onClick={askAgain}>Cookies</button></span></p>
       </div></footer>
     </div>
   );

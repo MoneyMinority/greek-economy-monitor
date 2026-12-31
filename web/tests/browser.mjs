@@ -18,11 +18,12 @@ let failed = 0, passed = 0;
 const errors = [];
 const ok = (what, good, detail = "") => { if (good) passed++; else { failed++; console.log(`FAILED ${what} ${typeof detail === "string" ? detail : JSON.stringify(detail)}`); } };
 
-/** A visitor of their own: no stored choices from other checks. */
-async function visit(path, width = 1280, touch = false) {
+/** A visitor of their own: no stored choices from other checks. The question about cookies is answered, unless `ask`. */
+async function visit(path, width = 1280, touch = false, ask = false) {
   const context = await browser.createBrowserContext();
   await context.overridePermissions("http://localhost:4199", ["clipboard-read", "clipboard-write"]);
   const page = await context.newPage();
+  if (!ask) await page.evaluateOnNewDocument(() => { try { localStorage.setItem("datalab-visits", JSON.stringify({ answer: "no", at: Date.now() })); } catch { /* the empty page before the first one */ } });
   page.on("pageerror", (e) => errors.push(`${path}: ${e.message}`));
   page.on("console", (m) => m.type() === "error" && !/favicon/.test(m.text()) && errors.push(`${path}: ${m.text()}`));
   await page.setViewport({ width, height: 900, hasTouch: touch, isMobile: touch });
@@ -262,8 +263,8 @@ await v.page.click(".fig:nth-child(2) .fig-value"); ok("the whole figure is a li
     await v.page.click(".changes a"); ok("a changed indicator opens", await v.wait(() => document.querySelector(".detail"))); await v.done();
     const m = await visit("methodology/", 360, true); await m.page.$$eval(".topics details", (d) => d.forEach((x) => { x.open = true; })); ok("open answers fit a phone", (await m.page.evaluate(() => document.documentElement.scrollWidth - innerWidth)) <= 0); await m.done();
     for (const [path, want] of [["", ""], ["charts/", "charts/"], ["methodology/", "methodology/"], ["wages/#from=2008&to=2012", "wages/"], ["households/#pay=hourly&base=2015", "households/"]]) {
-      const o = await visit(path), u = new URL(await o.page.$eval(".end-links a:last-child", (a) => a.href)), body = u.searchParams.get("body").split("\r\n");
-      ok(`mail from ${path || "the overview"}`, u.protocol === "mailto:" && u.searchParams.get("subject") === "Data Lab – Αναφορά σφάλματος" && body[1] === `https://moneyminority.com/greek-economy/${want}` && JSON.stringify(await o.text(".end-links")) === JSON.stringify(["Μεθοδολογία · Αναφορά σφάλματος"]), body); await o.done();
+      const o = await visit(path), u = new URL(await o.page.$eval(".end-links a:last-of-type", (a) => a.href)), body = u.searchParams.get("body").split("\r\n");
+      ok(`mail from ${path || "the overview"}`, u.protocol === "mailto:" && u.searchParams.get("subject") === "Data Lab – Αναφορά σφάλματος" && body[1] === `https://moneyminority.com/greek-economy/${want}` && JSON.stringify(await o.text(".end-links")) === JSON.stringify(["Μεθοδολογία · Αναφορά σφάλματος · Cookies"]), body); await o.done();
     }
   },
   async recession() {
@@ -316,6 +317,41 @@ await v.page.click(".fig:nth-child(2) .fig-value"); ok("the whole figure is a li
       if (link.includes("1950")) ok("years without data say so", (await o.text(".chart .state"))[0]?.includes("Δεν υπάρχουν στοιχεία"));
       await o.done();
     }
+  },
+  async visits() {
+    for (const w of [320, 390, 1280]) {
+      const v = await visit("", w, w < 700, true);
+      const s = await v.page.evaluate(() => { const c = document.querySelector(".consent"), b = [...c.querySelectorAll("button")].map((x) => { const y = getComputedStyle(x), r = x.getBoundingClientRect(); return [Math.round(r.width), r.height, y.color, y.backgroundColor, y.fontWeight].join(); }); return { b, high: c.offsetHeight, wide: c.getBoundingClientRect().right <= innerWidth, over: document.documentElement.scrollWidth - innerWidth }; });
+      ok(`${w} one line, the two answers look the same`, s.b.length === 2 && s.b[0] === s.b[1] && s.over <= 0 && s.high <= 40 && s.wide, s);
+      await press(v.page, "Όχι"); ok(`${w} closes`, (await v.page.$(".consent")) === null);
+      await v.page.reload({ waitUntil: "networkidle0" }); ok(`${w} does not ask twice`, (await v.page.$(".consent")) === null);
+      await press(v.page, "Cookies"); ok(`${w} the footer asks again`, (await v.page.$(".consent")) !== null);
+      await v.done();
+    }
+    const local = await visit("", 1280, false, true); await press(local.page, "Ναι");
+    ok("a local copy never measures", await local.page.evaluate(() => !window.dataLayer && !document.querySelector("script[src*=googletagmanager]"))); await local.done();
+    // The live address, answered from the built files. Google is never reached.
+    const context = await browser.createBrowserContext(), page = await context.newPage(), google = [];
+    await page.setRequestInterception(true);
+    page.on("request", async (r) => {
+      const u = new URL(r.url());
+      if (u.protocol === "data:" || u.protocol === "blob:") return r.continue();
+      if (u.hostname !== "moneyminority.com") { google.push(u.href); return r.respond({ status: 200, contentType: "text/javascript", body: "" }); }
+      const f = await fetch(`http://localhost:4199${u.pathname}`); return r.respond({ status: f.status, contentType: f.headers.get("content-type") ?? "", body: Buffer.from(await f.arrayBuffer()) });
+    });
+    const open = () => page.goto("https://moneyminority.com/greek-economy/households/", { waitUntil: "networkidle0" });
+    const sent = () => page.evaluate(() => (window.dataLayer ?? []).map((a) => [...a]).filter((a) => a[0] === "event" || a[0] === "config").map((a) => [a[1], a[2]?.choice ?? ""].join(":")));
+    const cookies = () => page.evaluate(() => document.cookie);
+    await open(); ok("nothing before the answer", google.length === 0 && (await page.evaluate(() => !window.dataLayer)), google);
+    await press(page, "Όχι"); await press(page, "Ωρομίσθιο"); await open(); ok("nothing after a no", google.length === 0 && (await page.evaluate(() => !window.dataLayer)), google);
+    await press(page, "Cookies"); await press(page, "Ναι"); await press(page, "Ωρομίσθιο");
+    ok("a yes loads Google once and counts the choice", google.length === 1 && google[0].includes("gtag/js?id=G-") && /^G-\w+:,household_choice:hourly$/.test((await sent()).join()), [google, await sent()]);
+    ok("no advertising", await page.evaluate(() => { const c = window.dataLayer.map((a) => [...a]).filter((a) => a[0] === "consent"); return c[0][1] === "default" && Object.values(c[0][2]).every((x) => x === "denied") && JSON.stringify(c[1][2]) === '{"analytics_storage":"granted"}'; }));
+    await open(); ok("the next visit loads it by itself", google.length === 2 && (await page.$(".consent")) === null, google);
+    await page.evaluate(() => { document.cookie = "_ga=x; path=/"; }); await press(page, "Cookies"); await press(page, "Όχι"); await press(page, "Ετήσιος μισθός");
+    ok("a changed mind stops it and removes the cookie", !(await cookies()).includes("_ga") && (await sent()).length === 1 && (await page.evaluate(() => Object.entries(window).some(([k, x]) => k.startsWith("ga-disable-") && x === true))), [await cookies(), await sent()]);
+    await page.evaluate(() => localStorage.setItem("datalab-visits", JSON.stringify({ answer: "no", at: Date.now() - 181 * 864e5 }))); await open(); ok("asks again after six months", (await page.$(".consent")) !== null);
+    await context.close();
   },
   async motion() {
     // Chrome under test can ask for less motion: then everything is in place at once.
