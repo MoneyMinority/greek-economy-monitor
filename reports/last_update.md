@@ -1,6 +1,6 @@
 # Last update
 
-Finished 2026-12-31T17:58:54+00:00. 27 of 27 indicators updated.
+Finished 2026-12-31T20:42:58+00:00. 27 of 27 indicators updated.
 
 | Indicator | Status | New periods | Revised values | Overdue | Countries | Notes |
 |---|---|---|---|---|---|---|
