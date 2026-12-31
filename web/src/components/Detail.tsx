@@ -1,4 +1,5 @@
 /** One indicator on its own address: the figure, the large chart, what it means, the facts behind it. */
+import { Band } from "./Band";
 import { ABOUT } from "../lib/about";
 import { geoName } from "../lib/countries";
 import { info, nextRelease, updatedAt } from "../lib/data";
@@ -23,7 +24,8 @@ export function Detail({ ind }: { ind: Indicator }) {
   const eu = !ea && f?.comparison?.values.EU27;
   const from = cameFrom(), [back, name] = from === "charts" ? [href("charts"), CHARTS_NAME] : from === "households" ? [href("households"), "Νοικοκυριά"] : SHOW_RECESSION && from === "recession" ? [href("recession"), RISK_NAME] : from === "overview" ? [href(""), "Επισκόπηση"] : [href("charts"), CHARTS_NAME];
   return (
-    <div className="wrap detail">
+    <>
+    <Band>
       <a className="back" href={back} onClick={(e) => { if (!e.metaKey && !e.ctrlKey && !e.shiftKey && goBack()) e.preventDefault(); }}>← {name}</a>
       <h1>{ind.name}</h1>
       {last && (
@@ -36,6 +38,8 @@ export function Detail({ ind }: { ind: Indicator }) {
           </dl>
         </div>
       )}
+    </Band>
+    <div className="wrap detail">
       <ChartPanel ind={ind} height={440} heading="h2" plain />
       {about && (
         <details className="about">
@@ -53,5 +57,6 @@ export function Detail({ ind }: { ind: Indicator }) {
       )}
       {related.length > 0 && <nav className="related" aria-label="Σχετικοί δείκτες"><h2>Σχετικοί δείκτες</h2><p>{related.map((i) => <a key={i.id} href={href(slug(i.id))}>{i.name}</a>)}</p></nav>}
     </div>
+    </>
   );
 }

@@ -13,10 +13,10 @@
 .page .tabs a { position: relative; padding: 9px 0 13px; font-size: 15px; white-space: nowrap; color: var(--ink-2); text-decoration: none; } .page .tabs a:hover { color: var(--ink); } .page .tabs a[aria-current] { color: var(--ink); font-weight: 600; }
 .tabs a[aria-current]::before { content: ""; position: absolute; left: 0; right: 0; bottom: 5px; height: 2px; background: var(--dot); }
 .tabs a[aria-current]::after { content: ""; position: absolute; right: -5px; bottom: 1px; width: 10px; height: 10px; border-radius: 50%; background: var(--dot); }
-.end { background: #000; color: #fff; margin-top: 64px; padding-block: 28px 32px; font-size: 15px; } .end .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 8px 40px; } .page .end a { text-underline-offset: 4px; text-decoration-thickness: 1px; } .page .end p:first-child a { font-weight: 600; white-space: nowrap; }
+.end { background: var(--deep); color: #fff; margin-top: 64px; padding-block: 28px 32px; font-size: 15px; } .end .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 8px 40px; } .page .end a { text-underline-offset: 4px; text-decoration-thickness: 1px; } .page .end p:first-child a { font-weight: 600; white-space: nowrap; }
 
 /* Openings of the pages */
-.charts, .methodology { padding-top: 36px; } .detail { padding-top: 20px; }
+.charts { padding-top: 14px; } .methodology { padding-top: 32px; } .detail { padding-top: 40px; } .households { padding-top: 0; } .risk { padding-top: 36px; }
 .lede { font-size: 17px; line-height: 1.5; color: var(--ink-2); margin-top: 10px; max-width: 72em; text-wrap: pretty; }
 
 
@@ -121,7 +121,7 @@
   .page { --gap: 56px; --fs-title: 32px; --fs-section: 25px; } .page h1 { font-size: 32px; line-height: 1.08; } .long { position: absolute; clip-path: inset(50%); } .short { display: inline; }
   .mast { grid-template-columns: auto 1fr; padding-block: 8px 2px; } .brand img { width: 88px; height: 44px; margin-left: -14px; } .page .mast-name { font-size: 24px; justify-self: end; } .mast-nav { display: none; }
   .tabs .wrap { justify-content: flex-start; gap: 24px; } .page .tabs a { padding-block: 11px 13px; }
-  .charts, .methodology { padding-top: 20px; } .lede { font-size: 15.5px; margin-top: 8px; } .detail { padding-top: 8px; }
+  .charts { padding-top: 6px; } .households { padding-top: 0; } .risk { padding-top: 20px; } .methodology { padding-top: 20px; } .lede { font-size: 15.5px; margin-top: 8px; } .detail { padding-top: 28px; }
   .band .wrap { padding-block: 32px 24px; } .page .band h1 { font-size: 36px; } .band-sub { font-size: 16.5px; margin-top: 12px; }
   .says { flex-direction: column; gap: 10px; margin-top: 24px; } .page .says button { display: grid; grid-template-columns: 92px 1fr; gap: 4px 12px; align-items: start; padding: 14px; border-bottom: 1px solid #9dbac8; border-radius: var(--radius); } .page .says button[aria-pressed="true"] { border-color: var(--page); } .say-num { font-size: 36px; } .say-text { font-size: 15px; } .say-text strong { font-size: 16px; margin: 0; } .say-go { display: none; }
   .lead-chart { padding-top: 24px; } .main-chart h2 { font-size: 23px; } .main-canvas { height: 330px; } .main-chart figcaption { display: block; } .main-chart .keys { margin-top: 8px; } .charts-bar .seg { margin-left: -8px; } .keys { font-size: 13px; } .ref-key { display: inline-flex !important; font-weight: 400; } .page .ref-key .key { width: 22px; height: 0; border-top: 2px dashed var(--ink-2); }
@@ -267,3 +267,12 @@ button.hh-row .hh-name { padding-left: 26px; } button.hh-row .hh-name::before { 
 @container page (max-width: 350px) { .consent { padding-left: 8px; font-size: 12px; } }
 .page .end-links button { padding: 0; background: none; border: 0; }
 @container page (max-width: 700px) { .consent { left: 12px; bottom: 12px; } .page .end-links button { padding-block: 8px; } .end-links { white-space: normal; } }
+
+/* The other pages open on the same pale blue, lower and without statements. */
+.band-page .wrap { padding-block: 40px 36px; } .page .band-page h1 { font-size: var(--fs-title); } .band-page .detail-now { padding-block: 16px 4px; } .band-page .wrap:has(.back) { padding-top: 20px; }
+/* One section of the overview on the lightest ground, from edge to edge, instead of the hairlines above and below it. */
+.overview .part-tint { margin-top: 64px; padding-block: 56px 48px; border-top: 0; background: var(--tint); box-shadow: 0 0 0 100vmax var(--tint); clip-path: inset(0 -100vmax); } .overview .part-tint + * { margin-top: 16px; border-top: 0; }
+@container page (max-width: 700px) {
+  .band-page .wrap { padding-block: 24px 22px; } .band-page .wrap:has(.back) { padding-top: 8px; } .page .band-page h1 { font-size: 32px; } .band-page .detail-now { padding-block: 12px 4px; } .band-page .detail-now dl > div { border-color: #b9d0dc; } .band-page .detail-now dl > div:last-child { border: 0; padding-bottom: 0; }
+  .overview .part-tint { margin-top: 44px; padding-block: 36px 30px; } .overview .part-tint + * { margin-top: 4px; }
+}

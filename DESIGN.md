@@ -10,7 +10,7 @@ Code: tokens in `web/src/styles/tokens.css`, shared structure in `components.css
 
 1. The data is the loudest thing on the page. Hierarchy comes from type, alignment and hairlines, not from boxes, shadows or icons.
 2. A reader gets the answer (value, direction, date) before opening anything, and the evidence (chart, source, method) one click later.
-3. Colour always means something: a country, or good/bad for the economy. The exceptions are the brand line and dot, and the lead band.
+3. Colour always means something: a country, or good/bad for the economy. The exceptions are the brand line and dot, and the pale blue openings.
 4. No invented numbers. Missing data is shown as missing.
 5. It is a publication, so chart titles are plain Greek questions that stay true when the data changes.
 
@@ -21,15 +21,15 @@ Financial newspaper charts were the reference for contrast, question titles, not
 The picture of the economy in 10 seconds, the main developments in 30, depth in two minutes.
 
 1. **Masthead** (120 px with the tabs, phone 102): logo, centred "Data Lab", two links. Only the tabs stay on screen while scrolling. A planned tab has no address in `Page.tsx` and is not shown.
-2. **Lead band** on pale blue, the only large coloured ground. Title, one sentence, then three statements written from the data. They are tabs: the chosen one is white, carries the brand line and opens into the chart below.
+2. **Lead band** on pale blue. Every other page opens on the same ground (`Band.tsx`), lower: title and one sentence, or an indicator with its value, difference and euro area. Title, one sentence, then three statements written from the data. They are tabs: the chosen one is white, carries the brand line and opens into the chart below.
 3. **Main chart** with its whole history and event notes. No controls, only a link to the indicator.
 4. **Five topics**, each with a title, a hairline above and a last line: source on the left, one text link to the tab with more on the right. The owner chose the topics, their order and every figure; no number appears twice.
    - *Households*: four figures, then yearly pay next to prices and what pay can buy, both from 2009 (`PAY_BASE`; the households tab opens at a year of its own).
-   - *Distance from Europe*: GDP per head and actual consumption per head in PPS as two bars that start at zero, with a line at the EU average of 100.
+   - *Distance from Europe*: GDP per head and actual consumption per head in PPS as two bars that start at zero, with a line at the EU average of 100. The only section on `--tint`, from edge to edge, without hairlines: one pause in a long white page. Do not add a second.
    - *Greece and the euro area* (`Versus.tsx`): five rows on one scale, filled and hollow dot, the newest period that both have. The country in the title is a select; it lists countries with values in at least two rows. A row without a comparable value stays and says "Μη διαθέσιμο". When two dots almost meet, the hollow one becomes a ring around the other; neither moves. How to read it is behind the ⓘ. The dot or the line shows the exact difference.
    - *Debt, financing and external balance*: three figures with their last ten years.
    - *Leading indicators*: three figures and a sentence that they are not a forecast. No scores.
-5. Slim footer: MarketShots, date of the last update, methodology.
+5. Slim footer in deep blue: MarketShots, date of the last update, methodology.
 
 The owner chose this top half over a denser white version with figures, ranges and explanations in the first screen. **Before adding an element, remove one**, or put it behind "Περισσότερα", in an explanation (`Tip.tsx`) or a closed section. Section gap 80 px (phone 56), content width 1200 px.
 
@@ -52,8 +52,9 @@ Text needs 4.5:1 (WCAG AA). Lines and marks need 3:1.
 | Token | Value | Contrast | Use |
 |---|---|---|---|
 | `--page`, `--surface` | `#FFFFFF` | | Page |
-| `--band` | `#DCEBF3` | | Lead band only |
-| `--tint` | `#F1F6F9` | | Hover only |
+| `--band` | `#DCEBF3` | | Openings of the pages |
+| `--tint` | `#F1F6F9` | | Hover, and one section of the overview |
+| `--deep` | `#0C3347` | white on it 13.3 | Footer |
 | `--ink` | `#10232F` | 16.1 on white | Text |
 | `--ink-2` | `#4B5F6C`; `#435865` on the band | 6.7 on white, 6.1 on the band | Secondary text |
 | `--good` | `#17694F` | 6.6 on white | Good change |

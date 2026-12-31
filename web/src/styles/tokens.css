@@ -1,6 +1,6 @@
 /* Design tokens. Rules and contrast values: ../../../DESIGN.md */
 .page {
-  --page: #ffffff; --surface: #ffffff; --band: #dcebf3; --tint: #f1f6f9;
+  --page: #ffffff; --surface: #ffffff; --band: #dcebf3; --tint: #f1f6f9; --deep: #0c3347;
   --ink: #10232f; --ink-2: #4b5f6c;
   --line: #dfe5e8; --grid: #dfe5e8; --axis: #a9b6bd; --shade: #e9ebec;
   --good: #17694f; --bad: #b0382f;

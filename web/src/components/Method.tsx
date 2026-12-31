@@ -1,4 +1,5 @@
 /** Sources and rules, on their own address (#methodology). */
+import { Band } from "./Band";
 import { period } from "../lib/format";
 import { updatedAt } from "../lib/data";
 import { byId, slug } from "../lib/indicators";
@@ -86,10 +87,14 @@ const TOPICS: [title: string, text: React.ReactNode, /** Brings its own paragrap
 
 export function MethodView() {
   return (
-    <div className="wrap methodology">
+    <>
+    <Band>
       <h1>Μεθοδολογία</h1>
       <p className="lede">Από πού έρχονται οι αριθμοί και πώς διαβάζονται.</p>
+    </Band>
+    <div className="wrap methodology">
       <div className="topics">{TOPICS.map(([title, text, blocks], i) => <details key={title} open={i === 0}><summary>{title}</summary><div>{blocks ? text : <p>{text}</p>}</div></details>)}</div>
     </div>
+    </>
   );
 }

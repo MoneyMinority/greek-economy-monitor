@@ -1,4 +1,5 @@
 /** Households: what rose more, pay or prices, then income and saving. The base year is the reader's choice. */
+import { Band } from "./Band";
 import { useEffect, useId, useMemo, useRef } from "react";
 import { judgePrices, marks } from "../lib/comparison";
 import type { ChartInput } from "../lib/chart-data";
@@ -19,9 +20,12 @@ const MORE = ["wages", "hicp_inflation", "food_inflation", "house_prices", "unem
 
 export function Households() {
   return (
-    <div className="wrap charts households">
+    <>
+    <Band>
       <h1>Νοικοκυριά</h1>
       <p className="lede">Φτάνουν τα χρήματα για όσα ακρίβυναν; Μισθοί, τιμές, εισόδημα και αποταμίευση στην Ελλάδα.</p>
+    </Band>
+    <div className="wrap charts households">
       <WagesAndPrices />
       <Income />
       <Living />
@@ -41,6 +45,7 @@ export function Households() {
       </details>
       <nav className="related" aria-label="Σχετικοί δείκτες"><h2>Σχετικοί δείκτες</h2><p>{MORE.map((id) => <a key={id} href={href(slug(id))}>{byId(id).name}</a>)}</p></nav>
     </div>
+    </>
   );
 }
 

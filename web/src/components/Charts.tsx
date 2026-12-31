@@ -1,4 +1,5 @@
 /** Every indicator by topic, as charts with one time range or as a table. Search and topic hold for both. */
+import { Band } from "./Band";
 import { useEffect, useMemo, useState } from "react";
 import type { ChartInput } from "../lib/chart-data";
 import { chosen, geoName, setCountries, useSlots } from "../lib/countries";
@@ -28,9 +29,12 @@ export function Charts() {
   const match = (i: Indicator) => inCategory(i, group) && (!q || normalize(`${i.name} ${i.short} ${i.aliases}`).includes(q));
   const groups = GROUPS.map((g) => ({ ...g, rows: INDICATORS.filter((i) => i.group === g.id && match(i)) })).filter((g) => g.rows.length);
   return (
-    <div className="wrap charts">
+    <>
+    <Band>
       <h1>{CHARTS_NAME}</h1>
       <p className="lede">Εξερεύνησε την πορεία κάθε δείκτη και σύγκρινε την Ελλάδα με την Ευρωζώνη.</p>
+    </Band>
+    <div className="wrap charts">
       <div className="charts-find">
         <div className="seg" role="group" aria-label="Προβολή">{VIEWS.map(([v, name]) => <button key={v} type="button" aria-pressed={table === (v === "table")} onClick={() => setView(v)}>{name}</button>)}</div>
         <div className="filters">
@@ -52,6 +56,7 @@ export function Charts() {
         </section>
       ))}
     </div>
+    </>
   );
 }
 

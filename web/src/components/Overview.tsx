@@ -106,9 +106,9 @@ export function Overview() {
 }
 
 /** One topic: title, content, and a last line with the source on the left and the way to more on the right. */
-function Part({ id, title, sub, children, foot, to, link }: { id: string; title: string; sub?: string; children: ReactNode; foot: ReactNode; to: string; link: string }) {
+function Part({ id, title, sub, children, foot, to, link, tint }: { tint?: boolean; id: string; title: string; sub?: string; children: ReactNode; foot: ReactNode; to: string; link: string }) {
   return (
-    <section className="part" aria-labelledby={id}>
+    <section className={tint ? "part part-tint" : "part"} aria-labelledby={id}>
       <h2 id={id}>{title}</h2>
       {sub && <p className="part-sub">{sub}</p>}
       {children}
@@ -194,7 +194,7 @@ function Convergence() {
   if (!c) return null;
   const end = barEnd(c.rows.map((r) => r.value)), at = (v: number) => `${(v / end) * 100}%`;
   return (
-    <Part id="ov-europe" title="Πόσο απέχουμε από την Ευρώπη;" sub={`Ανά κάτοικο σε μονάδες αγοραστικής δύναμης, ΕΕ = 100 · ${c.year}`} to={href("households", "living-standards")} link="Δες την ιστορική εξέλιξη"
+    <Part tint id="ov-europe" title="Πόσο απέχουμε από την Ευρώπη;" sub={`Ανά κάτοικο σε μονάδες αγοραστικής δύναμης, ΕΕ = 100 · ${c.year}`} to={href("households", "living-standards")} link="Δες την ιστορική εξέλιξη"
       foot={<>Πηγή: {c.source && <a href={c.source.url} target="_blank" rel="noreferrer">Eurostat ({c.source.dataset})</a>}. {c.marks}</>}>
       <div className="conv">
         <p className="conv-row conv-top" aria-hidden="true"><span /><span className="conv-plot"><i style={{ left: at(100) }}>Μέσος όρος ΕΕ = 100</i></span><span /></p>
